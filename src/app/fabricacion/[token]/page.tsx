@@ -198,10 +198,6 @@ export default async function ManufacturingOrderPublicPage({ params, searchParam
           </section>
         ))}
 
-        <p className="text-sm text-slate-600">
-          <span className="font-semibold text-slate-900">{supplierName}</span> · {displayCode(manufacturingOrder.order.code)}
-        </p>
-
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-4 py-3">
             <h2 className="text-sm font-semibold text-slate-900">Productos a fabricar</h2>
@@ -291,7 +287,7 @@ export default async function ManufacturingOrderPublicPage({ params, searchParam
                         </p>
                       </div>
                     ) : null}
-                    {/* Adicionales: solo descripción y costo para ella (ya va en el costo unitario); nunca el precio al cliente. */}
+                    {/* Adicionales: solo descripción y costo para ella (ya va en el total); nunca el precio al cliente. */}
                     {line.adicionales.map((adicional, index) => (
                       <p key={index} className="text-sm font-semibold text-slate-900">
                         Adicional: {adicional.descripcion}
@@ -300,17 +296,6 @@ export default async function ManufacturingOrderPublicPage({ params, searchParam
                         ) : null}
                       </p>
                     ))}
-                    <p className="text-xs text-slate-500">
-                      Costo unitario:{" "}
-                      {line.unitCost == null ? "Por confirmar" : formatMoney(line.unitCost, currency)}
-                      {line.subtotal == null ? null : (
-                        <>
-                          {" "}
-                          · Subtotal:{" "}
-                          <span className="font-semibold text-slate-900">{formatMoney(line.subtotal, currency)}</span>
-                        </>
-                      )}
-                    </p>
                   </div>
                   {(() => {
                     const embalaje = embalajeById.get(line.id);
@@ -404,6 +389,11 @@ export default async function ManufacturingOrderPublicPage({ params, searchParam
             <p className="mt-1 whitespace-pre-line text-sm text-slate-800">{manufacturingOrder.notes}</p>
           </section>
         ) : null}
+
+        {/* Proveedora y orden, justo encima del total (Alex, 25-nov-2026); arriba ya no. */}
+        <p className="text-sm text-slate-600">
+          <span className="font-semibold text-slate-900">{supplierName}</span> · {displayCode(manufacturingOrder.order.code)}
+        </p>
 
         <section className="rounded-xl border border-slate-200 bg-white px-4 text-sm">
           <div className="flex items-start justify-between gap-3 py-2.5">
