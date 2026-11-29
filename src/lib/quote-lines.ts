@@ -1,10 +1,11 @@
 import { expandComboLines, type ComboComponent } from "./combo";
 import type { LineaColores } from "./product-parts";
-import { lineasSinColor } from "./quote-item-meta";
+import { lineasSinColor, parseQuoteItemMeta, stringifyQuoteItemMeta } from "./quote-item-meta";
 
-// Una cotización con venta no puede cambiar sus líneas: antes se borraban y se rehacían.
+// Cotización con venta (nov-2026): se puede editar; lo que se quita o cambia se cancela en la orden y su versión
+// nueva se agrega. Este aviso sale arriba de los productos en el editor.
 export const COTIZACION_CON_VENTA_LINEAS =
-  "Esta cotización ya tiene venta: sus productos no se pueden cambiar, pero puedes agregar productos nuevos. Para quitar uno, cancélalo desde la orden (menú ⋯ → Editar orden → Cancelar producto).";
+  "Esta cotización ya tiene venta: si quitas o cambias un producto, se cancela en la orden (vuelve el stock y se anula el cargo a la proveedora) y se agrega su versión nueva. Lo abonado no se toca.";
 
 type Linea = {
   productId: string;
@@ -16,33 +17,16 @@ type Linea = {
 };
 
 /**
- * Las notas sin la imagen con colores (es derivada, se rehace sola) ni la lista de adicionales (la escribe
- * «Agregar adicional» en la orden y el editor no la manda; su precio sí cuenta, va en additionalCost).
+ * Las notas en su forma normalizada, sin la imagen con colores (es derivada, se rehace sola) ni la lista de
+ * adicionales (la escribe «Agregar adicional» en la orden y el editor no la manda; su precio sí cuenta, va en
+ * additionalCost). Normalizar evita contar como cambio una nota vieja con otro orden de campos.
  */
-function notasSinImagen(notes: string | null | undefined): string | null {
-  if (!notes) return notes ?? null;
-  try {
-    const meta = JSON.parse(notes) as Record<string, unknown>;
-    if (meta && typeof meta === "object" && ("imagenColoresUrl" in meta || "adicionales" in meta)) {
-      delete meta.imagenColoresUrl;
-      delete meta.adicionales;
-      return JSON.stringify(meta);
-    }
-  } catch {
-    // Nota de texto plano.
-  }
-  return notes;
-}
+const notasNormalizadas = (notes: string | null | undefined) =>
+  stringifyQuoteItemMeta({ ...parseQuoteItemMeta(notes), imagenColoresUrl: "", adicionales: [] });
 
+// La proveedora sugerida no cuenta: el editor no la muestra ni la manda (siempre va vacía).
 const clave = (linea: Linea) =>
-  JSON.stringify([
-    linea.productId,
-    linea.supplierId ?? null,
-    linea.quantity,
-    Number(linea.unitPrice),
-    linea.fulfillmentMode,
-    notasSinImagen(linea.notes),
-  ]);
+  JSON.stringify([linea.productId, linea.quantity, Number(linea.unitPrice), linea.fulfillmentMode, notasNormalizadas(linea.notes)]);
 
 /** ¿Las dos listas tienen las mismas líneas (sin importar el orden)? */
 export function mismasLineas(a: Linea[], b: Linea[]): boolean {
@@ -66,6 +50,32 @@ export function lineasAgregadas<T extends Linea>(existentes: Linea[], nuevas: T[
     par.usada = true;
   }
   return pendientes.filter((p) => !p.usada).map((p) => p.linea);
+}
+
+/**
+ * Cotización con venta, editada: qué líneas nuevas se agregan y qué líneas viejas se quitan (una cambiada
+ * cuenta como quitada + agregada). Si se toca una pieza de un combo desglosado (comboKey), el combo entero se
+ * quita y se vuelve a agregar: en la orden se cancela completo.
+ */
+export function cambiosDeLineas<E extends Linea, T extends Linea>(
+  existentes: E[],
+  nuevas: T[],
+): { agregadas: T[]; quitadas: E[] } {
+  const pendientes = nuevas.map((linea) => ({ linea, clave: clave(linea), par: null as E | null }));
+  const sinPar: E[] = [];
+  for (const vieja of existentes) {
+    const k = clave(vieja);
+    const par = pendientes.find((p) => !p.par && p.clave === k);
+    if (par) par.par = vieja;
+    else sinPar.push(vieja);
+  }
+  const comboDe = (linea: Linea) => parseQuoteItemMeta(linea.notes ?? null).comboKey;
+  const combos = new Set(sinPar.map(comboDe).filter(Boolean));
+  const tocada = (linea: Linea) => combos.has(comboDe(linea));
+  return {
+    agregadas: pendientes.filter((p) => !p.par || tocada(p.par)).map((p) => p.linea),
+    quitadas: existentes.filter((vieja) => sinPar.includes(vieja) || tocada(vieja)),
+  };
 }
 
 // Reparte un monto (descuento o costo adicional del combo) entre las lineas en

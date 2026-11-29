@@ -1,13 +1,11 @@
 // Agregar productos a una cotización que ya es venta (nov-2026). Las líneas viejas no se tocan: se crean
 // las nuevas en la cotización y en la orden (un combo, sus piezas, como al crear la orden), y suben los
 // totales de la cotización, la venta y la orden. El estado de la venta sale de lo pagado.
-// No es server action: la llama adminUpdateQuoteFullAction.
+// No es server action: la llaman cambiarProductoDeVenta y editarLineasDeVenta (sale-item-swap.server.ts).
 import "server-only";
 import { Prisma, type ProductFulfillmentMode } from "@prisma/client";
 import { getActivityActor, logActivityTx } from "@/lib/activity-log";
-import { displayCode } from "@/lib/code-display";
 import { expandQuoteItemToOrderItems } from "@/lib/order-items";
-import { prisma } from "@/lib/prisma";
 import { parseQuoteItemMeta } from "@/lib/quote-item-meta";
 import { saleStatusForPaid } from "@/modules/ventas/domain/sale-paid-status";
 
@@ -39,16 +37,8 @@ export type DatosAgregar = {
   datosCotizacion: Prisma.QuoteUncheckedUpdateInput;
 };
 
-/** Devuelve el mensaje para la pantalla. */
-export async function agregarLineasAVenta(input: DatosAgregar): Promise<string> {
-  const actor = await getActivityActor();
-  const { nombres, monto } = await prisma.$transaction((tx) => agregarLineasTx(tx, actor, input));
-  const enOrden = input.sale.order ? ` y a la orden ${displayCode(input.sale.order.code)}` : "";
-  return `Se agregó ${nombres.join(", ")} a la venta ${displayCode(input.sale.code)}${enOrden}. La venta subió ${cop(monto)}.`;
-}
-
 /**
- * Lo mismo dentro de una transacción ajena (la usa «Cambiar producto»). Con `registrar: false` no deja
+ * Agrega las líneas dentro de una transacción ajena (la usan «Cambiar producto» y editar la cotización). Con `registrar: false` no deja
  * nota ni bitácora propias: quien la llama escribe una sola.
  */
 export async function agregarLineasTx(

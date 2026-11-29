@@ -53,7 +53,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { imageVariantUrl } from "@/lib/image-variants";
 import { Button } from "../ui/button";
 import { displayCode } from "@/lib/code-display";
-import { CANCEL_ITEM_REASON_MAX, faltaEnCambio } from "@/lib/sale-item-cancel";
+import { CANCEL_ITEM_REASON_MAX, faltaEnCambio, faltaEnEdicion } from "@/lib/sale-item-cancel";
 
 export type QuoteWizardClient = {
   id: string;
@@ -128,6 +128,8 @@ export type QuoteWizardInitialLine = {
   comboName?: string;
   comboCode?: string;
   comboQuantity?: number;
+  /** Con venta: OF con la proveedora donde ya está esta línea (quitarla o cambiarla la cancela ahí). */
+  ofs?: { code: string; proveedora: string }[];
 };
 
 // «Cambiar producto» (nov-2026): el producto de la orden que se cambia por lo que se agregue aquí.
@@ -158,7 +160,7 @@ type QuoteWizardModalProps = {
   initialStatus?: QuoteStatus;
   initialValidUntil?: string;
   initialNotes?: string;
-  // Con venta creada las lineas no se cambian (el servidor lo rechaza igual).
+  // Con venta: quitar o cambiar una línea la cancela en la orden y pide motivo (el servidor lo revisa igual).
   tieneVenta?: boolean;
   cambio?: CambioDeProducto | null;
 };
@@ -275,8 +277,8 @@ export function QuoteWizardModal({
       comboQuantity: item.comboQuantity ?? 0,
     })),
   );
-  // Con venta, los productos que ya tenía quedan fijos (solo se agregan nuevos; quitar = cancelar desde la orden).
-  const [lineasFijas] = useState(() => new Set(tieneVenta ? lines.map((line) => line.uid) : []));
+  // «Cambiar producto»: los productos que ya tenía quedan fijos (solo se agrega el nuevo).
+  const [lineasFijas] = useState(() => new Set(tieneVenta && cambio ? lines.map((line) => line.uid) : []));
   const esFija = (uid: string) => lineasFijas.has(uid);
   const comboFijo = (comboKey: string) => lines.some((line) => line.comboKey === comboKey && esFija(line.uid));
   const [motivoCambio, setMotivoCambio] = useState("");
@@ -292,6 +294,26 @@ export function QuoteWizardModal({
         reactivar: reactivarCambio,
       })
     : null;
+  // Editar una cotización con venta: las líneas de antes que se quitaron o cambiaron (un combo, entero) se
+  // cancelan en la orden al guardar; piden motivo y, si ya están en una OF, la casilla.
+  const editaVenta = tieneVenta && !cambio;
+  const claveLinea = (line: QuoteLine) => JSON.stringify({ ...line, uid: "" });
+  const [lineasDeAntes] = useState(() =>
+    lines.map((line, index) => ({ uid: line.uid, clave: claveLinea(line), comboKey: line.comboKey, ofs: initialLines[index]?.ofs ?? [] })),
+  );
+  const tocadas = editaVenta
+    ? lineasDeAntes.filter((antes) => {
+        const ahora = lines.find((line) => line.uid === antes.uid);
+        return !ahora || claveLinea(ahora) !== antes.clave;
+      })
+    : [];
+  const combosTocados = new Set(tocadas.map((antes) => antes.comboKey).filter(Boolean));
+  const quitadas = lineasDeAntes.filter((antes) => tocadas.includes(antes) || combosTocados.has(antes.comboKey));
+  const ofsQuitadas = [...new Map(quitadas.flatMap((antes) => antes.ofs).map((of) => [of.code, of])).values()];
+  const faltaEdicion = editaVenta
+    ? faltaEnEdicion({ motivo: motivoCambio, quitadas: quitadas.length, tieneOF: ofsQuitadas.length > 0, aceptaOF: aceptaOFCambio })
+    : null;
+  const faltaGuardar = faltaCambio ?? faltaEdicion;
   const [isResolvingClient, startResolvingClient] = useTransition();
 
   const [openProductModal, setOpenProductModal] = useState(false);
@@ -1163,6 +1185,42 @@ export function QuoteWizardModal({
                 ) : null}
               </div>
             ) : null}
+            {editaVenta && quitadas.length > 0 ? (
+              <div className="space-y-2 rounded-lg border border-[var(--primary)]/30 bg-[var(--primary)]/5 p-3 text-sm">
+                <p className="text-xs text-muted-foreground">
+                  Quitaste o cambiaste {quitadas.length === 1 ? "un producto" : "productos"}: al guardar se cancela en la orden y se
+                  agrega lo nuevo. El total y el saldo se recalculan; los abonos no se tocan.
+                </p>
+                <label htmlFor="edicion-motivo" className="block text-xs font-medium text-foreground">
+                  Motivo del cambio
+                </label>
+                <Textarea
+                  id="edicion-motivo"
+                  name="motivoCambio"
+                  rows={2}
+                  maxLength={CANCEL_ITEM_REASON_MAX}
+                  value={motivoCambio}
+                  onChange={(event) => setMotivoCambio(event.target.value)}
+                  placeholder="Ej.: la clienta pidió otro color"
+                />
+                {ofsQuitadas.length > 0 ? (
+                  <label className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-400">
+                    <input
+                      type="checkbox"
+                      name="aceptaOFCambio"
+                      value="1"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--primary)]"
+                      checked={aceptaOFCambio}
+                      onChange={(event) => setAceptaOFCambio(event.target.checked)}
+                    />
+                    <span>
+                      Ya está en {ofsQuitadas.map((of) => `${displayCode(of.code)} de ${of.proveedora}`).join(", ")}. Entiendo: la OF
+                      queda con aviso de que se canceló.
+                    </span>
+                  </label>
+                ) : null}
+              </div>
+            ) : null}
 
             <div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -1880,9 +1938,9 @@ export function QuoteWizardModal({
                     Falta escoger el color: {faltanColoresLista.join(", ")}
                   </p>
                 ) : null}
-                {faltaCambio ? (
+                {faltaGuardar ? (
                   <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-400">
-                    {faltaCambio}
+                    {faltaGuardar}
                   </p>
                 ) : null}
 
@@ -1901,7 +1959,7 @@ export function QuoteWizardModal({
                       manualQuoteSubmitRef.current = true;
                       event.currentTarget.form?.requestSubmit();
                     }}
-                    disabled={!isClientResolved || lines.length === 0 || Boolean(faltaCambio)}
+                    disabled={!isClientResolved || lines.length === 0 || Boolean(faltaGuardar)}
                   />
                 </div>
                 </div>

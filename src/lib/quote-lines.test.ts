@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aplicarEdicionCombo, distributeAmount, errorAlGuardarLineas, mismasLineas, resumenCombo } from "./quote-lines";
+import { aplicarEdicionCombo, cambiosDeLineas, distributeAmount, errorAlGuardarLineas, mismasLineas, resumenCombo } from "./quote-lines";
 
 const linea = { productId: "p1", supplierId: null, quantity: 2, unitPrice: 1000, fulfillmentMode: "STOCK", notes: "x" };
 
@@ -19,6 +19,38 @@ describe("mismasLineas", () => {
     const sin = { ...linea, notes: JSON.stringify({ _type: "quote-item-meta", color: "Crema" }) };
     expect(mismasLineas([con], [sin])).toBe(true);
     expect(mismasLineas([con], [{ ...sin, notes: JSON.stringify({ _type: "quote-item-meta", color: "Negro" }) }])).toBe(false);
+  });
+});
+
+describe("cambiosDeLineas", () => {
+  const otra = { ...linea, productId: "p2" };
+  it("sin cambios no agrega ni quita nada", () => {
+    expect(cambiosDeLineas([linea, otra], [otra, linea])).toEqual({ agregadas: [], quitadas: [] });
+  });
+  it("una línea nueva se agrega; una que ya no está se quita", () => {
+    const nueva = { ...linea, productId: "p3" };
+    expect(cambiosDeLineas([linea, otra], [linea, nueva])).toEqual({ agregadas: [nueva], quitadas: [otra] });
+  });
+  it("cambiar cantidad, precio o color = quitar la vieja y agregar la nueva", () => {
+    const cambiada = { ...linea, quantity: 3 };
+    expect(cambiosDeLineas([linea, otra], [cambiada, otra])).toEqual({ agregadas: [cambiada], quitadas: [linea] });
+  });
+  it("la proveedora sugerida y el orden de los campos de la nota no cuentan como cambio", () => {
+    const conProveedora = { ...linea, supplierId: "rosa", notes: JSON.stringify({ _type: "quote-item-meta", color: "Negro", description: "a" }) };
+    const delEditor = { ...linea, notes: JSON.stringify({ _type: "quote-item-meta", description: "a", color: "Negro" }) };
+    expect(cambiosDeLineas([conProveedora], [delEditor])).toEqual({ agregadas: [], quitadas: [] });
+  });
+  it("tocar una pieza de un combo desglosado quita y agrega el combo entero", () => {
+    const pieza = (productId: string, unitPrice: number) => ({
+      ...linea,
+      productId,
+      unitPrice,
+      notes: JSON.stringify({ _type: "quote-item-meta", comboKey: "k1" }),
+    });
+    const a = pieza("silla", 1000);
+    const b = pieza("tocador", 500);
+    const b2 = pieza("tocador", 400);
+    expect(cambiosDeLineas([a, b, otra], [a, b2, otra])).toEqual({ agregadas: [a, b2], quitadas: [a, b] });
   });
 });
 

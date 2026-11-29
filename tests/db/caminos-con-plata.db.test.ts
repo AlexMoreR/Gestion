@@ -29,7 +29,6 @@ const inventory = await import("@/app/actions/inventory-actions");
 const dispatches = await import("@/app/actions/dispatch-actions");
 const catalog = await import("@/app/actions/catalog-actions");
 const products = await import("@/app/actions/product-actions");
-const { COTIZACION_CON_VENTA_LINEAS } = await import("@/lib/quote-lines");
 const { prismaReciboCajaPuertos } = await import("@/modules/ventas/infrastructure/prisma-recibo-caja");
 const { PROVEEDORA_CON_MOVIMIENTOS, PRODUCTO_CON_MOVIMIENTOS } = await import("@/lib/anulaciones");
 const { sumarDias } = await import("@/lib/delivery-tracking");
@@ -202,7 +201,7 @@ describe("caminos con plata (base real)", () => {
     await comprobar("pago a proveedora");
   });
 
-  it("5a. editar la cotización con venta: líneas fijas, notas sí", async () => {
+  it("5a. editar la cotización con venta: cambiar una línea pide motivo y la casilla de la OF; notas sí", async () => {
     const quote = await prisma.quote.findUniqueOrThrow({ where: { id: ctx.quoteId }, include: { items: true } });
     const linea = quote.items[0];
     const base = {
@@ -217,8 +216,18 @@ describe("caminos con plata (base real)", () => {
       unitPrice: Number(linea.unitPrice),
       fulfillmentMode: linea.fulfillmentMode,
     };
-    const bloqueada = await llamar(quotes.adminUpdateQuoteFullAction, { ...base, items: [{ ...mismaLinea, quantity: 3 }] });
-    expect(bloqueada.error).toBe(COTIZACION_CON_VENTA_LINEAS);
+    const sinMotivo = await llamar(quotes.adminUpdateQuoteFullAction, { ...base, items: [{ ...mismaLinea, quantity: 3 }] });
+    expect(sinMotivo.error).toMatch(/motivo/);
+    // Ya está en la OF de la proveedora: sin la casilla tampoco se guarda. Nada cambia.
+    const ventaAntes = await prisma.sale.findUniqueOrThrow({ where: { id: ctx.saleId } });
+    const sinCasilla = await llamar(quotes.adminUpdateQuoteFullAction, {
+      ...base,
+      items: [{ ...mismaLinea, quantity: 3 }],
+      motivoCambio: "La clienta quiere 3",
+    });
+    expect(sinCasilla.error).toMatch(/OF/);
+    expect(Number((await prisma.sale.findUniqueOrThrow({ where: { id: ctx.saleId } })).total)).toBe(Number(ventaAntes.total));
+    expect((await prisma.quoteItem.findMany({ where: { quoteId: quote.id } })).map((i) => i.id)).toEqual([linea.id]);
 
     sinError(await llamar(quotes.adminUpdateQuoteFullAction, { ...base, notes: "Entregar en la tarde", items: [mismaLinea] }));
     const despues = await prisma.quote.findUniqueOrThrow({ where: { id: quote.id }, include: { items: true } });

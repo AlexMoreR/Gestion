@@ -4,6 +4,7 @@ import {
   AVISO_PRODUCTO_CANCELADO,
   bloqueoCancelarProducto,
   faltaEnCambio,
+  faltaEnEdicion,
   montoACancelar,
   saldoAFavor,
   textoAvisoOF,
@@ -54,6 +55,17 @@ describe("faltaEnCambio", () => {
     expect(faltaEnCambio({ ...ok, motivo: " no " })).toMatch(/mínimo 3/);
     expect(faltaEnCambio({ ...ok, tieneOF: true })).toMatch(/OF/);
     expect(faltaEnCambio({ ...ok, ordenCancelada: true })).toMatch(/Reactivar/);
+  });
+});
+
+describe("faltaEnEdicion", () => {
+  it("solo agregar no pide nada", () => {
+    expect(faltaEnEdicion({ motivo: "", quitadas: 0, tieneOF: true, aceptaOF: false })).toBeNull();
+  });
+  it("quitar o cambiar pide motivo y, si está en una OF, la casilla", () => {
+    expect(faltaEnEdicion({ motivo: "no", quitadas: 1, tieneOF: false, aceptaOF: false })).toMatch(/mínimo 3/);
+    expect(faltaEnEdicion({ motivo: "Pidió otro color", quitadas: 1, tieneOF: true, aceptaOF: false })).toMatch(/OF/);
+    expect(faltaEnEdicion({ motivo: "Pidió otro color", quitadas: 1, tieneOF: true, aceptaOF: true })).toBeNull();
   });
 });
 

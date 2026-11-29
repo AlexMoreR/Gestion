@@ -113,3 +113,22 @@ export function faltaEnCambio(input: {
   if (input.ordenCancelada && !input.reactivar) return "La orden está cancelada: marca «Reactivar la orden» para cambiar el producto.";
   return null;
 }
+
+/**
+ * Editar una cotización con venta (nov-2026): qué falta para guardar cuando se quita o cambia un producto, o
+ * null. Solo agregar no pide nada. La usan la pantalla (botón desactivado) y el servidor (no confía en la pantalla).
+ */
+export function faltaEnEdicion(input: {
+  motivo: string;
+  /** Líneas viejas que se quitan o cambian. */
+  quitadas: number;
+  /** Alguna de ellas ya está en una OF con la proveedora. */
+  tieneOF: boolean;
+  aceptaOF: boolean;
+}): string | null {
+  if (input.quitadas === 0) return null;
+  const motivo = parseCancelItemReason(input.motivo);
+  if (!motivo.ok) return motivo.error;
+  if (input.tieneOF && !input.aceptaOF) return "Marca que entiendes que la OF mostrará el producto cancelado.";
+  return null;
+}

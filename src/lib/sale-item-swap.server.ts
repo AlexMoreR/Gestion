@@ -8,7 +8,7 @@ import { syncOrderStatusAfterProduction } from "@/app/actions/orders-actions";
 import { getActivityActor, logActivityTx } from "@/lib/activity-log";
 import { anularVarias, bloqueoPorAbonos } from "@/lib/anulaciones";
 import { displayCode } from "@/lib/code-display";
-import { linesToRecolor, ofsConCambioDeColor } from "@/lib/color-change";
+import { lineaFuente, linesToRecolor, ofsConCambioDeColor } from "@/lib/color-change";
 import { estadoAlReactivar, reactivateStockNote, stockToRetake } from "@/lib/order-cancellation";
 import { prisma } from "@/lib/prisma";
 import { parseQuoteItemMeta, stringifyQuoteItemMeta } from "@/lib/quote-item-meta";
@@ -576,4 +576,161 @@ export async function cambiarProductoDeVenta(input: {
     const mensaje = `Se cambió ${cancelado.producto} por ${nuevo} en ${displayCode(order.code)}. Total: ${formatCop(total)} · ${saldoTexto}${avisar}.`;
     return { mensaje, avisoIds: cancelado.avisoIds };
   }, { timeout: 30_000 }); // tres pasos en una transacción: más que los 5 s de siempre
+}
+
+type LineaCot = { id: string; notes: string | null; product: { name: string; isBundle: boolean } };
+
+/** La primera pieza de la orden que sale de esa línea de la cotización (un combo sin desglosar, sus piezas). */
+function piezaDeLinea(quoteItemId: string, lineas: LineaCot[], piezas: { id: string; quoteItemId: string | null; notes: string | null }[]) {
+  const cot = lineas.map((q) => ({ id: q.id, notes: q.notes, productName: q.product.name, isBundle: q.product.isBundle }));
+  return piezas.find((o) => lineaFuente(o, cot)?.id === quoteItemId) ?? null;
+}
+
+/** Editor de una cotización con venta: por cada línea, las OF con la proveedora donde ya está. */
+export async function ofsPorLineaDeCotizacion(quoteId: string): Promise<Map<string, { code: string; proveedora: string }[]>> {
+  const quote = await prisma.quote.findUnique({
+    where: { id: quoteId },
+    select: {
+      items: { select: { id: true, notes: true, product: { select: { name: true, isBundle: true } } } },
+      sale: { select: { order: { select: { items: { select: { id: true, quoteItemId: true, notes: true } } } } } },
+    },
+  });
+  const resultado = new Map<string, { code: string; proveedora: string }[]>();
+  const piezas = quote?.sale?.order?.items ?? [];
+  for (const linea of quote?.items ?? []) {
+    const pieza = piezaDeLinea(linea.id, quote!.items, piezas);
+    if (pieza) resultado.set(linea.id, await ofsDelProducto(pieza.id));
+  }
+  return resultado;
+}
+
+const resumenLineas = (lineas: { quantity: number; unitPrice: unknown; lineTotal: unknown; notes: string | null; product: { name: string } }[]) =>
+  lineas.map((q) => {
+    const meta = parseQuoteItemMeta(q.notes);
+    return {
+      producto: meta.comboName ? `${meta.comboName} · ${q.product.name}` : q.product.name,
+      cantidad: q.quantity,
+      precio: Number(q.unitPrice),
+      total: Number(q.lineTotal),
+      color: meta.color,
+    };
+  });
+
+/**
+ * Editar una cotización que ya es venta (nov-2026), en UNA transacción: cancela en la orden cada línea quitada o
+ * cambiada (como «Cancelar producto»: stock, cargo a la proveedora, aviso en la OF, Anulados) y agrega las nuevas.
+ * Los abonos no se tocan: el estado de la venta sale de lo pagado y lo que sobre queda como saldo a favor.
+ * Cancela primero y agrega después: así un combo nuevo igual al viejo no se confunde con él en la orden.
+ */
+export async function editarLineasDeVenta(input: {
+  quoteId: string;
+  quoteCode: string;
+  saleId: string;
+  quitadasIds: string[];
+  lineas: DatosAgregar["lineas"];
+  datosCotizacion: DatosAgregar["datosCotizacion"];
+  motivo: string;
+  createdById: string;
+}): Promise<{ mensaje: string; avisoIds: string[] }> {
+  const actor = await getActivityActor();
+  const leerVenta = (tx: Prisma.TransactionClient) =>
+    tx.sale.findUniqueOrThrow({
+      where: { id: input.saleId },
+      select: {
+        id: true,
+        code: true,
+        status: true,
+        total: true,
+        subtotal: true,
+        downPaymentAmount: true,
+        order: { select: { id: true, code: true, status: true, subtotal: true } },
+      },
+    });
+  const leerLineas = (tx: Prisma.TransactionClient) =>
+    tx.quoteItem.findMany({ where: { quoteId: input.quoteId }, include: { product: { select: { name: true, isBundle: true } } } });
+
+  return prisma.$transaction(async (tx) => {
+    const venta = await leerVenta(tx);
+    if (venta.status === "CANCELLED") throw new CancelItemBlockedError("La venta está cancelada: no se puede editar.");
+    const order = venta.order;
+    if (order?.status === "COMPLETED") {
+      throw new CancelItemBlockedError(`La orden ${displayCode(order.code)} ya se entregó: no se puede editar.`);
+    }
+    const antes = await leerLineas(tx);
+    await tx.quote.update({ where: { id: input.quoteId }, data: input.datosCotizacion });
+
+    // 1) Cancelar lo quitado (un combo se cancela una sola vez: las demás líneas suyas ya no están).
+    const quitados: string[] = [];
+    const avisoIds: string[] = [];
+    const proveedoras = new Set<string>();
+    for (const quoteItemId of input.quitadasIds) {
+      const lineas = await leerLineas(tx);
+      const linea = lineas.find((q) => q.id === quoteItemId);
+      if (!linea) continue;
+      const nombre = parseQuoteItemMeta(linea.notes).comboName || linea.product.name;
+      const piezas = order ? await tx.orderItem.findMany({ where: { orderId: order.id }, select: { id: true, quoteItemId: true, notes: true } }) : [];
+      const pieza = piezaDeLinea(quoteItemId, lineas, piezas);
+      if (!order || !pieza) {
+        throw new CancelItemBlockedError(`${nombre} no está en la orden: no se puede quitar desde aquí.`);
+      }
+      const cancelado = await cancelarProductoTx(tx, actor, {
+        orderId: order.id,
+        orderItemId: pieza.id,
+        motivo: input.motivo,
+        createdById: input.createdById,
+        enCambio: true,
+      });
+      if (cancelado.error !== null) throw new CancelItemBlockedError(`${nombre}: ${cancelado.error}`);
+      quitados.push(cancelado.producto);
+      avisoIds.push(...cancelado.avisoIds);
+      cancelado.proveedoras.forEach((p) => proveedoras.add(p));
+    }
+
+    // 2) Agregar lo nuevo, con la venta como quedó después de cancelar.
+    const agregado =
+      input.lineas.length > 0
+        ? await agregarLineasTx(
+            tx,
+            actor,
+            { quoteId: input.quoteId, quoteCode: input.quoteCode, sale: await leerVenta(tx), lineas: input.lineas, datosCotizacion: {} },
+            { registrar: false },
+          )
+        : null;
+
+    // 3) Una sola nota y una sola entrada en la bitácora, con el total de antes y el de ahora.
+    const final = await leerVenta(tx);
+    const totalAntes = Number(venta.total);
+    const total = Number(final.total);
+    const pagado = Number(final.downPaymentAmount);
+    const saldo = Math.round((total - pagado) * 100) / 100;
+    const saldoTexto = saldo >= 0 ? `Saldo ${formatCop(saldo)}` : `Saldo a favor de la clienta ${formatCop(-saldo)}`;
+    const partes = [
+      `Editó la cotización ${displayCode(input.quoteCode)}.`,
+      quitados.length ? `Motivo: ${input.motivo}.` : "",
+      quitados.length ? `Quitó: ${quitados.join(", ")}.` : "",
+      agregado ? `Agregó: ${agregado.nombres.join(", ")}.` : "",
+      `Total: antes ${formatCop(totalAntes)} → ahora ${formatCop(total)} · Abonado ${formatCop(pagado)} · ${saldoTexto}`,
+    ];
+    const texto = partes.filter(Boolean).join(" ");
+    if (order) await tx.orderNote.create({ data: { orderId: order.id, text: texto, createdById: actor.id } });
+    await logActivityTx(tx, actor, {
+      action: "UPDATE",
+      entityType: "QUOTE",
+      entityId: input.quoteId,
+      entityCode: input.quoteCode,
+      summary: `${texto} (${venta.code}${order ? ` · ${order.code}` : ""})`,
+      before: { ventaTotal: totalAntes, ventaEstado: venta.status, lineas: resumenLineas(antes) },
+      after: {
+        ventaTotal: total,
+        ventaEstado: final.status,
+        pagado,
+        saldo,
+        motivo: quitados.length ? input.motivo : null,
+        lineas: resumenLineas(await leerLineas(tx)),
+      },
+    });
+    const avisar = proveedoras.size ? `. Avísale a ${[...proveedoras].join(" y ")} en la pestaña Fabricación` : "";
+    const mensaje = `Se editó la cotización ${displayCode(input.quoteCode)}. Total: ${formatCop(total)} · ${saldoTexto}${avisar}.`;
+    return { mensaje, avisoIds };
+  }, { timeout: 30_000 }); // varios pasos en una transacción: más que los 5 s de siempre
 }
