@@ -10,7 +10,7 @@ import { loadFixedCommissionRates } from "@/modules/nomina/infrastructure/prisma
 
 type Db = Prisma.TransactionClient;
 
-export type CompraDeProducto = { id: string; code: string; etiqueta: string; costo: number };
+export type CompraDeProducto = { id: string; code: string; corto: string; etiqueta: string; costo: number };
 
 /** Compras (no anuladas) que traen cada producto, la más nueva primero, con su costo por unidad. */
 export async function comprasPorProducto(db: Db, productIds: string[]): Promise<Record<string, CompraDeProducto[]>> {
@@ -41,7 +41,7 @@ export async function comprasPorProducto(db: Db, productIds: string[]): Promise<
       const prov = lineas.find((l) => l.confirmedSupplier)?.confirmedSupplier;
       const nombre = compra.purchaseCode ? `${displayCode(compra.purchaseCode)} (${displayCode(compra.code)})` : displayCode(compra.code);
       const etiqueta = `${nombre} · ${fecha}${prov ? ` · ${prov.displayName || prov.name}` : ""} · $${Math.round(costo).toLocaleString("es-CO")}`;
-      (porProducto[productId] ??= []).push({ id: compra.id, code: compra.code, etiqueta, costo });
+      (porProducto[productId] ??= []).push({ id: compra.id, code: compra.code, corto: displayCode(compra.purchaseCode ?? compra.code), etiqueta, costo });
     }
   }
   return porProducto;

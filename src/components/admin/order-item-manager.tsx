@@ -360,9 +360,7 @@ export function OrderItemManager({
               {item.color || "sin color"}
             </>
           ) : null}
-          {item.stockCostSource && item.purchaseCost !== null ? (
-            <> · Costo {formatMoney(item.purchaseCost, currency)} c/u ({item.stockCostSource})</>
-          ) : null}
+          {item.stockCostSource ? <> · {item.stockCostSource}</> : null}
           {!locked && item.quantity > 1 && !item.isDespachado && !item.hasProductionJob && (
             <button
               type="button"
@@ -380,10 +378,9 @@ export function OrderItemManager({
         ))}
       </TableCell>
       <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-        <p>{formatMoney(item.unitPrice, currency)}</p>
         <Badge
           variant="outline"
-          className={`mt-1 text-[10px] ${
+          className={`text-[10px] ${
             item.requiresManufacturing
               ? "border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400"
               : "border-sky-500/30 bg-sky-500/15 text-sky-600 dark:text-sky-400"

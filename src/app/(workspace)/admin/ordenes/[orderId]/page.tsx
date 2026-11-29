@@ -10,6 +10,7 @@ import { auth } from "@/auth";
 import { AddShippingLegDialog } from "@/components/admin/add-shipping-leg-dialog";
 import { OrderActionsMenu } from "@/components/admin/order-actions-menu";
 import { comprasPorProducto } from "@/lib/stock-source-change.server";
+import { stripCodeZeros } from "@/lib/code-display";
 import { cancelBlock, hasPayments, openManufacturingOrders, ultimaCancelacion } from "@/lib/order-cancellation";
 import { OrderClientCard } from "@/components/admin/order-client-card";
 import { OrderHistoryTabs } from "@/components/admin/order-history-tabs";
@@ -639,6 +640,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
       adicionalesDeLinea(q.notes).map(({ descripcion, precio }) => ({ descripcion, precio })),
     ]),
   );
+  // «Sale de: COM-12» en Editar orden: compras que traen cada pieza ya salida de stock.
+  const comprasStock = canChangeColor
+    ? await comprasPorProducto(
+        prisma,
+        order.items.filter((item) => item.fulfillmentMode === "STOCK" && item.confirmedAt).map((item) => item.productId),
+      )
+    : {};
+
   const orderItemsData = order.items.map((item) => {
     const itemDispatch = dispatchByItemId.get(item.id);
     // Proveedores efectivos: los del producto o, si es un combo (sin proveedor
@@ -689,7 +698,10 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
       // Para el modal de stock: precio de fabrica (costo proveedor) y el costo que se va a usar.
       factoryPrice: Number(item.product.baseCost),
       stockExitCost: stockExitCostById.get(item.id) ?? null,
-      stockCostSource: item.stockCostSource,
+      // De qué compra salió (COM-12); si no es una compra, el texto guardado ("catálogo"...).
+      stockCostSource: item.stockCostSource
+        ? (comprasStock[item.productId]?.find((c) => c.code === item.stockCostSource)?.corto ?? stripCodeZeros(item.stockCostSource))
+        : null,
       hasProductionJob: item.productionJobs.length > 0,
       suppliers: effectiveSuppliers.map((entry) => ({
         id: entry.supplierId,
@@ -968,14 +980,6 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
     isCancelled && !isPurchase && session.user.role === "ADMIN" ? await ventaAnuladaVista(prisma, order.id) : null;
 
 
-  // «Sale de: COM-12» en Editar orden: compras que traen cada pieza ya salida de stock.
-  const comprasStock = canChangeColor
-    ? await comprasPorProducto(
-        prisma,
-        order.items.filter((item) => item.fulfillmentMode === "STOCK" && item.confirmedAt).map((item) => item.productId),
-      )
-    : {};
-
   // Encabezado: etiqueta de estado y menú ⋯ (con Devolver si aplica), en compras y en ventas.
   const estadoBadge = (
     <Badge className={displayState.className} variant="outline">
@@ -1028,7 +1032,7 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
               ? {
                   actual: item.stockCostSource,
                   costo: item.purchaseCost === null ? null : Number(item.purchaseCost),
-                  compras: (comprasStock[item.productId] ?? []).map(({ id, code, etiqueta }) => ({ id, code, etiqueta })),
+                  compras: (comprasStock[item.productId] ?? []).map(({ id, code, corto, etiqueta }) => ({ id, code, corto, etiqueta })),
                 }
               : null,
           puedeCostoAdicional: item.fulfillmentMode === "MANUFACTURE" && Boolean(item.confirmedSupplierId),

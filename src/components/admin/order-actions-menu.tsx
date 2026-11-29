@@ -84,7 +84,7 @@ type OrderEditItem = {
   /** Ya confirmado: se pasa a Stock o a Fabricación con su cuadro (antes y después), no con el selector. */
   cambioModo?: "A_STOCK" | "A_FABRICACION" | null;
   /** Ya salió de stock: «Sale de: COM-12» con las compras que traen la pieza (se cambia con su cuadro). */
-  saleDe?: { actual: string | null; costo: number | null; compras: { id: string; code: string; etiqueta: string }[] } | null;
+  saleDe?: { actual: string | null; costo: number | null; compras: { id: string; code: string; corto: string; etiqueta: string }[] } | null;
   /** «Agregar adicional»: el costo solo se pide en fabricación con proveedora confirmada. */
   puedeCostoAdicional?: boolean;
   /** «Corregir costo de compra»: fabricación confirmada, solo ADMIN (el servidor revisa lo demás). */
@@ -483,158 +483,163 @@ export function OrderActionsMenu({
               <MotivoRetroactivoField fecha={date} fechaOriginal={orderDate} className="mt-2" />
             </div>
 
-            {items.length > 1 ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor="order-edit-all" className="text-sm font-medium text-foreground">
-                  Cambiar todos a:
-                </label>
-                <select
-                  id="order-edit-all"
-                  value=""
-                  onChange={(event) => {
-                    if (!event.target.value) return;
-                    const mode = event.target.value === "MANUFACTURE" ? "MANUFACTURE" : "STOCK";
-                    setModes(Object.fromEntries(items.map((item) => [item.id, mode])));
-                  }}
-                  className={`${selectClass} w-full sm:w-auto`}
-                >
-                  <option value="">Elegir estado</option>
-                  <option value="STOCK">Stock</option>
-                  <option value="MANUFACTURE">Fabricación</option>
-                </select>
-              </div>
-            ) : null}
-
-            <div className="space-y-2">
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-2 rounded-lg border border-border p-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="break-words text-sm font-medium text-foreground">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {item.code ? `${item.code} · ` : ""}x{item.quantity}
-                    </p>
-                    {item.saleDe ? (
-                      <label className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        Sale de:
+            {/* Una fila por producto: foto (clic = cambiar imagen), producto, compra de donde sale y estado. */}
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className="w-full min-w-[540px] text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                    <th className="w-14 py-2 pr-2 font-medium">Foto</th>
+                    <th className="py-2 pr-2 font-medium">Producto</th>
+                    <th className="w-28 py-2 pr-2 font-medium">Compra</th>
+                    <th className="w-36 py-2 font-medium">
+                      {items.length > 1 ? (
                         <select
-                          value={item.saleDe.compras.find((c) => c.code === item.saleDe?.actual)?.id ?? ""}
-                          onChange={(event) => event.target.value && setCompraStock({ item, compraId: event.target.value })}
-                          aria-label={`Compra de donde sale ${item.name}`}
-                          className={`${selectClass} h-7 max-w-full text-xs`}
+                          value=""
+                          onChange={(event) => {
+                            if (!event.target.value) return;
+                            const mode = event.target.value === "MANUFACTURE" ? "MANUFACTURE" : "STOCK";
+                            setModes(Object.fromEntries(items.map((item) => [item.id, mode])));
+                          }}
+                          aria-label="Cambiar el estado de todos"
+                          className={`${selectClass} h-8 w-full text-xs`}
                         >
-                          {item.saleDe.compras.some((c) => c.code === item.saleDe?.actual) ? null : (
-                            <option value="">
-                              {item.saleDe.actual ? stripCodeZeros(item.saleDe.actual) : "sin dato"}
-                              {item.saleDe.costo !== null ? ` · ${pesos(item.saleDe.costo)}` : ""}
-                            </option>
-                          )}
-                          {item.saleDe.compras.map((compra) => (
-                            <option key={compra.id} value={compra.id}>
-                              {compra.etiqueta}
-                            </option>
-                          ))}
+                          <option value="">Estado (todos)</option>
+                          <option value="STOCK">Stock</option>
+                          <option value="MANUFACTURE">Fabricación</option>
                         </select>
-                      </label>
-                    ) : null}
-                    {item.color || item.canChangeColor ? (
-                      <p className="break-words text-xs text-muted-foreground">
-                        Color: {item.color || "sin color"}
-                        {item.canChangeColor ? (
-                          <button
-                            type="button"
-                            onClick={() => setColorAbierto({ id: item.id, color: item.color ?? "" })}
-                            className="ml-2 underline hover:text-foreground"
-                          >
-                            Cambiar color
-                          </button>
-                        ) : null}
-                      </p>
-                    ) : null}
-                    {item.swapHref || item.canCancel || item.canChangeColor || item.puedeCorregirCosto ? (
-                      <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                        {item.canChangeColor ? (
-                          <button
-                            type="button"
-                            onClick={() => setAdicionalItem(item)}
-                            className="text-foreground underline hover:opacity-80"
-                          >
-                            Agregar adicional
-                          </button>
-                        ) : null}
-                        {item.puedeCorregirCosto ? (
-                          <button
-                            type="button"
-                            onClick={() => setCostoItem(item)}
-                            className="text-foreground underline hover:opacity-80"
-                          >
-                            Corregir costo de compra
-                          </button>
-                        ) : null}
-                        {item.swapHref ? (
-                          <Link href={item.swapHref} className="text-foreground underline hover:opacity-80">
-                            Cambiar producto
-                          </Link>
-                        ) : null}
-                        {item.canCancel ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCancelItemReason("");
-                              setSoloPieza(true);
-                              setEsCombo(false);
-                              setCancelItem(item);
+                      ) : (
+                        "Estado"
+                      )}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => {
+                    const foto = item.imagenManual ?? item.imagenCatalogo ?? null;
+                    const compraActual = item.saleDe?.compras.find((c) => c.code === item.saleDe?.actual);
+                    return (
+                      <tr key={item.id} className="border-b border-border align-top last:border-0">
+                        <td className="py-2 pr-2">
+                          {item.canChangeColor ? (
+                            <button
+                              type="button"
+                              onClick={() => setImagenAbierta({ id: item.id, imagen: item.imagenManual ?? null })}
+                              title="Cambiar imagen"
+                              aria-label={`Cambiar imagen de ${item.name}`}
+                              className="block h-12 w-12 overflow-hidden rounded-md border border-border bg-muted hover:opacity-80"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              {foto ? <img src={foto} alt="" className="h-full w-full object-cover" /> : null}
+                            </button>
+                          ) : foto ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={foto} alt="" className="h-12 w-12 rounded-md border border-border object-cover" />
+                          ) : null}
+                        </td>
+                        <td className="space-y-0.5 py-2 pr-2">
+                          <p className="break-words font-medium text-foreground">{item.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {item.code ? `${item.code} · ` : ""}x{item.quantity}
+                          </p>
+                          {item.color || item.canChangeColor ? (
+                            <p className="break-words text-xs text-muted-foreground">
+                              Color: {item.color || "sin color"}
+                              {item.canChangeColor ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setColorAbierto({ id: item.id, color: item.color ?? "" })}
+                                  className="ml-2 underline hover:text-foreground"
+                                >
+                                  Cambiar color
+                                </button>
+                              ) : null}
+                            </p>
+                          ) : null}
+                          {item.swapHref || item.canCancel || item.canChangeColor || item.puedeCorregirCosto || item.cambioModo === "A_STOCK" ? (
+                            <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                              {item.canChangeColor ? (
+                                <button type="button" onClick={() => setAdicionalItem(item)} className="text-foreground underline hover:opacity-80">
+                                  Agregar adicional
+                                </button>
+                              ) : null}
+                              {item.puedeCorregirCosto ? (
+                                <button type="button" onClick={() => setCostoItem(item)} className="text-foreground underline hover:opacity-80">
+                                  Corregir costo de compra
+                                </button>
+                              ) : null}
+                              {/* A fabricación se pasa con el selector de Estado (abre el mismo cuadro). */}
+                              {item.cambioModo === "A_STOCK" ? (
+                                <button type="button" onClick={() => setModoItem(item)} className="text-foreground underline hover:opacity-80">
+                                  Pasar a stock
+                                </button>
+                              ) : null}
+                              {item.swapHref ? (
+                                <Link href={item.swapHref} className="text-foreground underline hover:opacity-80">
+                                  Cambiar producto
+                                </Link>
+                              ) : null}
+                              {item.canCancel ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCancelItemReason("");
+                                    setSoloPieza(true);
+                                    setEsCombo(false);
+                                    setCancelItem(item);
+                                  }}
+                                  className="text-destructive underline hover:opacity-80"
+                                >
+                                  Cancelar producto
+                                </button>
+                              ) : null}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="py-2 pr-2">
+                          {item.saleDe ? (
+                            <select
+                              value={compraActual?.id ?? ""}
+                              onChange={(event) => event.target.value && setCompraStock({ item, compraId: event.target.value })}
+                              aria-label={`Compra de donde sale ${item.name}`}
+                              title={compraActual?.etiqueta}
+                              className={`${selectClass} h-8 w-full text-xs`}
+                            >
+                              {compraActual ? null : <option value="">{item.saleDe.actual ? stripCodeZeros(item.saleDe.actual) : "sin dato"}</option>}
+                              {item.saleDe.compras.map((compra) => (
+                                <option key={compra.id} value={compra.id} title={compra.etiqueta}>
+                                  {compra.corto}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </td>
+                        <td className="py-2">
+                          <input type="hidden" name="orderItemId" value={item.id} />
+                          <select
+                            name="fulfillmentMode"
+                            value={modes[item.id] ?? "STOCK"}
+                            onChange={(event) => {
+                              // Confirmado: el cambio necesita su cuadro (anula o crea el cargo y mueve el inventario).
+                              if (item.cambioModo) return setModoItem(item);
+                              setModes((current) => ({
+                                ...current,
+                                [item.id]: event.target.value === "MANUFACTURE" ? "MANUFACTURE" : "STOCK",
+                              }));
                             }}
-                            className="text-destructive underline hover:opacity-80"
+                            aria-label={`Estado de ${item.name}`}
+                            className={`${selectClass} h-8 w-full text-xs`}
                           >
-                            Cancelar producto
-                          </button>
-                        ) : null}
-                      </p>
-                    ) : null}
-                    {/* A fabricación se pasa con el selector de la derecha (abre el mismo cuadro). */}
-                    {item.cambioModo === "A_STOCK" ? (
-                      <p className="text-xs">
-                        <button type="button" onClick={() => setModoItem(item)} className="underline hover:text-foreground">
-                          Pasar a stock
-                        </button>
-                      </p>
-                    ) : null}
-                    {item.canChangeColor ? (
-                      <p className="text-xs text-muted-foreground">
-                        Imagen: {item.imagenManual ? "subida a mano" : "del catálogo"}
-                        <button
-                          type="button"
-                          onClick={() => setImagenAbierta({ id: item.id, imagen: item.imagenManual ?? null })}
-                          className="ml-2 underline hover:text-foreground"
-                        >
-                          Cambiar imagen
-                        </button>
-                      </p>
-                    ) : null}
-                  </div>
-                  <input type="hidden" name="orderItemId" value={item.id} />
-                  <select
-                    name="fulfillmentMode"
-                    value={modes[item.id] ?? "STOCK"}
-                    onChange={(event) => {
-                      // Confirmado: el cambio necesita su cuadro (anula o crea el cargo y mueve el inventario).
-                      if (item.cambioModo) return setModoItem(item);
-                      setModes((current) => ({
-                        ...current,
-                        [item.id]: event.target.value === "MANUFACTURE" ? "MANUFACTURE" : "STOCK",
-                      }));
-                    }}
-                    aria-label={`Estado de ${item.name}`}
-                    className={`${selectClass} w-full shrink-0 sm:w-auto`}
-                  >
-                    <option value="STOCK">Stock</option>
-                    <option value="MANUFACTURE">Fabricación</option>
-                  </select>
-                </div>
-              ))}
+                            <option value="STOCK">Stock</option>
+                            <option value="MANUFACTURE">Fabricación</option>
+                          </select>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
 
             <DialogFooter>
