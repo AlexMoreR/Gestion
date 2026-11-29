@@ -272,10 +272,11 @@ export function OrderItemsTable({
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border">
+      {/* Tarjeta blanca con esquinas redondas, como las de la derecha. */}
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/40 hover:bg-muted/40">
+            <TableRow className="hover:bg-transparent">
               <TableHead className="w-8">
                 <input
                   type="checkbox"
