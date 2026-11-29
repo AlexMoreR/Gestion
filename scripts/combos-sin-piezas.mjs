@@ -13,7 +13,6 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { exigirTarjeta, firmar } from "./firma.mjs";
-import { money } from "./corregir-combos-lote-ord-116.mjs";
 import { COMPRA, ORDEN, detectarPiezas } from "./corregir-ord-127-combos.mjs";
 
 export const COMBO = "CMB001";
