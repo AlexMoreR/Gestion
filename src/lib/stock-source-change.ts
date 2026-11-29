@@ -54,3 +54,13 @@ export function vistaCompraStock(input: {
     comisionDespues: comision(gananciaDespues, input.tasa),
   };
 }
+
+// ── «Cambiar pieza» de un combo (nov-2026): la pieza de stock se cambia por otra de las que el combo acepta en ese
+// puesto (la principal y sus alternas, ej. butaco BMV003 ↔ BMV016). La vieja vuelve al inventario y sale la nueva.
+
+/** Piezas por las que se puede cambiar `actual`: las del mismo puesto del combo, sin la actual. */
+export function piezasDelPuesto(puesto: { childId: string; alternates: { productId: string }[] }, actual: string): string[] {
+  const ids = [puesto.childId, ...puesto.alternates.map((a) => a.productId)];
+  if (!ids.includes(actual)) return [];
+  return [...new Set(ids)].filter((id) => id !== actual);
+}

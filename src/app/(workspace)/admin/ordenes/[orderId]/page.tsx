@@ -1019,6 +1019,7 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
           quantity: item.quantity,
           fulfillmentMode: item.fulfillmentMode,
           color: orderItemsData[index].color,
+          colorFotoUrl: orderItemsData[index].colorFotoUrl,
           canChangeColor: orderItemsData[index].canChangeColor,
           imagenManual: orderItemsData[index].imagenManual,
           imagenCatalogo: orderItemsData[index].productImageUrl,
@@ -1027,6 +1028,12 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
           canCancel: canChangeColor && order.status !== "COMPLETED",
           swapHref: canSwap && order.sale ? `/admin/cotizaciones/${order.sale.quoteId}?cambiar=${item.id}` : undefined,
           cambioModo: canChangeColor ? direccionDeCambio(item) : null,
+          // «Cambiar pieza»: pieza de stock de un combo (el cuadro revisa qué piezas acepta el combo).
+          cambiarPieza:
+            canChangeColor &&
+            item.fulfillmentMode === "STOCK" &&
+            Boolean(item.confirmedAt) &&
+            (Boolean(parseQuoteItemMeta(item.notes).comboCode) || parseQuoteItemMeta(item.notes).description.includes("Combo: ")),
           saleDe:
             canChangeColor && item.fulfillmentMode === "STOCK" && item.confirmedAt
               ? {

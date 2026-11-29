@@ -26,7 +26,16 @@ import { displayCode } from "@/lib/code-display";
 import { fechaFabricacionDeDia, resumenCambioFechaOf } from "@/lib/delivery-tracking";
 import { ensureManufacturingOrders, fijarFechaFabricacion, proveedorasDelLote } from "@/lib/manufacturing-orders";
 import { parseCostoUnitario, parseMotivoCambio } from "@/lib/order-item-mode-change";
-import { aplicarCompraStock, planCompraStock, type PlanCompraStock } from "@/lib/stock-source-change.server";
+import {
+  aplicarCambioPieza,
+  aplicarCompraStock,
+  opcionesCambioPieza,
+  planCambioPieza,
+  planCompraStock,
+  type OpcionesPieza,
+  type PlanCambioPieza,
+  type PlanCompraStock,
+} from "@/lib/stock-source-change.server";
 import { colombiaDayKey } from "@/lib/colombia-time";
 import {
   CONFIRMAR_FECHA_ABONOS_FIELD,
@@ -456,6 +465,61 @@ export async function adminCambiarCompraStockAction(formData: FormData): Promise
   if ("error" in hecho) redirect(`${returnTo}?${new URLSearchParams({ error: hecho.error })}`);
   for (const ruta of ["/admin/ordenes", `/admin/ordenes/${hecho.orderId}`, "/admin/balances", "/admin/ventas"]) revalidatePath(ruta);
   redirect(`${returnTo}?${new URLSearchParams({ ok: `${hecho.producto}: ahora sale de ${hecho.compra.etiqueta.split(" · ")[0]}` })}`);
+}
+
+// ── «Cambiar pieza» de un combo: la pieza de stock por otra del mismo puesto del combo (aunque la orden esté cerrada) ──
+// La vieja vuelve al inventario y sale la nueva con el costo de la compra elegida. No toca precio, venta, abonos ni deuda.
+
+export async function opcionesCambioPiezaAction(orderItemId: string): Promise<OpcionesPieza | { error: string }> {
+  await requireOwnerAdmin();
+  return prisma.$transaction((tx) => opcionesCambioPieza(tx, orderItemId));
+}
+
+export async function previsualizarCambioPiezaAction(input: {
+  orderItemId: string;
+  productId: string;
+  compraId: string;
+}): Promise<PlanCambioPieza | { error: string }> {
+  await requireOwnerAdmin();
+  return prisma.$transaction((tx) => planCambioPieza(tx, input));
+}
+
+export async function adminCambiarPiezaAction(formData: FormData): Promise<void> {
+  await requireOwnerAdmin();
+  const returnTo = getReturnTo(formData, "/admin/ordenes");
+  const motivo = parseMotivoCambio(formData.get("motivo"));
+  if (!motivo.ok) redirect(`${returnTo}?${new URLSearchParams({ error: motivo.error })}`);
+  const actor = await getActivityActor();
+  const input = {
+    orderItemId: String(formData.get("orderItemId") ?? ""),
+    productId: String(formData.get("productId") ?? ""),
+    compraId: String(formData.get("compraId") ?? ""),
+  };
+
+  let hecho: PlanCambioPieza | { error: string };
+  try {
+    hecho = await prisma.$transaction(async (tx) => {
+      const plan = await planCambioPieza(tx, input);
+      if ("error" in plan) return plan;
+      const text = await aplicarCambioPieza(tx, plan, actor.id, motivo.value);
+      await logActivityTx(tx, actor, {
+        action: "UPDATE",
+        entityType: "ORDER",
+        entityId: plan.orderId,
+        entityCode: plan.orderCode,
+        summary: text.slice(0, 500),
+        before: { orderItemId: plan.itemId, productId: plan.viejo.productId, compra: plan.viejo.origen, costo: plan.vista.costoPiezaAntes },
+        after: { orderItemId: plan.itemId, productId: plan.nuevo.productId, compra: plan.nuevo.code, costo: plan.vista.costoPiezaDespues, inventario: plan.inventario },
+      });
+      return plan;
+    });
+  } catch (error) {
+    console.error("Failed to swap combo piece:", error);
+    redirect(`${returnTo}?error=No+se+pudo+cambiar+la+pieza`);
+  }
+  if ("error" in hecho) redirect(`${returnTo}?${new URLSearchParams({ error: hecho.error })}`);
+  for (const ruta of ["/admin/ordenes", `/admin/ordenes/${hecho.orderId}`, "/admin/inventario", "/admin/balances", "/admin/ventas"]) revalidatePath(ruta);
+  redirect(`${returnTo}?${new URLSearchParams({ ok: `${hecho.viejo.nombre} cambiado por ${hecho.nuevo.nombre} (${hecho.nuevo.origen})` })}`);
 }
 
 // Edita en lote el modo (Stock/Fabricacion) de los productos de una orden, desde

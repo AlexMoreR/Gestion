@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comision, costoEnCompra, vistaCompraStock } from "./stock-source-change";
+import { comision, costoEnCompra, piezasDelPuesto, vistaCompraStock } from "./stock-source-change";
 
 describe("stock-source-change", () => {
   it("ORD-119: el diván pasa de la COM-11 (235.000) a la COM-12 (220.000)", () => {
@@ -42,5 +42,16 @@ describe("stock-source-change", () => {
     expect(costoEnCompra([{ quantity: 6, purchaseCost: 220_000 }])).toBe(220_000);
     expect(costoEnCompra([{ quantity: 1, purchaseCost: 100 }, { quantity: 3, purchaseCost: 200 }, { quantity: 2, purchaseCost: null }])).toBe(175);
     expect(costoEnCompra([{ quantity: 2, purchaseCost: null }])).toBeNull();
+  });
+});
+
+describe("piezasDelPuesto", () => {
+  const puesto = { childId: "BMV016", alternates: [{ productId: "BMV003" }] };
+  it("el cuadrado (alterna) se cambia por el corazón (principal) y al revés", () => {
+    expect(piezasDelPuesto(puesto, "BMV003")).toEqual(["BMV016"]);
+    expect(piezasDelPuesto(puesto, "BMV016")).toEqual(["BMV003"]);
+  });
+  it("una pieza que no es de ese puesto no tiene opciones", () => {
+    expect(piezasDelPuesto(puesto, "CAV002")).toEqual([]);
   });
 });

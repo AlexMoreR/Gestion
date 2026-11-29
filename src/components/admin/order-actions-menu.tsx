@@ -20,6 +20,7 @@ import { ChangeItemColorDialog } from "@/components/admin/change-item-color-dial
 import { ChangeItemImageDialog } from "@/components/admin/change-item-image-dialog";
 import { ChangeItemModeDialog } from "@/components/admin/change-item-mode-dialog";
 import { ChangeStockSourceDialog } from "@/components/admin/change-stock-source-dialog";
+import { ChangeComboPieceDialog } from "@/components/admin/change-combo-piece-dialog";
 import { stripCodeZeros } from "@/lib/code-display";
 import { AddItemExtraDialog } from "@/components/admin/add-item-extra-dialog";
 import { FixItemCostDialog } from "@/components/admin/fix-item-cost-dialog";
@@ -72,7 +73,11 @@ type OrderEditItem = {
   fulfillmentMode: "STOCK" | "MANUFACTURE" | "MIXED";
   /** Color e imagen de la línea: se cambian desde este cuadro (cada uno se guarda con su propio botón). */
   color?: string;
+  /** Muestra del color (carta del CRM); sin ella se escribe el nombre. */
+  colorFotoUrl?: string;
   canChangeColor?: boolean;
+  /** Pieza de stock de un combo: «Cambiar pieza» por otra que el combo acepte. */
+  cambiarPieza?: boolean;
   imagenManual?: string | null;
   imagenCatalogo?: string | null;
   partesDef?: ParteParaCotizar[];
@@ -176,6 +181,7 @@ export function OrderActionsMenu({
   const [modoItem, setModoItem] = useState<OrderEditItem | null>(null);
   // Pieza de stock a la que se le cambia la compra de donde sale (cuadro encima de "Editar orden").
   const [compraStock, setCompraStock] = useState<{ item: OrderEditItem; compraId: string } | null>(null);
+  const [piezaItem, setPiezaItem] = useState<OrderEditItem | null>(null);
   // Producto al que se le suma un adicional con precio (cuadro encima de "Editar orden").
   const [adicionalItem, setAdicionalItem] = useState<OrderEditItem | null>(null);
   const [costoItem, setCostoItem] = useState<OrderEditItem | null>(null);
@@ -491,7 +497,7 @@ export function OrderActionsMenu({
                     <th className="w-14 py-2 pr-2 font-medium">Foto</th>
                     <th className="py-2 pr-2 font-medium">Producto</th>
                     <th className="w-28 py-2 pr-2 font-medium">Compra</th>
-                    <th className="w-36 py-2 font-medium">
+                    <th className="w-32 py-2 font-medium">
                       {items.length > 1 ? (
                         <select
                           value=""
@@ -526,10 +532,13 @@ export function OrderActionsMenu({
                               onClick={() => setImagenAbierta({ id: item.id, imagen: item.imagenManual ?? null })}
                               title="Cambiar imagen"
                               aria-label={`Cambiar imagen de ${item.name}`}
-                              className="block h-12 w-12 overflow-hidden rounded-md border border-border bg-muted hover:opacity-80"
+                              className="relative block h-12 w-12 overflow-hidden rounded-md border border-border bg-muted hover:opacity-80"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               {foto ? <img src={foto} alt="" className="h-full w-full object-cover" /> : null}
+                              <span className="absolute bottom-0.5 right-0.5 rounded-full bg-background/90 p-0.5 shadow-sm">
+                                <Pencil className="h-3 w-3 text-foreground" />
+                              </span>
                             </button>
                           ) : foto ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -542,20 +551,27 @@ export function OrderActionsMenu({
                             {item.code ? `${item.code} · ` : ""}x{item.quantity}
                           </p>
                           {item.color || item.canChangeColor ? (
-                            <p className="break-words text-xs text-muted-foreground">
-                              Color: {item.color || "sin color"}
+                            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                              {item.colorFotoUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={item.colorFotoUrl} alt={item.color} title={item.color} className="h-5 w-5 rounded border border-border object-cover" />
+                              ) : (
+                                <span className="break-words">{item.color || "sin color"}</span>
+                              )}
                               {item.canChangeColor ? (
                                 <button
                                   type="button"
                                   onClick={() => setColorAbierto({ id: item.id, color: item.color ?? "" })}
-                                  className="ml-2 underline hover:text-foreground"
+                                  title="Cambiar color"
+                                  aria-label={`Cambiar color de ${item.name}`}
+                                  className="rounded p-0.5 hover:bg-muted hover:text-foreground"
                                 >
-                                  Cambiar color
+                                  <Pencil className="h-3.5 w-3.5" />
                                 </button>
                               ) : null}
                             </p>
                           ) : null}
-                          {item.swapHref || item.canCancel || item.canChangeColor || item.puedeCorregirCosto || item.cambioModo === "A_STOCK" ? (
+                          {item.swapHref || item.canCancel || item.canChangeColor || item.puedeCorregirCosto || item.cambioModo === "A_STOCK" || item.cambiarPieza ? (
                             <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
                               {item.canChangeColor ? (
                                 <button type="button" onClick={() => setAdicionalItem(item)} className="text-foreground underline hover:opacity-80">
@@ -565,6 +581,11 @@ export function OrderActionsMenu({
                               {item.puedeCorregirCosto ? (
                                 <button type="button" onClick={() => setCostoItem(item)} className="text-foreground underline hover:opacity-80">
                                   Corregir costo de compra
+                                </button>
+                              ) : null}
+                              {item.cambiarPieza ? (
+                                <button type="button" onClick={() => setPiezaItem(item)} className="text-foreground underline hover:opacity-80">
+                                  Cambiar pieza
                                 </button>
                               ) : null}
                               {/* A fabricación se pasa con el selector de Estado (abre el mismo cuadro). */}
@@ -617,23 +638,28 @@ export function OrderActionsMenu({
                         </td>
                         <td className="py-2">
                           <input type="hidden" name="orderItemId" value={item.id} />
-                          <select
-                            name="fulfillmentMode"
-                            value={modes[item.id] ?? "STOCK"}
-                            onChange={(event) => {
+                          <input type="hidden" name="fulfillmentMode" value={modes[item.id] ?? "STOCK"} />
+                          {/* Etiqueta: un clic cambia Stock ↔ Fabricación (se guarda con «Guardar cambios»). */}
+                          <button
+                            type="button"
+                            onClick={() => {
                               // Confirmado: el cambio necesita su cuadro (anula o crea el cargo y mueve el inventario).
                               if (item.cambioModo) return setModoItem(item);
                               setModes((current) => ({
                                 ...current,
-                                [item.id]: event.target.value === "MANUFACTURE" ? "MANUFACTURE" : "STOCK",
+                                [item.id]: (current[item.id] ?? "STOCK") === "STOCK" ? "MANUFACTURE" : "STOCK",
                               }));
                             }}
-                            aria-label={`Estado de ${item.name}`}
-                            className={`${selectClass} h-8 w-full text-xs`}
+                            title="Clic para cambiar entre Stock y Fabricación"
+                            aria-label={`Estado de ${item.name}: ${(modes[item.id] ?? "STOCK") === "STOCK" ? "Stock" : "Fabricación"}. Cambiar`}
+                            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium hover:opacity-80 ${
+                              (modes[item.id] ?? "STOCK") === "STOCK"
+                                ? "border-sky-500/30 bg-sky-500/15 text-sky-600 dark:text-sky-400"
+                                : "border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                            }`}
                           >
-                            <option value="STOCK">Stock</option>
-                            <option value="MANUFACTURE">Fabricación</option>
-                          </select>
+                            {(modes[item.id] ?? "STOCK") === "STOCK" ? "Stock" : "Fabricación"}
+                          </button>
                         </td>
                       </tr>
                     );
@@ -757,6 +783,15 @@ export function OrderActionsMenu({
               onOpenChange={(open) => (open ? null : setCostoItem(null))}
               orderItemId={costoItem.id}
               productName={costoItem.name}
+            />
+          ) : null}
+          {piezaItem ? (
+            <ChangeComboPieceDialog
+              key={piezaItem.id}
+              onClose={() => setPiezaItem(null)}
+              orderItemId={piezaItem.id}
+              productName={piezaItem.name}
+              returnTo={returnTo}
             />
           ) : null}
           {compraStock ? (
