@@ -172,3 +172,38 @@ describe("textos SEO de /mesa-manicura", () => {
     expect(all).not.toMatch(/\$|precio|gratis|descuento/);
   });
 });
+
+describe("textos SEO de /auxiliares-de-peluqueria", () => {
+  const seo = getCategorySeoContent("auxiliares-de-peluqueria")!;
+  const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
+  const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
+
+  it("existe el texto fijo", () => {
+    expect(seo).not.toBeNull();
+  });
+
+  it("título y descripción dentro del largo de Google", () => {
+    expect(seo.title.length).toBeLessThanOrEqual(60);
+    expect(seo.title).toMatch(/^Auxiliar de (peluquería|barbería)/);
+    expect(seo.title.endsWith("| Magilus")).toBe(true);
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    expect(seo.description).toContain("Cali y Bogotá");
+  });
+
+  it("texto de 120 a 200 palabras con las búsquedas, los enlaces y el cierre", () => {
+    const words = body.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThanOrEqual(120);
+    expect(words).toBeLessThanOrEqual(200);
+    for (const word of ["auxiliar de barbería", "auxiliar de peluquería", "carrito auxiliar", "escalerilla"]) {
+      expect(body.toLowerCase()).toContain(word);
+    }
+    expect(hrefs).toEqual(["/camilla", "/combo-de-camillas"]);
+    expect(seo.h1).toBe("Auxiliar de barbería y peluquería");
+    expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
+  });
+
+  it("sin precios, envío gratis ni descuentos", () => {
+    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
+    expect(all).not.toMatch(/\$|precio|gratis|descuento/);
+  });
+});
