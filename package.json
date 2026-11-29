@@ -19,6 +19,7 @@
     "stock:costo-95": "node scripts/costo-real-ord-00095.mjs",
     "stock:combos-116": "node scripts/corregir-combos-lote-ord-116.mjs",
     "stock:ord-127": "node scripts/corregir-ord-127-combos.mjs",
+    "combos:sin-piezas": "node scripts/combos-sin-piezas.mjs",
     "costo:ord-114": "node scripts/costo-ord-114-camilla.mjs",
     "ventas:revisar-costos": "vite-node scripts/revisar-ventas-sin-costo.ts --",
     "abonos:revisar-fechas": "vite-node scripts/revisar-abonos-movidos.ts --",
