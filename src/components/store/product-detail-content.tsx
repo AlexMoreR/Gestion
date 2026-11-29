@@ -13,6 +13,7 @@ import type { SupportedCurrencyCode } from "@/lib/currency";
 import { altFicha, soloFotos } from "@/lib/product-fichas";
 import { buildProductPath } from "@/lib/product-slugs";
 import { getProductSeoContent } from "@/lib/product-seo-content";
+import { isLashCamilla, LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
 import { imageVariantUrl } from "@/lib/image-variants";
 import {
   buildProductLandingData,
@@ -425,6 +426,19 @@ export async function ProductDetailContent({
               </Link>
             ),
           )}
+        </p>
+      ) : null}
+
+      {isLashCamilla(product) ? (
+        <p className="mt-4 max-w-3xl text-[15.5px] leading-relaxed text-muted-foreground">
+          ¿Te dedicas a las pestañas? Mira todas nuestras{" "}
+          <Link
+            href={LASH_CAMILLAS_PATH}
+            className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+          >
+            {LASH_CAMILLAS_LINK_TEXT}
+          </Link>
+          .
         </p>
       ) : null}
 

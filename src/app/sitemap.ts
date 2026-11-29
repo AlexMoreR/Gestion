@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
 import { prisma } from "@/lib/prisma";
 import { buildProductPath } from "@/lib/product-slugs";
 import { sitemapCategories, sitemapProducts } from "@/lib/seo-metadata";
@@ -66,6 +67,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
+    {
+      url: getSiteUrl(LASH_CAMILLAS_PATH),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
     {
       url: getSiteUrl("/cobertura"),
       changeFrequency: "monthly",

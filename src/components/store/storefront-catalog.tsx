@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
 import { getCategorySeoContent } from "@/lib/category-seo-content";
+import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
@@ -575,6 +576,18 @@ export async function StorefrontCatalog({
                         {pageIntro}
                       </p>
                     )}
+                    {!category || category.slug === "camilla" ? (
+                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
+                        ¿Haces pestañas? Mira nuestras{" "}
+                        <Link
+                          href={LASH_CAMILLAS_PATH}
+                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+                        >
+                          {LASH_CAMILLAS_LINK_TEXT}
+                        </Link>
+                        .
+                      </p>
+                    ) : null}
                     {!category ? (
                       <div className="hidden flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-200 md:flex">
                       <Link
