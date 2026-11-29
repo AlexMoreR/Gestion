@@ -8,6 +8,7 @@ import { SupplierBalanceItems, type SupplierBalanceRow } from "@/components/admi
 import { displayCode, stripCodeZeros } from "@/lib/code-display";
 import { formatMoney } from "@/lib/currency";
 import { distributeAmount } from "@/lib/dispatch-shipping-legs";
+import { repartirAbono } from "@/lib/supplier-balance-allocation";
 import { prisma } from "@/lib/prisma";
 import { colombiaMonthKey, todayInColombia } from "@/lib/colombia-time";
 import { getPublicAssetUrl } from "@/lib/site";
@@ -161,12 +162,18 @@ export default async function SupplierBalancePublicPage({ params, searchParams }
   // esten pagados, cubriendo cada uno si el abono alcanza. Asi un pago hecho como
   // abono al pedido tambien marca los items como pagados (no solo en la cuenta).
   const abonoByOrder = new Map<string, number>();
+  // Abono a un producto puntual que aún no lo cubre completo: se muestra como abono parcial.
+  const abonoByItem = new Map<string, number>();
   for (const payment of payments) {
     if (payment.orderId && !payment.orderItemId && !payment.settlesEntryId) {
       abonoByOrder.set(payment.orderId, (abonoByOrder.get(payment.orderId) ?? 0) + Number(payment.amount));
     }
+    if (payment.orderItemId && !payment.settlesEntryId) {
+      abonoByItem.set(payment.orderItemId, (abonoByItem.get(payment.orderItemId) ?? 0) + Number(payment.amount));
+    }
   }
   const paidByOrderAbono = new Set<string>();
+  const parcialByItem = new Map<string, number>();
   const itemsByOrder = new Map<string, typeof items>();
   for (const item of items) {
     const list = itemsByOrder.get(item.order.id) ?? [];
@@ -174,16 +181,16 @@ export default async function SupplierBalancePublicPage({ params, searchParams }
     itemsByOrder.set(item.order.id, list);
   }
   for (const [orderId, orderItems] of itemsByOrder) {
-    let remaining = abonoByOrder.get(orderId) ?? 0;
-    if (remaining <= 0) continue;
-    for (const item of orderItems) {
-      if (item.supplierPaymentStatus === "PAID") continue;
-      const itemAmount = Number(item.purchaseCost ?? 0) * item.quantity;
-      if (itemAmount > 0 && remaining >= itemAmount - 0.5) {
-        paidByOrderAbono.add(item.id);
-        remaining -= itemAmount;
-      }
-    }
+    const { pagados, parcial } = repartirAbono(
+      orderItems.map((item) => ({
+        id: item.id,
+        monto: Number(item.purchaseCost ?? 0) * item.quantity,
+        pagado: item.supplierPaymentStatus === "PAID",
+      })),
+      abonoByOrder.get(orderId) ?? 0,
+    );
+    for (const id of pagados) paidByOrderAbono.add(id);
+    if (parcial) parcialByItem.set(parcial.id, parcial.monto);
   }
 
   const orderRows: BalanceRow[] = items.map((item) => {
@@ -211,6 +218,8 @@ export default async function SupplierBalancePublicPage({ params, searchParams }
       quantity: item.quantity,
       amount,
       isPaid,
+      // Lo ya abonado de un producto que no está pagado completo (resta del saldo pendiente).
+      abonado: isPaid ? 0 : Math.min(amount, (abonoByItem.get(item.id) ?? 0) + (parcialByItem.get(item.id) ?? 0)),
       isFinished,
       bucketMonth,
       receiptUrl: receiptRaw ? getPublicAssetUrl(receiptRaw) : null,
@@ -397,7 +406,9 @@ export default async function SupplierBalancePublicPage({ params, searchParams }
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
   // Pagados = items de orden pagados + abonos generales (que saldan los cargos de inventario).
   const pagados =
-    rows.filter((row) => row.isPaid).reduce((sum, row) => sum + row.amount, 0) + abonosAplicados;
+    rows.filter((row) => row.isPaid).reduce((sum, row) => sum + row.amount, 0) +
+    rows.reduce((sum, row) => sum + (row.abonado ?? 0), 0) +
+    abonosAplicados;
   const terminados = rows.filter((row) => row.isFinished).reduce((sum, row) => sum + row.amount, 0);
   const saldoPendiente = total - pagados;
 

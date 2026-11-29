@@ -29,6 +29,8 @@ export type SupplierBalanceRow = {
   quantity: number;
   amount: number;
   isPaid: boolean;
+  /** Abono parcial de un producto que aún no está pagado completo. */
+  abonado?: number;
   isFinished: boolean;
   date: string;
   receiptUrl: string | null;
@@ -56,17 +58,29 @@ function StateBadge({ isFinished }: { isFinished: boolean }) {
   );
 }
 
-function PaymentBadge({ isPaid }: { isPaid: boolean }) {
+function PaymentBadge({ row, currency }: { row: SupplierBalanceRow; currency: Parameters<typeof formatMoney>[1] }) {
+  const abonado = row.isPaid ? 0 : row.abonado ?? 0;
+  if (abonado > 0.5) {
+    // Abono parcial: cuánto se abonó y cuánto falta.
+    return (
+      <span className="inline-flex flex-col items-start gap-0.5">
+        <Badge variant="outline" className="border-amber-500/30 bg-amber-500/15 text-amber-700">
+          Abonado {formatMoney(abonado, currency)}
+        </Badge>
+        <span className="text-[11px] text-muted-foreground">Falta {formatMoney(row.amount - abonado, currency)}</span>
+      </span>
+    );
+  }
   return (
     <Badge
       variant="outline"
       className={
-        isPaid
+        row.isPaid
           ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-600"
           : "border-border bg-muted text-muted-foreground"
       }
     >
-      {isPaid ? "Pagado" : "Pendiente"}
+      {row.isPaid ? "Pagado" : "Pendiente"}
     </Badge>
   );
 }
@@ -131,7 +145,7 @@ export function SupplierBalanceItems({ rows, currency, emptyLabel, header }: Sup
                   </TableCell>
                   <TableCell className="text-sm font-semibold text-foreground">{formatMoney(row.amount, currency)}</TableCell>
                   <TableCell><StateBadge isFinished={row.isFinished} /></TableCell>
-                  <TableCell><PaymentBadge isPaid={row.isPaid} /></TableCell>
+                  <TableCell><PaymentBadge row={row} currency={currency} /></TableCell>
                 </TableRow>
               ))
             )}
@@ -175,7 +189,7 @@ export function SupplierBalanceItems({ rows, currency, emptyLabel, header }: Sup
                 </span>
                 <div className="flex items-center gap-1.5">
                   <StateBadge isFinished={row.isFinished} />
-                  <PaymentBadge isPaid={row.isPaid} />
+                  <PaymentBadge row={row} currency={currency} />
                 </div>
               </div>
             </button>
@@ -216,7 +230,7 @@ export function SupplierBalanceItems({ rows, currency, emptyLabel, header }: Sup
                   <dt className="text-muted-foreground">{header.estado}</dt>
                   <dd className="flex items-center gap-1.5">
                     <StateBadge isFinished={selected.isFinished} />
-                    <PaymentBadge isPaid={selected.isPaid} />
+                    <PaymentBadge row={selected} currency={currency} />
                   </dd>
                 </div>
               </dl>
