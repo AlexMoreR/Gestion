@@ -75,15 +75,16 @@ export function getOrderStatusLabel(status: OrderStatus): string {
     case "DRAFT":
       return "Borrador";
     case "RELEASED":
-      return "Liberada";
+      // Liberada en la base: orden creada, aún sin empezar a fabricar ni a sacar de bodega.
+      return "Pendiente";
     case "IN_PRODUCTION":
-      return "Producción";
+      return "Fabricación";
     case "READY_FOR_DISPATCH":
-      return "Lista para despacho";
+      return "Lista para enviar";
     case "DISPATCHED":
-      return "Despachada";
+      return "Enviada";
     case "COMPLETED":
-      return "Cerrada";
+      return "Entregada";
     case "CANCELLED":
       return "Cancelada";
     default:
@@ -159,8 +160,8 @@ const RETURN_DISPLAY: Record<OrderReturnDisplay, { label: string; className: str
 /**
  * Etiqueta y color del estado "real" de la orden de cara al usuario.
  * Distingue los dos cierres verdes que pidió el negocio:
- *   - "Cerrado – En envío": despachada por transportadora, aún no entregada.
- *   - "Cerrado – Entregado": el cliente ya recibió.
+ *   - "Enviada": despachada por transportadora, aún no entregada.
+ *   - "Entregada": el cliente ya recibió.
  * `delivery` es el despacho más reciente (o null si aún no se despacha).
  * `reversedItems`: productos con la entrega deshecha (countReversedItems). Solo cambia la etiqueta, nunca el estado.
  * `devolucion`: manda sobre los cierres (también en COMPLETED), salvo en una orden cancelada.
@@ -175,14 +176,14 @@ export function getOrderDisplayState(
 
   if (status === "COMPLETED") {
     if (reversedItems > 0) {
-      return { label: `Entregado parcial – ${reversedItems} sin entregar`, className: AMBER_BADGE };
+      return { label: `Entregada parcial – ${reversedItems} sin entregar`, className: AMBER_BADGE };
     }
-    return { label: "Cerrado – Entregado", className: GREEN_BADGE };
+    return { label: "Entregada", className: GREEN_BADGE };
   }
 
   if (status === "DISPATCHED" && delivery) {
     if (delivery.deliveryType === "SHIPPING") {
-      return { label: "Cerrado – En envío", className: GREEN_BADGE };
+      return { label: "Enviada", className: GREEN_BADGE };
     }
     // Mostrador / Recoge: ya despachado, solo falta el registro de entrega.
     return { label: "Por entregar", className: AMBER_BADGE };

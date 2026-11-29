@@ -451,14 +451,14 @@ export function OrdersWorkspace({
         <StatList
           items={[
             { label: "Atrasadas", value: String(cuentas.ATRASADAS), icon: AlertTriangle, tone: "danger", onClick: () => elegir("ATRASADAS"), active: vista === "ATRASADAS" },
-            { label: "Listas para despacho", value: String(cuentas.LISTAS), icon: PackageCheck, onClick: () => elegir("LISTAS"), active: vista === "LISTAS" },
+            { label: "Listas para enviar", value: String(cuentas.LISTAS), icon: PackageCheck, onClick: () => elegir("LISTAS"), active: vista === "LISTAS" },
             { label: "Vencen hoy o mañana", value: String(cuentas.VENCEN), icon: CalendarClock, onClick: () => elegir("VENCEN"), active: vista === "VENCEN" },
-            { label: "Producción", value: String(cuentas.PRODUCCION), icon: Factory, onClick: () => elegir("PRODUCCION"), active: vista === "PRODUCCION" },
+            { label: "Fabricación", value: String(cuentas.PRODUCCION), icon: Factory, onClick: () => elegir("PRODUCCION"), active: vista === "PRODUCCION" },
           ]}
         />
         <p className="flex flex-wrap items-center gap-x-2 px-1 text-xs text-muted-foreground">
           <span>
-            {stats.ordersCount} órdenes en la lista · {stats.completedCount} cerradas
+            {stats.ordersCount} órdenes en la lista · {stats.completedCount} entregadas
           </span>
           {vista ? (
             <button type="button" onClick={() => setVista(null)} className="font-medium text-primary hover:underline">

@@ -187,8 +187,8 @@ describe("getOrderDisplayState con devolución", () => {
     expect(f.className).toContain("amber");
   });
   it("sin el parámetro o cancelada, igual que antes", () => {
-    expect(getOrderDisplayState("COMPLETED", entregado, 1).label).toBe("Entregado parcial – 1 sin entregar");
-    expect(getOrderDisplayState("COMPLETED", entregado, 0, null).label).toBe("Cerrado – Entregado");
+    expect(getOrderDisplayState("COMPLETED", entregado, 1).label).toBe("Entregada parcial – 1 sin entregar");
+    expect(getOrderDisplayState("COMPLETED", entregado, 0, null).label).toBe("Entregada");
     expect(getOrderDisplayState("CANCELLED", null, 0, "DEVUELTA").label).toBe("Cancelada");
   });
 });
