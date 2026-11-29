@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Check, Factory, ImagePlus, Loader2, MapPin, PackageCheck, Pencil, RotateCcw, Truck, X } from "lucide-react";
+import { Check, Factory, ImagePlus, Loader2, MapPin, MoreHorizontal, PackageCheck, Pencil, RotateCcw, Scissors, Truck, X } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   adminConfirmOrderItemAction,
   adminConfirmStockOrderItemAction,
@@ -226,16 +227,6 @@ function ReverseDeliverySubmitButton({ ready }: { ready: boolean }) {
   );
 }
 
-function RedeliverSubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" size="sm" className="h-8 bg-emerald-600 text-white hover:bg-emerald-700" disabled={pending}>
-      {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />}
-      {pending ? "Guardando..." : "Registrar entrega"}
-    </Button>
-  );
-}
-
 function UndoPickupSubmitButton({ label = "Si, deshacer recogido" }: { label?: string }) {
   const { pending } = useFormStatus();
   return (
@@ -343,6 +334,13 @@ export function OrderItemManager({
       </TableCell>
       {/* w-full + max-w-0: la columna toma el espacio libre y el nombre va en un renglón con «…». */}
       <TableCell className="w-full max-w-0">
+        <div className="flex items-center gap-3">
+        <ProductThumb
+          src={item.productImageUrl ?? ""}
+          alt={item.productName}
+          className="h-11 w-11 shrink-0 rounded-md border border-border object-cover"
+        />
+        <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-foreground" title={item.productName}>
           {item.productName}
         </p>
@@ -361,21 +359,14 @@ export function OrderItemManager({
             </>
           ) : null}
           {item.stockCostSource ? <> · {item.stockCostSource}</> : null}
-          {!locked && item.quantity > 1 && !item.isDespachado && !item.hasProductionJob && (
-            <button
-              type="button"
-              onClick={() => setSplitOpen(true)}
-              className="ml-2 underline hover:text-foreground"
-            >
-              Separar unidades
-            </button>
-          )}
         </p>
         {item.adicionales.map((extra, index) => (
           <p key={index} className="truncate text-xs text-muted-foreground">
             + {extra.descripcion} {formatMoney(extra.precio, currency)}
           </p>
         ))}
+        </div>
+        </div>
       </TableCell>
       <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
         <Badge
@@ -441,60 +432,62 @@ export function OrderItemManager({
         )}
       </TableCell>
       <TableCell className="text-right">
-        {locked ? (
-          <span className="text-xs text-muted-foreground">—</span>
-        ) : item.isDeliveryReversed ? (
-          <form action={adminRedeliverItemAction} className="inline">
-            <input type="hidden" name="returnTo" value={returnTo} />
-            <input type="hidden" name="orderItemId" value={item.id} />
-            <RedeliverSubmitButton />
-          </form>
-        ) : item.isDespachado ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-8"
-            disabled
+        {/* Menú ⋯: primero la acción que sigue (Fabricar / Confirmar / Recoger / Despachar / Registrar entrega). */}
+        {locked || (item.isDespachado && !item.isDeliveryReversed) ? (
+          <span
+            className="text-xs text-muted-foreground"
             title={
-              item.dispatchCode
+              item.isDespachado && item.dispatchCode
                 ? `Despacho ${displayCode(item.dispatchCode)}${item.dispatchCarrierName ? ` - ${item.dispatchCarrierName}` : ""}`
-                : "Despachado"
+                : undefined
             }
           >
-            <Truck className="h-4 w-4" />
-            Despachado
-          </Button>
-        ) : item.isRecogido ? (
-          <Button
-            type="button"
-            size="sm"
-            className="h-8 bg-violet-600 text-white hover:bg-violet-700"
-            onClick={() => setDispatchOpen(true)}
-          >
-            <Truck className="h-4 w-4" />
-            Despachar
-          </Button>
+            —
+          </span>
         ) : (
-          <Button
-            type="button"
-            size="sm"
-            className={
-              item.isConfirmed
-                ? "h-8 bg-blue-600 text-white hover:bg-blue-700"
-                : "h-8 bg-emerald-600 text-white hover:bg-emerald-700"
-            }
-            onClick={openModal}
-          >
-            {item.isConfirmed ? (
-              <PackageCheck className="h-4 w-4" />
-            ) : item.requiresManufacturing ? (
-              <Factory className="h-4 w-4" />
-            ) : (
-              <Check className="h-4 w-4" />
-            )}
-            {item.isConfirmed ? "Recoger" : item.requiresManufacturing ? "Fabricar" : "Confirmar"}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label={`Acciones de ${item.productName}`}>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {item.isDeliveryReversed ? (
+                <form action={adminRedeliverItemAction}>
+                  <input type="hidden" name="returnTo" value={returnTo} />
+                  <input type="hidden" name="orderItemId" value={item.id} />
+                  <DropdownMenuItem asChild>
+                    <button type="submit" className="w-full">
+                      <PackageCheck className="mr-2 h-4 w-4" />
+                      Registrar entrega
+                    </button>
+                  </DropdownMenuItem>
+                </form>
+              ) : item.isRecogido ? (
+                <DropdownMenuItem onSelect={() => setDispatchOpen(true)}>
+                  <Truck className="mr-2 h-4 w-4" />
+                  Despachar
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onSelect={openModal}>
+                  {item.isConfirmed ? (
+                    <PackageCheck className="mr-2 h-4 w-4" />
+                  ) : item.requiresManufacturing ? (
+                    <Factory className="mr-2 h-4 w-4" />
+                  ) : (
+                    <Check className="mr-2 h-4 w-4" />
+                  )}
+                  {item.isConfirmed ? "Recoger" : item.requiresManufacturing ? "Fabricar" : "Confirmar"}
+                </DropdownMenuItem>
+              )}
+              {item.quantity > 1 && !item.isDespachado && !item.hasProductionJob ? (
+                <DropdownMenuItem onSelect={() => setSplitOpen(true)}>
+                  <Scissors className="mr-2 h-4 w-4" />
+                  Separar unidades
+                </DropdownMenuItem>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
 
       <Dialog open={open} onOpenChange={(value) => (value ? null : setOpen(false))}>
