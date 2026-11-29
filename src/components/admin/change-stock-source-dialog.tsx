@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 import { MOTIVO_CAMBIO_MAX, MOTIVO_CAMBIO_MIN } from "@/lib/order-item-mode-change";
 import type { PlanCompraStock } from "@/lib/stock-source-change.server";
+import { stripCodeZeros } from "@/lib/code-display";
 
 const pesos = (v: number) => `$${Math.round(v).toLocaleString("es-CO")}`;
 
@@ -27,20 +28,27 @@ function Guardar({ disabled }: { disabled: boolean }) {
 export function ChangeStockSourceDialog({
   onClose,
   orderItemId,
-  compraId,
   productName,
+  actual,
+  compras,
   returnTo,
 }: {
   onClose: () => void;
   orderItemId: string;
-  compraId: string;
   productName: string;
+  /** Compra guardada en la pieza (código de la orden de compra, "catálogo"...). */
+  actual: string | null;
+  compras: { id: string; code: string; corto: string; etiqueta: string }[];
   returnTo: string;
 }) {
+  const actualId = compras.find((c) => c.code === actual)?.id ?? "";
+  const [compraId, setCompraId] = useState(actualId);
   const [plan, setPlan] = useState<PlanCompraStock | { error: string } | null>(null);
   const [motivo, setMotivo] = useState("");
+  const cambia = compraId !== "" && compraId !== actualId;
 
   useEffect(() => {
+    if (!cambia) return;
     let vivo = true;
     previsualizarCompraStockAction(orderItemId, compraId)
       .then((res) => vivo && setPlan(res))
@@ -48,9 +56,10 @@ export function ChangeStockSourceDialog({
     return () => {
       vivo = false;
     };
-  }, [orderItemId, compraId]);
+  }, [orderItemId, compraId, cambia]);
 
-  const ok = plan && !("error" in plan) ? plan : null;
+  const vigente = cambia && plan && !("error" in plan) && plan.compra.id === compraId ? plan : null;
+  const ok = vigente;
   const filas = ok
     ? ([
         ["Costo de la pieza", ok.vista.costoPiezaAntes, ok.vista.costoPiezaDespues],
@@ -64,24 +73,38 @@ export function ChangeStockSourceDialog({
     <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Cambiar de qué compra sale</DialogTitle>
-          <DialogDescription>{productName}</DialogDescription>
+          <DialogTitle>Editar stock</DialogTitle>
+          <DialogDescription>{productName}: de qué compra salió</DialogDescription>
         </DialogHeader>
-        {plan === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Calculando el antes y el después...
-          </p>
-        ) : "error" in plan ? (
-          <p className="text-sm text-destructive">{plan.error}</p>
-        ) : (
-          <form action={adminCambiarCompraStockAction} className="space-y-3">
-            <input type="hidden" name="returnTo" value={returnTo} />
-            <input type="hidden" name="orderItemId" value={orderItemId} />
-            <input type="hidden" name="compraId" value={compraId} />
-            <p className="text-sm text-foreground">
-              Sale de: <span className="text-muted-foreground">{plan.origenAntes}</span> →{" "}
-              <span className="font-medium">{plan.compra.etiqueta.split(" · ")[0]}</span>
+        <form action={adminCambiarCompraStockAction} className="space-y-3">
+          <input type="hidden" name="returnTo" value={returnTo} />
+          <input type="hidden" name="orderItemId" value={orderItemId} />
+          <label className="block space-y-1 text-sm font-medium text-foreground">
+            Compra
+            <select
+              name="compraId"
+              value={compraId}
+              onChange={(event) => setCompraId(event.target.value)}
+              className="h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+            >
+              {actualId ? null : <option value="">{actual ? `${stripCodeZeros(actual)} (actual)` : "Sin dato"}</option>}
+              {compras.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.etiqueta}
+                  {c.id === actualId ? " (actual)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!cambia ? (
+            <p className="text-xs text-muted-foreground">Escoge otra compra para ver el antes y el después.</p>
+          ) : plan && "error" in plan ? (
+            <p className="text-sm text-destructive">{plan.error}</p>
+          ) : !ok ? (
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Calculando el antes y el después...
             </p>
+          ) : (
             <div className="space-y-1 rounded-lg border border-border p-2.5 text-sm">
               <p className="font-medium text-foreground">Antes → después</p>
               {filas.map(([label, antes, despues]) => (
@@ -93,12 +116,13 @@ export function ChangeStockSourceDialog({
                 </p>
               ))}
               <p className="text-xs text-muted-foreground">
-                {plan.cuenta
+                {ok.cuenta
                   ? "La venta ya cuenta en Balances: la ganancia y la comisión cambian ahí."
                   : "La venta aún no cuenta en Balances: la comisión se paga cuando cuente."}{" "}
                 No cambia la deuda con la proveedora ni el inventario.
               </p>
             </div>
+          )}
             <div className="space-y-1.5">
               <label htmlFor="stock-source-reason" className="text-sm font-medium text-foreground">
                 Motivo
@@ -118,10 +142,9 @@ export function ChangeStockSourceDialog({
               <Button type="button" variant="outline" onClick={onClose}>
                 Volver
               </Button>
-              <Guardar disabled={motivo.trim().length < MOTIVO_CAMBIO_MIN} />
+              <Guardar disabled={!ok || motivo.trim().length < MOTIVO_CAMBIO_MIN} />
             </DialogFooter>
           </form>
-        )}
       </DialogContent>
     </Dialog>
   );

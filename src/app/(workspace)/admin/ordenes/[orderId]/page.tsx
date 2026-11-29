@@ -986,10 +986,24 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
       {displayState.label}
     </Badge>
   );
+  const deliveryInfo = buildOrderDeliveryInfo(order.client, order.dispatches, {
+    orderCode: order.code,
+    saleCode: order.sale?.code,
+  });
   const ordenMenu = (
     <>
       <OrderActionsMenu
         abrirEditar={query.editar === "1"}
+        // WhatsApp, Copiar datos de envío y Ver cotización van dentro del menú ⋯ (solo en ventas).
+        atajos={
+          isPurchase
+            ? null
+            : {
+                whatsApp: whatsAppDigits(order.client?.phone) || null,
+                copiarEnvio: !deliveryInfo.pickup && deliveryInfo.copyText ? deliveryInfo.copyText : null,
+                cotizacion: saleQuote ? `/cotizaciones/${saleQuote.shareToken}` : null,
+              }
+        }
         orderId={order.id}
         status={order.status}
         isPurchase={order.type === "PURCHASE"}
@@ -1123,10 +1137,7 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
           name={order.client?.name}
           phone={order.client?.phone}
           instagram={order.client?.instagram}
-          delivery={buildOrderDeliveryInfo(order.client, order.dispatches, {
-            orderCode: order.code,
-            saleCode: order.sale?.code,
-          })}
+          delivery={deliveryInfo}
           quote={
             saleQuote
               ? {
@@ -1180,18 +1191,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
         <div className="space-y-3">
-          <div className="flex items-center justify-end gap-2">
-            <Badge
-              variant="outline"
-              className={
-                pendingFabricar > 0 || pendingRecoger > 0 || pendingDespachar > 0
-                  ? "border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                  : "border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-              }
-            >
-              {itemsTitle}
-            </Badge>
-          </div>
+          {/* Solo lo pendiente (Fabricar / Recoger / Despachar); ya despachado no muestra etiqueta. */}
+          {pendingFabricar > 0 || pendingRecoger > 0 || pendingDespachar > 0 ? (
+            <div className="flex items-center justify-end gap-2">
+              <Badge variant="outline" className="border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                {itemsTitle}
+              </Badge>
+            </div>
+          ) : null}
           <OrderItemsTable
             key={confirmationKey(orderItemsData)}
             orderId={order.id}

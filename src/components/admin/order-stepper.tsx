@@ -134,8 +134,7 @@ export function OrderStepper({
         </div>
 
         {allDone ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-medium text-emerald-600">Orden entregada. Pasos completados.</p>
+          <div className="flex flex-wrap items-center gap-2">
             {delivery.dispatchId ? (
               <UndoDeliveryButton dispatchId={delivery.dispatchId} returnTo={delivery.returnTo} />
             ) : null}
