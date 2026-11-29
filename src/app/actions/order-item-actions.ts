@@ -26,6 +26,7 @@ import { displayCode } from "@/lib/code-display";
 import { fechaFabricacionDeDia, resumenCambioFechaOf } from "@/lib/delivery-tracking";
 import { ensureManufacturingOrders, fijarFechaFabricacion, proveedorasDelLote } from "@/lib/manufacturing-orders";
 import { parseCostoUnitario, parseMotivoCambio } from "@/lib/order-item-mode-change";
+import { aplicarCompraStock, planCompraStock, type PlanCompraStock } from "@/lib/stock-source-change.server";
 import { colombiaDayKey } from "@/lib/colombia-time";
 import {
   CONFIRMAR_FECHA_ABONOS_FIELD,
@@ -412,6 +413,49 @@ export async function adminCambiarModoConfirmadoAction(formData: FormData): Prom
     .map((p) => `Deuda con ${p.nombre}: $${Math.round(p.deudaDespues).toLocaleString("es-CO")}`)
     .join(". ")}`;
   redirect(`${returnTo}?${new URLSearchParams({ ok })}`);
+}
+
+// ── «Sale de: COM-12»: de qué compra sale una pieza que ya salió de stock (aunque la orden esté cerrada) ──
+// Solo cambia el costo de esa pieza; no toca deuda, inventario, venta ni abonos. Reglas en src/lib/stock-source-change(.server).ts.
+
+export async function previsualizarCompraStockAction(orderItemId: string, compraId: string): Promise<PlanCompraStock | { error: string }> {
+  await requireOwnerAdmin();
+  return prisma.$transaction((tx) => planCompraStock(tx, orderItemId, compraId));
+}
+
+export async function adminCambiarCompraStockAction(formData: FormData): Promise<void> {
+  await requireOwnerAdmin();
+  const returnTo = getReturnTo(formData, "/admin/ordenes");
+  const motivo = parseMotivoCambio(formData.get("motivo"));
+  if (!motivo.ok) redirect(`${returnTo}?${new URLSearchParams({ error: motivo.error })}`);
+  const actor = await getActivityActor();
+  const orderItemId = String(formData.get("orderItemId") ?? "");
+  const compraId = String(formData.get("compraId") ?? "");
+
+  let hecho: PlanCompraStock | { error: string };
+  try {
+    hecho = await prisma.$transaction(async (tx) => {
+      const plan = await planCompraStock(tx, orderItemId, compraId);
+      if ("error" in plan) return plan;
+      const text = await aplicarCompraStock(tx, plan, actor.id, motivo.value);
+      await logActivityTx(tx, actor, {
+        action: "UPDATE",
+        entityType: "ORDER",
+        entityId: plan.orderId,
+        entityCode: plan.orderCode,
+        summary: text.slice(0, 500),
+        before: { orderItemId: plan.itemId, compra: plan.origenAntes, costo: plan.vista.costoPiezaAntes, ganancia: plan.vista.gananciaAntes },
+        after: { orderItemId: plan.itemId, compra: plan.compra.code, costo: plan.vista.costoPiezaDespues, ganancia: plan.vista.gananciaDespues },
+      });
+      return plan;
+    });
+  } catch (error) {
+    console.error("Failed to change stock source purchase:", error);
+    redirect(`${returnTo}?error=No+se+pudo+cambiar+la+compra`);
+  }
+  if ("error" in hecho) redirect(`${returnTo}?${new URLSearchParams({ error: hecho.error })}`);
+  for (const ruta of ["/admin/ordenes", `/admin/ordenes/${hecho.orderId}`, "/admin/balances", "/admin/ventas"]) revalidatePath(ruta);
+  redirect(`${returnTo}?${new URLSearchParams({ ok: `${hecho.producto}: ahora sale de ${hecho.compra.etiqueta.split(" · ")[0]}` })}`);
 }
 
 // Edita en lote el modo (Stock/Fabricacion) de los productos de una orden, desde

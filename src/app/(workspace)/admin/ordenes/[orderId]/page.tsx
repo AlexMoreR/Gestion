@@ -9,6 +9,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AddShippingLegDialog } from "@/components/admin/add-shipping-leg-dialog";
 import { OrderActionsMenu } from "@/components/admin/order-actions-menu";
+import { comprasPorProducto } from "@/lib/stock-source-change.server";
 import { cancelBlock, hasPayments, openManufacturingOrders, ultimaCancelacion } from "@/lib/order-cancellation";
 import { OrderClientCard } from "@/components/admin/order-client-card";
 import { OrderHistoryTabs } from "@/components/admin/order-history-tabs";
@@ -967,6 +968,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
     isCancelled && !isPurchase && session.user.role === "ADMIN" ? await ventaAnuladaVista(prisma, order.id) : null;
 
 
+  // «Sale de: COM-12» en Editar orden: compras que traen cada pieza ya salida de stock.
+  const comprasStock = canChangeColor
+    ? await comprasPorProducto(
+        prisma,
+        order.items.filter((item) => item.fulfillmentMode === "STOCK" && item.confirmedAt).map((item) => item.productId),
+      )
+    : {};
+
   // Encabezado: etiqueta de estado y menú ⋯ (con Devolver si aplica), en compras y en ventas.
   const estadoBadge = (
     <Badge className={displayState.className} variant="outline">
@@ -1014,6 +1023,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
           canCancel: canChangeColor && order.status !== "COMPLETED",
           swapHref: canSwap && order.sale ? `/admin/cotizaciones/${order.sale.quoteId}?cambiar=${item.id}` : undefined,
           cambioModo: canChangeColor ? direccionDeCambio(item) : null,
+          saleDe:
+            canChangeColor && item.fulfillmentMode === "STOCK" && item.confirmedAt
+              ? {
+                  actual: item.stockCostSource,
+                  costo: item.purchaseCost === null ? null : Number(item.purchaseCost),
+                  compras: (comprasStock[item.productId] ?? []).map(({ id, code, etiqueta }) => ({ id, code, etiqueta })),
+                }
+              : null,
           puedeCostoAdicional: item.fulfillmentMode === "MANUFACTURE" && Boolean(item.confirmedSupplierId),
           // Toca la deuda con la proveedora: solo ADMIN; con la orden entregada también (el cuadro avisa).
           puedeCorregirCosto:

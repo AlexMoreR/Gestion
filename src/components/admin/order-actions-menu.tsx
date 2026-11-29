@@ -19,6 +19,8 @@ import { MotivoRetroactivoField } from "@/components/admin/motivo-retroactivo-fi
 import { ChangeItemColorDialog } from "@/components/admin/change-item-color-dialog";
 import { ChangeItemImageDialog } from "@/components/admin/change-item-image-dialog";
 import { ChangeItemModeDialog } from "@/components/admin/change-item-mode-dialog";
+import { ChangeStockSourceDialog } from "@/components/admin/change-stock-source-dialog";
+import { stripCodeZeros } from "@/lib/code-display";
 import { AddItemExtraDialog } from "@/components/admin/add-item-extra-dialog";
 import { FixItemCostDialog } from "@/components/admin/fix-item-cost-dialog";
 import { CONFIRMAR_FECHA_ABONOS_FIELD, avisoFechaAbonos } from "@/lib/order-date-edit";
@@ -81,6 +83,8 @@ type OrderEditItem = {
   swapHref?: string;
   /** Ya confirmado: se pasa a Stock o a Fabricación con su cuadro (antes y después), no con el selector. */
   cambioModo?: "A_STOCK" | "A_FABRICACION" | null;
+  /** Ya salió de stock: «Sale de: COM-12» con las compras que traen la pieza (se cambia con su cuadro). */
+  saleDe?: { actual: string | null; costo: number | null; compras: { id: string; code: string; etiqueta: string }[] } | null;
   /** «Agregar adicional»: el costo solo se pide en fabricación con proveedora confirmada. */
   puedeCostoAdicional?: boolean;
   /** «Corregir costo de compra»: fabricación confirmada, solo ADMIN (el servidor revisa lo demás). */
@@ -170,6 +174,8 @@ export function OrderActionsMenu({
   }, [cancelItem, soloPieza]);
   // Producto confirmado que se pasa a Stock / Fabricación (cuadro encima de "Editar orden").
   const [modoItem, setModoItem] = useState<OrderEditItem | null>(null);
+  // Pieza de stock a la que se le cambia la compra de donde sale (cuadro encima de "Editar orden").
+  const [compraStock, setCompraStock] = useState<{ item: OrderEditItem; compraId: string } | null>(null);
   // Producto al que se le suma un adicional con precio (cuadro encima de "Editar orden").
   const [adicionalItem, setAdicionalItem] = useState<OrderEditItem | null>(null);
   const [costoItem, setCostoItem] = useState<OrderEditItem | null>(null);
@@ -428,33 +434,33 @@ export function OrderActionsMenu({
 
       <Dialog open={editOpen} onOpenChange={(open) => (open ? null : setEditOpen(false))}>
         <DialogContent className="max-h-[88vh] max-w-2xl overflow-x-hidden overflow-y-auto">
-          <DialogHeader>
+          <DialogHeader className="flex-row flex-wrap items-center gap-3 pr-8">
             <DialogTitle>Editar orden</DialogTitle>
+            {/* Fecha de la orden al lado del título; va en el formulario de abajo (atributo form). */}
+            <input
+              form="order-edit-form"
+              aria-label="Fecha de la orden"
+              title="Fecha de la orden (si la cambias, también cambia la fecha de los abonos de la venta)"
+              // Sin cambiar la fecha no se manda: así no se tocan las fechas de los abonos.
+              name={fechaCambio ? "orderDate" : undefined}
+              type="date"
+              value={date}
+              onChange={(event) => {
+                setDate(event.target.value);
+                setConfirmaAbonos(false);
+              }}
+              className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+            />
           </DialogHeader>
 
-          <form action={adminUpdateOrderItemsFulfillmentAction} className="space-y-3">
+          <form id="order-edit-form" action={adminUpdateOrderItemsFulfillmentAction} className="space-y-3">
             <input type="hidden" name="returnTo" value={returnTo} />
             <input type="hidden" name="orderId" value={orderId} />
 
-            <div className="space-y-1.5">
-              <label htmlFor="order-edit-date" className="text-sm font-medium text-foreground">
-                Fecha de la orden
-              </label>
-              <input
-                id="order-edit-date"
-                // Sin cambiar la fecha no se manda: así no se tocan las fechas de los abonos.
-                name={fechaCambio ? "orderDate" : undefined}
-                type="date"
-                value={date}
-                onChange={(event) => {
-                  setDate(event.target.value);
-                  setConfirmaAbonos(false);
-                }}
-                className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-              />
-              <p className="text-xs text-muted-foreground">
-                Si la cambias, también cambia la fecha de los abonos de la venta.
-              </p>
+            <div className="space-y-1.5 empty:hidden">
+              {fechaCambio ? (
+                <p className="text-xs text-muted-foreground">Al cambiar la fecha también cambia la fecha de los abonos de la venta.</p>
+              ) : null}
               {avisoAbonos ? (
                 <div className="space-y-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-300">
                   <p className="flex items-start gap-1.5 font-medium">
@@ -510,6 +516,29 @@ export function OrderActionsMenu({
                     <p className="text-xs text-muted-foreground">
                       {item.code ? `${item.code} · ` : ""}x{item.quantity}
                     </p>
+                    {item.saleDe ? (
+                      <label className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        Sale de:
+                        <select
+                          value={item.saleDe.compras.find((c) => c.code === item.saleDe?.actual)?.id ?? ""}
+                          onChange={(event) => event.target.value && setCompraStock({ item, compraId: event.target.value })}
+                          aria-label={`Compra de donde sale ${item.name}`}
+                          className={`${selectClass} h-7 max-w-full text-xs`}
+                        >
+                          {item.saleDe.compras.some((c) => c.code === item.saleDe?.actual) ? null : (
+                            <option value="">
+                              {item.saleDe.actual ? stripCodeZeros(item.saleDe.actual) : "sin dato"}
+                              {item.saleDe.costo !== null ? ` · ${pesos(item.saleDe.costo)}` : ""}
+                            </option>
+                          )}
+                          {item.saleDe.compras.map((compra) => (
+                            <option key={compra.id} value={compra.id}>
+                              {compra.etiqueta}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ) : null}
                     {item.color || item.canChangeColor ? (
                       <p className="break-words text-xs text-muted-foreground">
                         Color: {item.color || "sin color"}
@@ -565,10 +594,11 @@ export function OrderActionsMenu({
                         ) : null}
                       </p>
                     ) : null}
-                    {item.cambioModo ? (
+                    {/* A fabricación se pasa con el selector de la derecha (abre el mismo cuadro). */}
+                    {item.cambioModo === "A_STOCK" ? (
                       <p className="text-xs">
                         <button type="button" onClick={() => setModoItem(item)} className="underline hover:text-foreground">
-                          {item.cambioModo === "A_STOCK" ? "Pasar a stock" : "Pasar a fabricación"}
+                          Pasar a stock
                         </button>
                       </p>
                     ) : null}
@@ -722,6 +752,16 @@ export function OrderActionsMenu({
               onOpenChange={(open) => (open ? null : setCostoItem(null))}
               orderItemId={costoItem.id}
               productName={costoItem.name}
+            />
+          ) : null}
+          {compraStock ? (
+            <ChangeStockSourceDialog
+              key={`${compraStock.item.id}-${compraStock.compraId}`}
+              onClose={() => setCompraStock(null)}
+              orderItemId={compraStock.item.id}
+              compraId={compraStock.compraId}
+              productName={compraStock.item.name}
+              returnTo={returnTo}
             />
           ) : null}
           {modoItem ? (
