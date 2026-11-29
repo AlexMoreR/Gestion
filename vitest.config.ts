@@ -8,6 +8,6 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   test: {
     include: [...configDefaults.include, "tests/**/*.test.ts"],
-    exclude: [...configDefaults.exclude, "tests/db/**/*.db.test.ts", "scripts/revisor/**", "scripts/corregir-nombres-productos.test.mjs", "scripts/camilla-al-inicio-nombres.test.mjs", "scripts/seo-mesa-manicura-tarimas.test.mjs", "scripts/seo-camilla-curva-lashista.test.mjs", "scripts/corregir-combos-lote-ord-116.test.mjs"],
+    exclude: [...configDefaults.exclude, "tests/db/**/*.db.test.ts", "scripts/revisor/**", "scripts/corregir-nombres-productos.test.mjs", "scripts/camilla-al-inicio-nombres.test.mjs", "scripts/seo-mesa-manicura-tarimas.test.mjs", "scripts/seo-camilla-curva-lashista.test.mjs", "scripts/corregir-combos-lote-ord-116.test.mjs", "scripts/costo-ord-114-camilla.test.mjs"],
   },
 });

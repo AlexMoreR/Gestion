@@ -52,6 +52,8 @@ import {
 } from "@/lib/sale-item-swap.server";
 import { agregarAdicionalAVenta, previsualizarAdicional, type VistaAdicional } from "@/lib/sale-item-extra.server";
 import { validarAdicional } from "@/lib/sale-item-extra";
+import { corregirCostoDeCompra, previsualizarCorreccionCosto, type VistaCorreccionCosto } from "@/lib/order-item-cost-fix.server";
+import { validarCorreccionCosto } from "@/lib/order-item-cost-fix";
 import { isRetiredUser } from "@/modules/equipo/infrastructure/prisma-team-repository";
 
 // Mismos mensajes de siempre del formulario de ventas.
@@ -1017,6 +1019,69 @@ export async function adminAddSaleItemExtraAction(formData: FormData): Promise<v
   if (item?.order.sale) {
     revalidatePath(`/admin/cotizaciones/${item.order.sale.quoteId}`);
   }
+  revalidatePath(back);
+  redirect(`${back}?ok=${encodeURIComponent(mensaje)}`);
+}
+
+// «Corregir costo de compra» de un producto de fabricación ya confirmado (nov-2026). Toca la deuda con la
+// proveedora: solo ADMIN. El trabajo lo hace corregirCostoDeCompra (src/lib/order-item-cost-fix.server.ts).
+async function requireAdminRole(): Promise<void> {
+  const session = await auth();
+  if (
+    !session?.user?.id ||
+    session.user.role !== "ADMIN" ||
+    !(await hasAnyModuleAccess(session.user.id, session.user.role, ["orders"]))
+  ) {
+    redirect("/unauthorized");
+  }
+}
+
+const correccionCostoSchema = z.object({
+  orderItemId: z.string().trim().min(1, "Producto no encontrado."),
+  costo: z.string(),
+  motivo: z.string(),
+});
+
+function leerCorreccionCosto(formData: FormData, conMotivo: boolean) {
+  const parsed = correccionCostoSchema.safeParse({
+    orderItemId: formData.get("orderItemId") ?? "",
+    costo: formData.get("costo") ?? "",
+    // La vista previa no pide el motivo todavía.
+    motivo: conMotivo ? (formData.get("motivo") ?? "") : "vista previa",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." } as const;
+  const valido = validarCorreccionCosto(parsed.data);
+  if (!valido.ok) return { error: valido.error } as const;
+  return { error: null, orderItemId: parsed.data.orderItemId, ...valido.value } as const;
+}
+
+export async function adminPreviewItemCostFixAction(formData: FormData): Promise<VistaCorreccionCosto | { error: string }> {
+  await requireAdminRole();
+  const datos = leerCorreccionCosto(formData, false);
+  if (datos.error !== null) return { error: datos.error };
+  return previsualizarCorreccionCosto({ orderItemId: datos.orderItemId, costo: datos.costo });
+}
+
+export async function adminFixItemCostAction(formData: FormData): Promise<void> {
+  await requireAdminRole();
+  const datos = leerCorreccionCosto(formData, true);
+  const item = datos.error === null
+    ? await prisma.orderItem.findUnique({ where: { id: datos.orderItemId }, select: { orderId: true } })
+    : null;
+  const back = item ? orderDetailPath(item.orderId) : "/admin/ordenes";
+  if (datos.error !== null) redirect(`${back}?error=${encodeURIComponent(datos.error)}`);
+
+  let mensaje: string;
+  try {
+    mensaje = await corregirCostoDeCompra({ orderItemId: datos.orderItemId, costo: datos.costo, motivo: datos.motivo });
+  } catch (error) {
+    if (error instanceof CancelItemBlockedError) redirect(`${back}?error=${encodeURIComponent(error.message)}`);
+    console.error("Failed to fix item purchase cost:", error);
+    redirect(`${back}?error=No+se+pudo+corregir+el+costo`);
+  }
+  revalidatePath("/admin/ordenes");
+  revalidatePath("/admin/proveedores");
+  revalidatePath("/admin/balances");
   revalidatePath(back);
   redirect(`${back}?ok=${encodeURIComponent(mensaje)}`);
 }

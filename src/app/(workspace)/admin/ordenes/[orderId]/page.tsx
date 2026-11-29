@@ -1015,6 +1015,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
           swapHref: canSwap && order.sale ? `/admin/cotizaciones/${order.sale.quoteId}?cambiar=${item.id}` : undefined,
           cambioModo: canChangeColor ? direccionDeCambio(item) : null,
           puedeCostoAdicional: item.fulfillmentMode === "MANUFACTURE" && Boolean(item.confirmedSupplierId),
+          // Toca la deuda con la proveedora: solo ADMIN; con la orden entregada también (el cuadro avisa).
+          puedeCorregirCosto:
+            canChangeColor &&
+            session.user.role === "ADMIN" &&
+            item.fulfillmentMode === "MANUFACTURE" &&
+            Boolean(item.confirmedSupplierId) &&
+            item.purchaseCost !== null &&
+            !parseQuoteItemMeta(item.notes).comboKey,
         }))}
         returnDialog={
           returnOptions.length > 0

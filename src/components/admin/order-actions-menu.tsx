@@ -20,6 +20,7 @@ import { ChangeItemColorDialog } from "@/components/admin/change-item-color-dial
 import { ChangeItemImageDialog } from "@/components/admin/change-item-image-dialog";
 import { ChangeItemModeDialog } from "@/components/admin/change-item-mode-dialog";
 import { AddItemExtraDialog } from "@/components/admin/add-item-extra-dialog";
+import { FixItemCostDialog } from "@/components/admin/fix-item-cost-dialog";
 import { CONFIRMAR_FECHA_ABONOS_FIELD, avisoFechaAbonos } from "@/lib/order-date-edit";
 import type { ParteElegida, ParteParaCotizar } from "@/lib/product-parts";
 import {
@@ -82,6 +83,8 @@ type OrderEditItem = {
   cambioModo?: "A_STOCK" | "A_FABRICACION" | null;
   /** «Agregar adicional»: el costo solo se pide en fabricación con proveedora confirmada. */
   puedeCostoAdicional?: boolean;
+  /** «Corregir costo de compra»: fabricación confirmada, solo ADMIN (el servidor revisa lo demás). */
+  puedeCorregirCosto?: boolean;
 };
 
 const pesos = (v: number) => `$${Math.round(v).toLocaleString("es-CO")}`;
@@ -169,6 +172,7 @@ export function OrderActionsMenu({
   const [modoItem, setModoItem] = useState<OrderEditItem | null>(null);
   // Producto al que se le suma un adicional con precio (cuadro encima de "Editar orden").
   const [adicionalItem, setAdicionalItem] = useState<OrderEditItem | null>(null);
+  const [costoItem, setCostoItem] = useState<OrderEditItem | null>(null);
   const statusAction = STATUS_ACTIONS[status];
   const canCancel = status !== "CANCELLED" && (isPurchase || status !== "COMPLETED");
   const [editOpen, setEditOpen] = useState(abrirEditar);
@@ -520,7 +524,7 @@ export function OrderActionsMenu({
                         ) : null}
                       </p>
                     ) : null}
-                    {item.swapHref || item.canCancel || item.canChangeColor ? (
+                    {item.swapHref || item.canCancel || item.canChangeColor || item.puedeCorregirCosto ? (
                       <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
                         {item.canChangeColor ? (
                           <button
@@ -529,6 +533,15 @@ export function OrderActionsMenu({
                             className="text-foreground underline hover:opacity-80"
                           >
                             Agregar adicional
+                          </button>
+                        ) : null}
+                        {item.puedeCorregirCosto ? (
+                          <button
+                            type="button"
+                            onClick={() => setCostoItem(item)}
+                            className="text-foreground underline hover:opacity-80"
+                          >
+                            Corregir costo de compra
                           </button>
                         ) : null}
                         {item.swapHref ? (
@@ -700,6 +713,15 @@ export function OrderActionsMenu({
               orderItemId={adicionalItem.id}
               productName={adicionalItem.name}
               puedeCosto={Boolean(adicionalItem.puedeCostoAdicional)}
+            />
+          ) : null}
+          {costoItem?.puedeCorregirCosto ? (
+            <FixItemCostDialog
+              key={costoItem.id}
+              open
+              onOpenChange={(open) => (open ? null : setCostoItem(null))}
+              orderItemId={costoItem.id}
+              productName={costoItem.name}
             />
           ) : null}
           {modoItem ? (
