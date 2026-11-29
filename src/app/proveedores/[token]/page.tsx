@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Building2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -381,9 +382,14 @@ export default async function SupplierBalancePublicPage({ params, searchParams }
     .sort((a, b) => b.localeCompare(a))
     .map((key) => ({ value: key, label: monthLabelOf(key) }));
 
+  // ?orden=pendientes (clic en «Saldo pendiente»): primero lo que falta pagar; dentro, lo más nuevo arriba.
+  const pendientesPrimero = query.orden === "pendientes";
   const rows = allRows
     .filter((row) => row.bucketMonth === selectedMonth)
-    .sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
+    .sort(
+      (a, b) =>
+        (pendientesPrimero ? Number(a.isPaid) - Number(b.isPaid) : 0) || b.sortDate.getTime() - a.sortDate.getTime(),
+    );
   // Los abonos generales se aplican solo en la vista del mes actual (donde viven
   // los cargos arrastrados).
   const abonosAplicados = selectedMonth === currentMonthKey ? totalAbonos : 0;
@@ -395,11 +401,18 @@ export default async function SupplierBalancePublicPage({ params, searchParams }
   const terminados = rows.filter((row) => row.isFinished).reduce((sum, row) => sum + row.amount, 0);
   const saldoPendiente = total - pagados;
 
-  const cards: { label: string; value: number; accent?: string; sub?: string }[] = [
+  const cards: { label: string; value: number; accent?: string; sub?: string; href?: string }[] = [
     { label: "Total", value: total, sub: `${rows.length} productos` },
     { label: "Terminados", value: terminados, accent: "text-emerald-600" },
     { label: "Pagados", value: pagados, accent: "text-emerald-600" },
-    { label: "Saldo pendiente", value: saldoPendiente, accent: "text-red-600" },
+    {
+      label: "Saldo pendiente",
+      value: saldoPendiente,
+      accent: "text-red-600",
+      // Un clic pone primero lo pendiente por pagar; otro clic vuelve al orden por fecha.
+      href: `?month=${selectedMonth}${pendientesPrimero ? "" : "&orden=pendientes"}`,
+      sub: pendientesPrimero ? "Pendientes primero · quitar" : "Ver pendientes primero",
+    },
   ];
 
   const companyInfo = {
@@ -450,17 +463,30 @@ export default async function SupplierBalancePublicPage({ params, searchParams }
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {cards.map((card) => (
-          <Card key={card.label} className="border-border bg-card/95 py-2">
-            <CardContent className="space-y-0.5">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{card.label}</p>
-              <p className={`text-base font-semibold sm:text-lg ${card.accent ?? "text-foreground"}`}>
-                {formatMoney(card.value, currency)}
-              </p>
-              {card.sub ? <p className="text-xs text-muted-foreground">{card.sub}</p> : null}
-            </CardContent>
-          </Card>
-        ))}
+        {cards.map((card) => {
+          const tarjeta = (
+            <Card
+              className={`h-full border-border bg-card/95 py-2 ${card.href ? "transition hover:border-red-300" : ""} ${
+                card.href && pendientesPrimero ? "border-red-300" : ""
+              }`}
+            >
+              <CardContent className="space-y-0.5">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{card.label}</p>
+                <p className={`text-base font-semibold sm:text-lg ${card.accent ?? "text-foreground"}`}>
+                  {formatMoney(card.value, currency)}
+                </p>
+                {card.sub ? <p className="text-xs text-muted-foreground">{card.sub}</p> : null}
+              </CardContent>
+            </Card>
+          );
+          return card.href ? (
+            <Link key={card.label} href={card.href} scroll={false}>
+              {tarjeta}
+            </Link>
+          ) : (
+            <div key={card.label}>{tarjeta}</div>
+          );
+        })}
       </div>
 
       <SupplierBalanceItems
