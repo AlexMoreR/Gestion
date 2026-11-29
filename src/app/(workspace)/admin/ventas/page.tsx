@@ -18,6 +18,8 @@ import { avisosOFCombo } from "@/modules/ventas/application/aviso-of-combo";
 import { esComboCamillas, itemsParaPlan, necesitaAlertaCombo } from "@/modules/ventas/domain/combo-camillas";
 import { badgeOriginDetail, parseOriginFilter } from "@/modules/ventas/domain/sale-origin";
 import { SaleOriginFilterBar } from "@/modules/ventas/presentation/sale-origin-filter-bar";
+import { SalesStatsPanel } from "@/modules/ventas/presentation/sales-stats-panel";
+import { loadSalesStats } from "@/modules/ventas/infrastructure/sales-stats.server";
 import { paymentMethodLabel } from "@/modules/ventas/domain/withholding";
 import { countReversedItems, reversalMoneyWarning } from "@/lib/order-item-reversal";
 
@@ -78,6 +80,8 @@ export default async function AdminVentasPage({ searchParams }: PageProps) {
       : { origin: originFilter }
     : undefined;
 
+  // Panel de estadísticas (dinero hoy, gastos, retenciones): solo para quien ve Balances. Corre en paralelo.
+  const statsPromise = hasAdminModuleAccess(session.user.id, session.user.role, "balances").then((ok) => (ok ? loadSalesStats() : null));
   const [sales, products, clients, currency, accounts, stockRows] = await Promise.all([
     prisma.sale.findMany({
       where: originWhere,
@@ -200,6 +204,8 @@ export default async function AdminVentasPage({ searchParams }: PageProps) {
         okTitle="Ventas actualizadas"
         errorTitle="Error en ventas"
       />
+
+      {await statsPromise.then((stats) => (stats ? <SalesStatsPanel stats={stats} currency={currency} /> : null))}
 
       <SaleOriginFilterBar active={originFilter} search={initialSearch} />
 
