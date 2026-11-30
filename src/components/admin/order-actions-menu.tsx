@@ -575,6 +575,8 @@ export function OrderActionsMenu({
                           {/* Etiqueta: un clic cambia Stock ↔ Fabricación (se guarda con «Guardar cambios»). */}
                           <button
                             type="button"
+                            // Orden anulada: no se cambia; el producto en bodega va por «Pasar a inventario».
+                            disabled={status === "CANCELLED"}
                             onClick={() => {
                               // Confirmado: el cambio necesita su cuadro (anula o crea el cargo y mueve el inventario).
                               if (item.cambioModo) return setModoItem(item);
@@ -583,9 +585,13 @@ export function OrderActionsMenu({
                                 [item.id]: (current[item.id] ?? "STOCK") === "STOCK" ? "MANUFACTURE" : "STOCK",
                               }));
                             }}
-                            title="Clic para cambiar entre Stock y Fabricación"
+                            title={
+                              status === "CANCELLED"
+                                ? "Venta anulada: usa «Pasar a inventario» en la tarjeta «Venta anulada: productos y devolución»"
+                                : "Clic para cambiar entre Stock y Fabricación"
+                            }
                             aria-label={`Estado de ${item.name}: ${modo === "STOCK" ? "Stock" : "Fabricación"}. Cambiar`}
-                            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium hover:opacity-80 ${
+                            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-100 ${
                               modo === "STOCK"
                                 ? "border-sky-500/30 bg-sky-500/15 text-sky-600 dark:text-sky-400"
                                 : "border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400"

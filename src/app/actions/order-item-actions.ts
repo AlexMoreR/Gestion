@@ -554,6 +554,7 @@ export async function adminUpdateOrderItemsFulfillmentAction(formData: FormData)
     select: {
       id: true,
       saleId: true,
+      status: true,
       createdAt: true,
       sale: { select: { salePayments: { select: { id: true, amount: true, paymentDate: true, createdAt: true } } } },
     },
@@ -618,6 +619,16 @@ export async function adminUpdateOrderItemsFulfillmentAction(formData: FormData)
     const nextMode = modes[index] === "MANUFACTURE" ? "MANUFACTURE" : "STOCK";
     return current.fulfillmentMode !== nextMode;
   });
+  // Orden anulada: Stock ↔ Fabricación no se cambia aquí; el producto en bodega va por «Pasar a inventario».
+  const cambiaModo = ids.some((id, index) => {
+    const current = currentById.get(id);
+    return current && current.fulfillmentMode !== (modes[index] === "MANUFACTURE" ? "MANUFACTURE" : "STOCK");
+  });
+  if (order.status === "CANCELLED" && cambiaModo) {
+    redirect(
+      `${returnTo}?${new URLSearchParams({ error: "Venta anulada: no se cambia Stock/Fabricación. Usa «Pasar a inventario» en la tarjeta «Venta anulada: productos y devolución»." })}`,
+    );
+  }
   if (blocked) {
     redirect(
       `${returnTo}?${new URLSearchParams({ error: "Ese producto ya está confirmado: usa «Pasar a stock» o «Pasar a fabricación» debajo de su nombre (muestra el antes y el después)." })}`,
