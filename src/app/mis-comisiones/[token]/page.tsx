@@ -85,15 +85,25 @@ export default async function MisComisionesPage({ params, searchParams }: PagePr
     <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900">
       <div className="mx-auto max-w-2xl space-y-4">
         <header className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-violet-700">Magilus · Mis comisiones</p>
-          <h1 className="text-2xl font-bold">Hola, {firstName}</h1>
-          <div className="flex items-center gap-2 text-sm">
-            <Link href={`/mis-comisiones/${token}?mes=${monthValue(previous.mes, previous.anio)}`} className="rounded-md border border-slate-300 bg-white px-2 py-1">
+          <div className="flex items-center justify-between gap-3 text-xs font-medium uppercase tracking-wide text-violet-700">
+            <p>Magilus · Mis comisiones</p>
+            <p>{monthLabel(mes, anio)}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/mis-comisiones/${token}?mes=${monthValue(previous.mes, previous.anio)}`}
+              aria-label="Mes anterior"
+              className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+            >
               ←
             </Link>
-            <span className="font-medium">{monthLabel(mes, anio)}</span>
+            <h1 className="text-2xl font-bold">Hola, {firstName}</h1>
             {!isCurrentMonth ? (
-              <Link href={`/mis-comisiones/${token}?mes=${monthValue(next.mes, next.anio)}`} className="rounded-md border border-slate-300 bg-white px-2 py-1">
+              <Link
+                href={`/mis-comisiones/${token}?mes=${monthValue(next.mes, next.anio)}`}
+                aria-label="Mes siguiente"
+                className="ml-auto rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+              >
                 →
               </Link>
             ) : null}
