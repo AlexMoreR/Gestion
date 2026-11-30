@@ -188,12 +188,7 @@ async function main() {
           data: { supplierPaymentStatus: "PAID" },
         });
       }
-      await tx.orderNote.create({
-        data: {
-          orderId: datos.orden.id,
-          text: `Corrección: la Base Cromada (+${money(PRECIO)}, costo ${money(COSTO)}) era de la silla ${HACIA}, no de la camilla ${DESDE}. El cargo pasó de ${nA} a ${nB}.`,
-        },
-      });
+      // Sin nota de orden: OrderNote exige un usuario y el script no tiene; queda la firma en la bitacora.
       await firmar(tx, {
         script: "adicional-ord-114-silla",
         tarjeta,
