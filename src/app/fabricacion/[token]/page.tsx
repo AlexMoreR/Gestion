@@ -85,14 +85,15 @@ export default async function ManufacturingOrderPublicPage({ params, searchParam
         select: {
           code: true,
           client: { select: { city: true, department: true } },
-          sale: { select: { paymentMethod: true } },
+          sale: { select: { paymentMethod: true, quoteId: true } },
         },
       },
     },
   });
   if (!manufacturingOrder) notFound();
 
-  const [items, brandName, currency, logoPath, whatsAppPhone] = await Promise.all([
+  const quoteId = manufacturingOrder.order.sale?.quoteId;
+  const [items, lineasCotizacion, brandName, currency, logoPath, whatsAppPhone] = await Promise.all([
     prisma.orderItem.findMany({
       where: {
         orderId: manufacturingOrder.orderId,
@@ -105,6 +106,7 @@ export default async function ManufacturingOrderPublicPage({ params, searchParam
         quantity: true,
         purchaseCost: true,
         notes: true,
+        quoteItemId: true,
         quoteItem: { select: { notes: true } },
         product: { select: { name: true, code: true, thumbnailUrl: true, description: true } },
         // Fotos del embalaje aún sin despacho y si ya está despachado (despacho no cancelado ni devuelto).
@@ -120,13 +122,15 @@ export default async function ManufacturingOrderPublicPage({ params, searchParam
         },
       },
     }),
+    // Adicionales de cada pieza (un combo los guarda en la línea de la cotización).
+    quoteId ? prisma.quoteItem.findMany({ where: { quoteId }, select: { id: true, notes: true } }) : [],
     getSystemBrandName(),
     getSystemCurrency(),
     getSystemStorefrontLogoPath(),
     getSystemWhatsAppPhoneDisplay(),
   ]);
 
-  const lines = items.map(toManufacturingLine);
+  const lines = items.map((item) => toManufacturingLine(item, lineasCotizacion));
   const embalajeById = new Map(
     items.map((item) => [item.id, { fotos: item.embalajeFotos, despachado: item.dispatchItems.length > 0 }] as const),
   );

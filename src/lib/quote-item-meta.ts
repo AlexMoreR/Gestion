@@ -37,6 +37,8 @@ export type AdicionalLinea = {
   porNombre: string;
   /** Momento en ISO. */
   en: string;
+  /** Pieza de la orden que lo lleva (combo: la que se tocó). Sin dato (viejos) = la pieza ligada a la línea. */
+  orderItemId?: string;
 };
 
 const textoParte = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -67,6 +69,7 @@ function parseAdicionales(value: unknown): AdicionalLinea[] {
   return value
     .map((a) => {
       const raw = (a ?? {}) as Record<string, unknown>;
+      const orderItemId = textoParte(raw.orderItemId).trim();
       return {
         descripcion: textoParte(raw.descripcion).trim(),
         precio: numero(raw.precio),
@@ -74,6 +77,7 @@ function parseAdicionales(value: unknown): AdicionalLinea[] {
         porId: textoParte(raw.porId).trim(),
         porNombre: textoParte(raw.porNombre).trim(),
         en: textoParte(raw.en).trim(),
+        ...(orderItemId ? { orderItemId } : {}),
       };
     })
     .filter((a) => a.descripcion && a.precio > 0);

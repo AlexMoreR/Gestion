@@ -61,9 +61,23 @@ export function adicionalesDeLinea(notes: string | null | undefined): AdicionalL
 }
 
 /**
- * Qué línea recibe el adicional: con el mismo criterio de linesToRecolor (un combo, todas sus piezas) se
- * toma la primera pieza: la primera línea del grupo en la cotización y, en la orden, la ligada a ella o, si
- * no hay (combo sin desglosar), la primera pieza del grupo. null = el producto no está en la orden.
+ * Adicionales que lleva una pieza de la orden (para la orden y la OF de su proveedora): los marcados con su
+ * id y, los viejos sin marca, en la pieza ligada a la línea de la cotización.
+ */
+export function adicionalesDePieza(
+  item: { id: string; quoteItemId?: string | null },
+  lineas: { id: string; notes: string | null }[],
+): AdicionalLinea[] {
+  return lineas.flatMap((q) =>
+    adicionalesDeLinea(q.notes).filter((a) => (a.orderItemId ? a.orderItemId === item.id : q.id === item.quoteItemId)),
+  );
+}
+
+/**
+ * Qué líneas reciben el adicional: en la orden, la pieza que se tocó (su costo va a SU proveedora; ORD-114:
+ * la base cromada era de la silla de Laura y caía en la camilla de Juan Carlos). En la cotización, la línea
+ * ligada a esa pieza o, si no hay (combo sin desglosar), la primera del grupo (linesToRecolor).
+ * null = el producto no está en la orden.
  */
 export function lineasDelAdicional<Q extends LineaCotizacion, O extends LineaOrden>(
   orderItemId: string,
@@ -71,9 +85,9 @@ export function lineasDelAdicional<Q extends LineaCotizacion, O extends LineaOrd
   orderItems: O[],
 ): { quoteItem: Q | null; orderItem: O } | null {
   const lines = linesToRecolor(orderItemId, quoteItems, orderItems);
-  if (!lines) return null;
-  const quoteItem = quoteItems.find((q) => lines.quoteItemIds.includes(q.id)) ?? null;
-  const grupo = orderItems.filter((o) => lines.orderItemIds.includes(o.id));
-  const orderItem = (quoteItem && grupo.find((o) => o.quoteItemId === quoteItem.id)) || grupo[0];
-  return orderItem ? { quoteItem, orderItem } : null;
+  const orderItem = orderItems.find((o) => o.id === orderItemId);
+  if (!lines || !orderItem) return null;
+  const grupo = quoteItems.filter((q) => lines.quoteItemIds.includes(q.id));
+  const quoteItem = grupo.find((q) => q.id === orderItem.quoteItemId) ?? grupo[0] ?? null;
+  return { quoteItem, orderItem };
 }

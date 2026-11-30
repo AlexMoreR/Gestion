@@ -274,6 +274,7 @@ describe("toManufacturingLine con adicionales", () => {
     quantity: 2,
     purchaseCost: 565000,
     notes: null,
+    quoteItemId: "q1",
     quoteItem: { notes: notas },
     product: { name: "Silla barbera", code: "SB-1", thumbnailUrl: "", description: null },
   });

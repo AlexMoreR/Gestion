@@ -8,7 +8,7 @@ import { stableShareToken } from "@/lib/manufacturing-share-token";
 import { colombiaDayKey, todayInColombia } from "./colombia-time";
 import { displayCode } from "./code-display";
 import { fechaFabricacionDeDia, resumenCambioFechaOf } from "./delivery-tracking";
-import { adicionalesDeLinea } from "./sale-item-extra";
+import { adicionalesDePieza } from "./sale-item-extra";
 import { computeOfBalance, type OfBalance } from "../modules/proveedores/domain/supplier-payment";
 
 // Ordenes de fabricacion (OF-00001): una por orden de venta + proveedora.
@@ -45,13 +45,19 @@ type OrderItemForLine = {
   quantity: number;
   purchaseCost: Prisma.Decimal | number | null;
   notes: string | null;
-  // Los adicionales se guardan en la línea de la cotización (sale-item-extra).
-  // shortcut: una pieza de combo sin quoteItemId no muestra el adicional; si pasa, leerlo con lineasDelAdicional.
+  // Los adicionales se guardan en la línea de la cotización, marcados con su pieza (sale-item-extra).
+  quoteItemId?: string | null;
   quoteItem?: { notes: string | null } | null;
   product: { name: string; code: string | null; thumbnailUrl: string; description: string | null };
 };
 
-export function toManufacturingLine(item: OrderItemForLine): ManufacturingLine {
+/** `lineas`: líneas de la cotización de la venta (una pieza de combo sin desglosar lee ahí su adicional). */
+export function toManufacturingLine(
+  item: OrderItemForLine,
+  lineas: { id: string; notes: string | null }[] = item.quoteItem && item.quoteItemId
+    ? [{ id: item.quoteItemId, notes: item.quoteItem.notes }]
+    : [],
+): ManufacturingLine {
   const meta = parseQuoteItemMeta(item.notes);
   const unitCost = item.purchaseCost == null ? null : Number(item.purchaseCost);
   const imagenes = imagenesDeLaLinea(meta, item.product.thumbnailUrl);
@@ -70,7 +76,7 @@ export function toManufacturingLine(item: OrderItemForLine): ManufacturingLine {
     colorMaterial: meta.colorMaterial.trim(),
     colorFotoUrl: meta.colorFotoUrl.trim(),
     comboName: meta.comboName.trim(),
-    adicionales: adicionalesDeLinea(item.quoteItem?.notes).map(({ descripcion, costo }) => ({ descripcion, costo })),
+    adicionales: adicionalesDePieza(item, lineas).map(({ descripcion, costo }) => ({ descripcion, costo })),
     unitCost,
     subtotal: unitCost == null ? null : unitCost * item.quantity,
   };

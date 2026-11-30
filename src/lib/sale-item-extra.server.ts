@@ -112,6 +112,7 @@ export async function agregarAdicionalAVenta(input: { orderItemId: string; userI
       porId: actor.id,
       porNombre: actor.name ?? "",
       en: new Date().toISOString(),
+      orderItemId: orderItem.id,
     });
     await tx.quoteItem.update({
       where: { id: quoteItem.id },

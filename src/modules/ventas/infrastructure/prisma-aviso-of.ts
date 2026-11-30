@@ -61,7 +61,7 @@ export function prismaAvisoOFPuertos(actorId: string): AvisoOFPuertos {
           proveedora: of.supplier.displayName?.trim() || of.supplier.name,
           ofCode: of.code,
           orderCode: of.order.code,
-          lineas: items.map(toManufacturingLine),
+          lineas: items.map((item) => toManufacturingLine(item)),
           destino: destinationCityLabel(of.order.client),
           notas: of.notes,
           entrega: of.deliveryDate,

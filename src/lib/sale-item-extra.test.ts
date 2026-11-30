@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculateQuoteLineTotal, parseQuoteItemMeta, stringifyQuoteItemMeta } from "./quote-item-meta";
 import { mismasLineas } from "./quote-lines";
-import { adicionalesDeLinea, aplicarAdicional, bloqueoAdicional, lineasDelAdicional, validarAdicional } from "./sale-item-extra";
+import { adicionalesDeLinea, adicionalesDePieza, aplicarAdicional, bloqueoAdicional, lineasDelAdicional, validarAdicional } from "./sale-item-extra";
 
 const adicional = { descripcion: "Base cromada", precio: 50_000, costo: 0, porId: "u1", porNombre: "Ana", en: "2026-11-26T15:00:00.000Z" };
 
@@ -85,8 +85,8 @@ describe("lineasDelAdicional", () => {
     { id: "o2", quoteItemId: "q2", notes: combo },
     { id: "o3", quoteItemId: "q3", notes: null },
   ];
-  it("en un combo toma la primera pieza aunque se elija otra", () => {
-    expect(lineasDelAdicional("o2", quoteItems, orderItems)).toEqual({ quoteItem: quoteItems[0], orderItem: orderItems[0] });
+  it("en un combo va en la pieza que se tocó (ORD-114: la silla, no la camilla)", () => {
+    expect(lineasDelAdicional("o2", quoteItems, orderItems)).toEqual({ quoteItem: quoteItems[1], orderItem: orderItems[1] });
   });
   it("un producto suelto es su propia línea; uno que no está en la orden da null", () => {
     expect(lineasDelAdicional("o3", quoteItems, orderItems)).toEqual({ quoteItem: quoteItems[2], orderItem: orderItems[2] });
@@ -99,6 +99,23 @@ describe("lineasDelAdicional", () => {
       { id: "p1", quoteItemId: null, notes: piezas("1") },
       { id: "p2", quoteItemId: null, notes: piezas("2") },
     ];
-    expect(lineasDelAdicional("p2", q, o)).toEqual({ quoteItem: q[0], orderItem: o[0] });
+    expect(lineasDelAdicional("p2", q, o)).toEqual({ quoteItem: q[0], orderItem: o[1] });
+  });
+});
+
+describe("adicionalesDePieza", () => {
+  const notas = JSON.stringify({
+    _type: "quote-item-meta",
+    additionalCost: 80_000,
+    adicionales: [
+      { descripcion: "Base cromada", precio: 50_000, costo: 30_000, orderItemId: "silla" },
+      { descripcion: "Brazos", precio: 30_000, costo: 0 },
+    ],
+  });
+  const lineas = [{ id: "qc", notes: notas }];
+  it("el marcado va en su pieza; el viejo sin marca, en la pieza ligada a la línea", () => {
+    expect(adicionalesDePieza({ id: "silla", quoteItemId: null }, lineas).map((a) => a.descripcion)).toEqual(["Base cromada"]);
+    expect(adicionalesDePieza({ id: "camilla", quoteItemId: "qc" }, lineas).map((a) => a.descripcion)).toEqual(["Brazos"]);
+    expect(adicionalesDePieza({ id: "otra", quoteItemId: null }, lineas)).toEqual([]);
   });
 });

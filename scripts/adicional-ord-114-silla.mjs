@@ -154,7 +154,37 @@ async function main() {
     const nA = plan.a.confirmedSupplier?.name;
     const nB = plan.b.confirmedSupplier?.name;
     if (plan.estado === "ya") {
-      console.log(`Nada que cambiar: el adicional ya está en la silla con ${nB}.`);
+      console.log(`El cargo y el costo ya están en la silla con ${nB}.`);
+      // Paso 2 (solo pantalla): marcar en la cotizacion que la Base Cromada es de la silla, para que la orden y la
+      // OF la muestren en la silla y no en la camilla (adicionalesDePieza). No toca dinero.
+      const linea = await prisma.quoteItem.findFirst({
+        where: { orderItems: { some: { id: plan.a.id } } },
+        select: { id: true, notes: true },
+      });
+      const meta = linea?.notes ? JSON.parse(linea.notes) : null;
+      const sinMarca = (meta?.adicionales ?? []).filter((x) => x.descripcion === "Base Cromada" && !x.orderItemId);
+      if (sinMarca.length === 0) {
+        console.log("Nada que cambiar: la Base Cromada ya está marcada en la silla.");
+        return;
+      }
+      if (sinMarca.length !== 1) throw new Error(`Hay ${sinMarca.length} «Base Cromada» sin marca. No se toca.`);
+      console.log(`Marca en la cotización: la Base Cromada se muestra en la silla ${HACIA} (no en la camilla).`);
+      if (!aplicar) {
+        console.log("SIMULACIÓN: no se escribió nada.");
+        return;
+      }
+      sinMarca[0].orderItemId = plan.b.id;
+      await prisma.$transaction(async (tx) => {
+        await tx.quoteItem.update({ where: { id: linea.id }, data: { notes: JSON.stringify(meta) } });
+        await firmar(tx, {
+          script: "adicional-ord-114-silla",
+          tarjeta,
+          entityCode: ORDEN,
+          resumen: `Marcó la Base Cromada de ${ORDEN} en la silla ${HACIA}: se muestra en la silla y en la OF de ${nB}. Sin cambios de dinero.`,
+          after: { quoteItemId: linea.id, orderItemId: plan.b.id },
+        });
+      });
+      console.log("Listo: marca aplicada.");
       return;
     }
     console.log(`Camilla ${DESDE}: precio ${money(Number(plan.a.unitPrice))} → ${money(plan.cambioA.unitPrice)}, costo ${money(Number(plan.a.purchaseCost))} → ${money(plan.cambioA.purchaseCost)}`);
