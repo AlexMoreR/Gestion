@@ -33,6 +33,7 @@ import { saldoAFavor } from "@/lib/sale-item-cancel";
 import {
   adminAddSalePaymentAction,
   adminChangeSalePaymentAccountAction,
+  adminResendSaleReceiptAction,
   adminVoidSalePaymentAction,
   adminCancelSaleAction,
   adminHardDeleteSaleAction,
@@ -575,6 +576,59 @@ function RemoveSaleButton({ hard }: { hard: boolean }) {
 }
 
 // Anular abono: pide el motivo; la copia queda en RegistroAnulado.
+// «Recibo enviado» / «Recibo no enviado» arriba a la derecha del abono: al tocarlo, volver a mandarlo a la clienta.
+function ReciboBadge({ paymentId, estado, amountLabel }: { paymentId: string; estado: string | null; amountLabel: string }) {
+  const [open, setOpen] = React.useState(false);
+  if (estado !== "ENVIADO" && estado !== "FALLIDO") return null;
+  const enviado = estado === "ENVIADO";
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+          enviado
+            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400"
+            : "border-amber-500/30 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+        }`}
+        aria-label={`Volver a enviar el recibo del abono de ${amountLabel}`}
+      >
+        {enviado ? "Recibo enviado" : "Recibo no enviado"}
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Volver a enviar el recibo</DialogTitle>
+          </DialogHeader>
+          <form action={adminResendSaleReceiptAction} className="space-y-3">
+            <input type="hidden" name="returnTo" value="/admin/ventas" />
+            <input type="hidden" name="paymentId" value={paymentId} />
+            <p className="text-sm text-muted-foreground">
+              Se le manda otra vez a la clienta, por WhatsApp, el recibo de caja del abono de{" "}
+              <span className="font-medium text-foreground">{amountLabel}</span>. No cambia el abono ni la venta.
+            </p>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                Volver
+              </Button>
+              <ResendReceiptSubmit />
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function ResendReceiptSubmit() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? "Enviando..." : "Enviar recibo"}
+    </Button>
+  );
+}
+
 function VoidPaymentButton({ paymentId, amountLabel }: { paymentId: string; amountLabel: string }) {
   const [open, setOpen] = React.useState(false);
   return (
@@ -1008,6 +1062,15 @@ function AddSalePaymentSheet({
               />
             </div>
 
+            {!isWithholding ? (
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                {/* Sin marcar, el navegador no manda nada: el oculto manda "off". */}
+                <input type="hidden" name="enviarRecibo" value="off" />
+                <input type="checkbox" name="enviarRecibo" value="on" defaultChecked className="h-4 w-4 accent-[var(--primary)]" />
+                Enviar recibo a la clienta por WhatsApp
+              </label>
+            ) : null}
+
             <SavePaymentButton disabled={!accountId} />
           </form>
         ) : null}
@@ -1021,15 +1084,21 @@ function AddSalePaymentSheet({
               {sale.salePayments.map((payment, index) => (
                 <div
                   key={payment.id || index}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm"
+                  className="space-y-1.5 rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm"
                 >
-                  <div className="min-w-0">
-                    <p className="font-medium text-foreground">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="min-w-0 font-medium text-foreground">
                       {formatMoney(payment.amount, currency)}
                       <span className="ml-2 text-xs font-normal text-muted-foreground">
                         {getPaymentMethodLabel(payment.paymentMethod)}
                       </span>
                     </p>
+                    {payment.id && sale.id ? (
+                      <ReciboBadge paymentId={payment.id} estado={payment.reciboCajaEstado} amountLabel={formatMoney(payment.amount, currency)} />
+                    ) : null}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="truncate text-xs text-muted-foreground">
                       {payment.paidAt || "Sin fecha"}
                       {payment.note ? ` · ${payment.note}` : ""}
@@ -1038,15 +1107,6 @@ function AddSalePaymentSheet({
                       <p className="truncate text-xs text-muted-foreground">
                         Cuenta: {payment.accountName ?? "Sin cuenta"}
                       </p>
-                    ) : null}
-                    {payment.reciboCajaEstado === "ENVIADO" ? (
-                      <span className="mt-1 inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                        Recibo enviado
-                      </span>
-                    ) : payment.reciboCajaEstado === "FALLIDO" ? (
-                      <span className="mt-1 inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                        Recibo no enviado
-                      </span>
                     ) : null}
                   </div>
                   {payment.id ? (
@@ -1061,6 +1121,7 @@ function AddSalePaymentSheet({
                       <VoidPaymentButton paymentId={payment.id} amountLabel={formatMoney(payment.amount, currency)} />
                     </div>
                   ) : null}
+                  </div>
                 </div>
               ))}
             </div>

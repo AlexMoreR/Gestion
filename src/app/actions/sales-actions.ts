@@ -795,8 +795,10 @@ export async function adminAddSalePaymentAction(formData: FormData): Promise<voi
   revalidatePath("/admin/ventas/retenciones");
   revalidatePath(`/sales/${sale.invoiceToken}`);
   // Recibo de caja al CRM por este abono (la retención en la fuente no es plata del cliente: no lleva).
+  // La casilla «Enviar recibo a la clienta» viene marcada; si la quitan, no se manda (el formulario viejo no la trae).
   const paymentIdForReceipt = createdPaymentId;
-  if (paymentIdForReceipt && !isWithholding) {
+  const enviarRecibo = !formData.has("enviarRecibo") || formData.getAll("enviarRecibo").includes("on");
+  if (paymentIdForReceipt && !isWithholding && enviarRecibo) {
     dispararRecibo(() => enviarReciboCaja(sale.id, [paymentIdForReceipt], prismaReciboCajaPuertos));
   }
   // Combo Camillas: si la venta trae el combo y aún no tiene orden (venta guardada sin abono o
@@ -807,6 +809,33 @@ export async function adminAddSalePaymentAction(formData: FormData): Promise<voi
   const params = new URLSearchParams({ ok: `${okMessage}${comboOk}` });
   if (falta > 0.009) params.set("abono", sale.id);
   redirect(`${returnTo}?${params.toString()}`);
+}
+
+/** «Recibo enviado» → volver a mandarle a la clienta el recibo de caja de un abono (por el CRM, en segundo plano). */
+export async function adminResendSaleReceiptAction(formData: FormData): Promise<void> {
+  await requireAdminSession();
+  const returnTo = getReturnTo(formData);
+  const paymentId = String(formData.get("paymentId") ?? "").trim();
+  const payment = paymentId
+    ? await prisma.salePayment.findUnique({
+        where: { id: paymentId },
+        select: { id: true, amount: true, isWithholding: true, sale: { select: { id: true, code: true, status: true } } },
+      })
+    : null;
+  if (!payment) redirectWithError(returnTo, "No se encontro el abono");
+  if (payment.isWithholding) redirectWithError(returnTo, "La retención en la fuente no lleva recibo");
+  if (payment.sale.status === "CANCELLED") redirectWithError(returnTo, "La venta está cancelada: no se manda recibo");
+  await logActivity({
+    action: "UPDATE",
+    entityType: "SALE",
+    entityId: payment.sale.id,
+    entityCode: payment.sale.code,
+    summary: `Volvió a enviar el recibo de caja del abono de $${Number(payment.amount).toLocaleString("es-CO")} de ${displayCode(payment.sale.code)}`,
+    after: { paymentId: payment.id },
+  });
+  dispararRecibo(() => enviarReciboCaja(payment.sale.id, [payment.id], prismaReciboCajaPuertos));
+  revalidatePath("/admin/ventas");
+  redirect(`${returnTo}?${new URLSearchParams({ ok: "Reenviando el recibo a la clienta; en unos segundos se actualiza.", abono: payment.sale.id }).toString()}`);
 }
 
 const voidSalePaymentSchema = z.object({
