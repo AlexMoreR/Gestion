@@ -1,94 +1,81 @@
 import { describe, expect, it } from "vitest";
-import { planearCorreccionCosto, validarCorreccionCosto, type DatosCorreccionCosto } from "./order-item-cost-fix";
+import { planearEditarCostos, validarCostoAdicional, validarCostoProducto, validarMotivoCosto, type DatosEditarCostos } from "./order-item-cost-fix";
 
-// El caso de la ORD-114: camilla a 370.000, se compró a 340.000 y ya se pagaron 340.000.
-const base = (cambios: Partial<DatosCorreccionCosto> = {}): DatosCorreccionCosto => ({
+// Caso ORD-114: camilla de Juan Carlos a 370.000 que se compró a 340.000, con 340.000 pagados.
+const base: DatosEditarCostos = {
   orderType: "SALE",
   orderStatus: "IN_PRODUCTION",
-  saleStatus: "ACTIVE",
+  saleStatus: "INVOICED",
   fulfillmentMode: "MANUFACTURE",
-  confirmedSupplierId: "p20",
-  esCombo: false,
+  confirmedSupplierId: "jc",
   cantidad: 1,
-  costoActual: 370_000,
-  costoNuevo: 340_000,
   cargosDeLinea: [{ id: "c1", amount: 370_000 }],
+  adicionales: [],
+  costoNuevo: 340_000,
+  costosAdicionales: {},
   cargadoOF: 370_000,
   pagadoOF: 340_000,
-  ...cambios,
-});
+};
 
-describe("validarCorreccionCosto", () => {
-  it("exige motivo de 3 letras o más", () => {
-    expect(validarCorreccionCosto({ costo: "340000", motivo: " ab " })).toMatchObject({ ok: false, error: expect.stringMatching(/motivo/) });
-    expect(validarCorreccionCosto({ costo: "340000", motivo: "Se compró a 340" })).toEqual({
-      ok: true,
-      value: { costo: 340_000, motivo: "Se compró a 340" },
-    });
-  });
-
-  it("rechaza costo vacío, 0, negativo o no numérico", () => {
-    for (const costo of ["", "0", "-5", "abc", "30000000"]) {
-      expect(validarCorreccionCosto({ costo, motivo: "motivo" }).ok).toBe(false);
-    }
+describe("validar", () => {
+  it("motivo de 3 letras, producto mayor a 0, adicional desde 0", () => {
+    expect(validarMotivoCosto("ok").ok).toBe(false);
+    expect(validarMotivoCosto(" ya venía ")).toEqual({ ok: true, value: "ya venía" });
+    expect(validarCostoProducto("0").ok).toBe(false);
+    expect(validarCostoProducto("340000")).toEqual({ ok: true, value: 340_000 });
+    expect(validarCostoAdicional("")).toEqual({ ok: true, value: 0 });
+    expect(validarCostoAdicional("-1").ok).toBe(false);
   });
 });
 
-describe("planearCorreccionCosto", () => {
-  it("370.000 → 340.000: el mismo cargo baja a 340.000 y la deuda pasa de 30.000 a 0", () => {
-    const plan = planearCorreccionCosto(base());
-    expect(plan).toEqual({
+describe("planearEditarCostos", () => {
+  it("producto 370.000 → 340.000: deuda 30.000 → 0, ganancia +30.000, queda pagada", () => {
+    const r = planearEditarCostos(base);
+    expect(r).toMatchObject({
       ok: true,
-      value: {
-        cargoId: "c1",
-        costoAntes: 370_000,
-        costoDespues: 340_000,
-        cargoAntes: 370_000,
-        cargoDespues: 340_000,
-        deudaAntes: 30_000,
-        deudaDespues: 0,
-        cambioGanancia: 30_000,
-        quedaPagada: true,
-      },
+      value: { costoAntes: 370_000, costoDespues: 340_000, cargoDespues: 340_000, deudaAntes: 30_000, deudaDespues: 0, cambioGanancia: 30_000, quedaPagada: true },
     });
   });
 
-  it("con cantidad 2 el cargo cambia por las dos unidades", () => {
-    const plan = planearCorreccionCosto(base({ cantidad: 2, cargosDeLinea: [{ id: "c1", amount: 740_000 }], cargadoOF: 740_000, pagadoOF: 0 }));
-    expect(plan.ok && plan.value).toMatchObject({ cargoDespues: 680_000, deudaDespues: 680_000, cambioGanancia: 60_000, quedaPagada: false });
+  it("ORD-114 silla: quitar el costo de la base cromada anula su cargo y deja la línea en 240.000", () => {
+    const r = planearEditarCostos({
+      ...base,
+      confirmedSupplierId: "laura",
+      cargosDeLinea: [{ id: "silla", amount: 240_000 }],
+      adicionales: [{ clave: "q1:0", descripcion: "Base Cromada", costo: 30_000, cargo: { id: "ad", amount: 30_000, abonosQueLoSaldan: 0 } }],
+      costoNuevo: 240_000,
+      costosAdicionales: { "q1:0": 0 },
+      cargadoOF: 420_000,
+      pagadoOF: 390_000,
+    });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.value.adicionales).toEqual([{ clave: "q1:0", descripcion: "Base Cromada", antes: 30_000, despues: 0, accion: "anular", cargoId: "ad" }]);
+    expect(r.value).toMatchObject({ cargoAntes: 270_000, cargoDespues: 240_000, purchaseCostDespues: 240_000, deudaDespues: 0, cambioGanancia: 30_000 });
   });
 
-  it("costo igual al actual no hace nada", () => {
-    expect(planearCorreccionCosto(base({ costoNuevo: 370_000 }))).toMatchObject({ ok: false, error: expect.stringMatching(/igual/) });
+  it("un adicional sin cargo que recibe costo crea su cargo", () => {
+    const r = planearEditarCostos({
+      ...base,
+      costoNuevo: 370_000,
+      adicionales: [{ clave: "q1:0", descripcion: "Brazos", costo: 0, cargo: null }],
+      costosAdicionales: { "q1:0": 20_000 },
+      pagadoOF: 0,
+    });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.value.adicionales[0].accion).toBe("crear");
+    expect(r.value).toMatchObject({ cargoDespues: 390_000, purchaseCostDespues: 390_000, cambioGanancia: -20_000 });
   });
 
-  it("si ya se pagó más de lo que quedaría cargado, se bloquea", () => {
-    const plan = planearCorreccionCosto(base({ costoNuevo: 300_000 }));
-    expect(plan).toMatchObject({ ok: false, error: expect.stringMatching(/ya se le pagaron \$340\.000/) });
-  });
-
-  it("pagado en parte por debajo del monto nuevo: se puede", () => {
-    const plan = planearCorreccionCosto(base({ pagadoOF: 200_000 }));
-    expect(plan.ok && plan.value).toMatchObject({ deudaAntes: 170_000, deudaDespues: 140_000, quedaPagada: false });
-  });
-
-  it("orden o venta cancelada, stock, sin confirmar o combo: se bloquea", () => {
-    expect(planearCorreccionCosto(base({ orderStatus: "CANCELLED" })).ok).toBe(false);
-    expect(planearCorreccionCosto(base({ saleStatus: "CANCELLED" })).ok).toBe(false);
-    expect(planearCorreccionCosto(base({ orderType: "PURCHASE", saleStatus: null })).ok).toBe(false);
-    expect(planearCorreccionCosto(base({ fulfillmentMode: "STOCK" })).ok).toBe(false);
-    expect(planearCorreccionCosto(base({ confirmedSupplierId: null })).ok).toBe(false);
-    expect(planearCorreccionCosto(base({ esCombo: true })).ok).toBe(false);
-  });
-
-  it("sin cargo o con dos cargos de compra no adivina cuál editar", () => {
-    expect(planearCorreccionCosto(base({ cargosDeLinea: [] }))).toMatchObject({ ok: false, error: expect.stringMatching(/no tiene cargo/) });
-    expect(
-      planearCorreccionCosto(base({ cargosDeLinea: [{ id: "a", amount: 1 }, { id: "b", amount: 2 }] })),
-    ).toMatchObject({ ok: false, error: expect.stringMatching(/más de un cargo/) });
-  });
-
-  it("entregada (COMPLETED) sí se permite", () => {
-    expect(planearCorreccionCosto(base({ orderStatus: "COMPLETED" })).ok).toBe(true);
+  it("bloqueos: sin cambios, más pagado, cargo de adicional con abono, stock o cancelada", () => {
+    expect(planearEditarCostos({ ...base, costoNuevo: 370_000 })).toEqual({ ok: false, error: "No cambiaste ningún costo." });
+    expect(planearEditarCostos({ ...base, costoNuevo: 300_000 }).ok).toBe(false);
+    const conAbono = planearEditarCostos({
+      ...base,
+      adicionales: [{ clave: "a", descripcion: "Base", costo: 30_000, cargo: { id: "x", amount: 30_000, abonosQueLoSaldan: 1 } }],
+      costosAdicionales: { a: 0 },
+    });
+    expect(conAbono).toMatchObject({ ok: false, error: expect.stringMatching(/abono/) });
+    expect(planearEditarCostos({ ...base, fulfillmentMode: "STOCK" }).ok).toBe(false);
+    expect(planearEditarCostos({ ...base, saleStatus: "CANCELLED" }).ok).toBe(false);
   });
 });

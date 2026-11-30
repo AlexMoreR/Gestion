@@ -1058,8 +1058,7 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
             session.user.role === "ADMIN" &&
             item.fulfillmentMode === "MANUFACTURE" &&
             Boolean(item.confirmedSupplierId) &&
-            item.purchaseCost !== null &&
-            !parseQuoteItemMeta(item.notes).comboKey,
+            item.purchaseCost !== null,
         }))}
         returnDialog={
           returnOptions.length > 0

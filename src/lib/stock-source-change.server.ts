@@ -51,8 +51,11 @@ export async function comprasPorProducto(db: Db, productIds: string[]): Promise<
   return porProducto;
 }
 
-/** La pieza de stock con su venta, el costo de cada línea de la orden y la tasa de comisión de la vendedora. */
-async function cargarPieza(db: Db, orderItemId: string) {
+/**
+ * La pieza con su venta, el costo de cada línea de la orden y la tasa de comisión de la vendedora. Por defecto exige
+ * que haya salido de stock; «Editar costos» (fabricación) la usa con soloStock = false para la ganancia y la comisión.
+ */
+export async function cargarPieza(db: Db, orderItemId: string, soloStock = true) {
   const item = await db.orderItem.findUnique({
     where: { id: orderItemId },
     select: {
@@ -102,7 +105,7 @@ async function cargarPieza(db: Db, orderItemId: string) {
   const sale = order.sale;
   if (order.type !== "SALE" || !sale) return { error: "Solo se cambia en una orden de venta." } as const;
   if (order.status === "CANCELLED" || sale.status === "CANCELLED") return { error: "La venta está cancelada." } as const;
-  if (item.fulfillmentMode !== "STOCK" || !item.confirmedAt) return { error: "Este producto no ha salido de stock." } as const;
+  if (soloStock && (item.fulfillmentMode !== "STOCK" || !item.confirmedAt)) return { error: "Este producto no ha salido de stock." } as const;
 
   const lineas = order.items.map((o) => {
     const pref = o.product.suppliers.find((s) => s.isPreferred) ?? o.product.suppliers[0];

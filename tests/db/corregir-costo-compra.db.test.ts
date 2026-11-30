@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Redireccion, carpetaTemporal, comprobante, llamar, sembrar, sesion } from "./helpers";
 
-// «Corregir costo de compra» (nov-2026, caso ORD-114): una camilla de fabricación confirmada a 370.000 que se
+// «Editar costos» (antes «Corregir costo de compra»; nov-2026, caso ORD-114): una camilla de fabricación confirmada a 370.000 que se
 // compró a 340.000 y ya tiene 340.000 pagados. Al corregir: el MISMO cargo baja a 340.000 (no hay cargo nuevo),
 // ningún pago cambia, la deuda queda en 0, la ganancia sube 30.000 y quedan nota y bitácora con el motivo.
 // Sin motivo, con más pagado que el costo nuevo o con la orden cancelada, se rechaza sin cambiar nada.
@@ -42,7 +42,7 @@ async function vaciarBase() {
 }
 
 const corregir = (campos: Record<string, unknown>) =>
-  llamar(orders.adminFixItemCostAction, { orderItemId: ctx.itemId, costo: "340000", motivo: "Se compró a 340.000", ...campos });
+  llamar(orders.adminEditItemCostsAction, { orderItemId: ctx.itemId, costo: "340000", motivo: "Se compró a 340.000", ...campos });
 
 /** Lo que no debe moverse si se rechaza. */
 async function foto() {
@@ -175,7 +175,7 @@ describe("corregir el costo de compra de un producto confirmado", () => {
     const form = new FormData();
     form.set("orderItemId", ctx.itemId);
     form.set("costo", "340000");
-    const vista = await orders.adminPreviewItemCostFixAction(form);
+    const vista = await orders.adminPreviewItemCostsAction(form);
     expect(vista).toMatchObject({ costoAntes: 370_000, costoDespues: 340_000, deudaAntes: 30_000, deudaDespues: 0, cambioGanancia: 30_000 });
     expect(await foto()).toEqual(antes);
   });
@@ -198,7 +198,7 @@ describe("corregir el costo de compra de un producto confirmado", () => {
     const nota = await prisma.orderNote.findFirstOrThrow({ where: { orderId: ctx.orderId } });
     expect(nota.text).toContain("$370.000 → $340.000");
     expect(nota.text).toContain("Se compró a 340.000");
-    const log = await prisma.activityLog.findFirstOrThrow({ where: { entityType: "ORDER", summary: { startsWith: "Corrigió costo de compra" } } });
+    const log = await prisma.activityLog.findFirstOrThrow({ where: { entityType: "ORDER", summary: { startsWith: "Editó costos" } } });
     expect(log.actorId).toBe(datos.admin.id);
     expect(log.before).toMatchObject({ purchaseCost: 370_000, cargo: 370_000 });
     expect(log.after).toMatchObject({ purchaseCost: 340_000, cargo: 340_000, motivo: "Se compró a 340.000" });
@@ -206,8 +206,29 @@ describe("corregir el costo de compra de un producto confirmado", () => {
 
   it("volver a poner el mismo costo no hace nada", async () => {
     const antes = await foto();
-    expect((await corregir({})).error).toMatch(/igual/);
+    expect((await corregir({})).error).toMatch(/No cambiaste/);
     expect(await foto()).toEqual(antes);
+  });
+
+  it("ORD-114 silla: quitar el costo de un adicional anula su cargo (copia en Anulados) y el cliente sigue pagando igual", async () => {
+    sinError(
+      await llamar(orders.adminAddSaleItemExtraAction, { orderItemId: ctx.itemId, descripcion: "Base cromada", precio: "50000", costo: "30000" }),
+    );
+    const venta = await prisma.sale.findUniqueOrThrow({ where: { id: ctx.saleId } });
+    const item = await prisma.orderItem.findUniqueOrThrow({ where: { id: ctx.itemId } });
+    expect(Number(item.purchaseCost)).toBe(370_000);
+    const cargo = await prisma.supplierLedgerEntry.findFirstOrThrow({ where: { note: "Adicional: Base cromada" } });
+
+    const r = await corregir({ costo: "340000", [`adicional:${item.quoteItemId}:0`]: "0", motivo: "La base ya venía en el precio" });
+    sinError(r);
+    const despues = await prisma.orderItem.findUniqueOrThrow({ where: { id: ctx.itemId } });
+    expect(Number(despues.purchaseCost)).toBe(340_000);
+    expect(await prisma.supplierLedgerEntry.findUnique({ where: { id: cargo.id } })).toBeNull();
+    expect(await prisma.registroAnulado.count({ where: { tabla: "SupplierLedgerEntry", registroId: cargo.id } })).toBe(1);
+    // Solo costos: total de la venta y el adicional al cliente quedan igual; su costo guardado pasa a 0.
+    expect(Number((await prisma.sale.findUniqueOrThrow({ where: { id: ctx.saleId } })).total)).toBe(Number(venta.total));
+    const linea = await prisma.quoteItem.findUniqueOrThrow({ where: { id: item.quoteItemId as string } });
+    expect(JSON.parse(linea.notes ?? "{}").adicionales).toMatchObject([{ descripcion: "Base cromada", precio: 50_000, costo: 0 }]);
   });
 
   it("una orden cancelada se rechaza sin cambiar nada", async () => {

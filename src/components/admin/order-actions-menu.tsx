@@ -23,7 +23,7 @@ import { ChangeItemModeDialog } from "@/components/admin/change-item-mode-dialog
 import { ChangeStockSourceDialog } from "@/components/admin/change-stock-source-dialog";
 import { ChangeComboPieceDialog } from "@/components/admin/change-combo-piece-dialog";
 import { AddItemExtraDialog } from "@/components/admin/add-item-extra-dialog";
-import { FixItemCostDialog } from "@/components/admin/fix-item-cost-dialog";
+import { EditItemCostsDialog } from "@/components/admin/fix-item-cost-dialog";
 import { CONFIRMAR_FECHA_ABONOS_FIELD, avisoFechaAbonos } from "@/lib/order-date-edit";
 import type { ParteElegida, ParteParaCotizar } from "@/lib/product-parts";
 import {
@@ -92,7 +92,7 @@ type OrderEditItem = {
   saleDe?: { actual: string | null; costo: number | null; compras: { id: string; code: string; corto: string; etiqueta: string }[] } | null;
   /** «Agregar adicional»: el costo solo se pide en fabricación con proveedora confirmada. */
   puedeCostoAdicional?: boolean;
-  /** «Corregir costo de compra»: fabricación confirmada, solo ADMIN (el servidor revisa lo demás). */
+  /** «Editar costos»: fabricación confirmada, solo ADMIN (el servidor revisa lo demás). */
   puedeCorregirCosto?: boolean;
 };
 
@@ -628,7 +628,7 @@ export function OrderActionsMenu({
                               {item.saleDe ? <DropdownMenuItem onSelect={() => setCompraStock(item)}>Editar stock</DropdownMenuItem> : null}
                               {item.cambiarPieza ? <DropdownMenuItem onSelect={() => setPiezaItem(item)}>Cambiar pieza</DropdownMenuItem> : null}
                               {item.canChangeColor ? <DropdownMenuItem onSelect={() => setAdicionalItem(item)}>Agregar adicional</DropdownMenuItem> : null}
-                              {item.puedeCorregirCosto ? <DropdownMenuItem onSelect={() => setCostoItem(item)}>Corregir costo de compra</DropdownMenuItem> : null}
+                              {item.puedeCorregirCosto ? <DropdownMenuItem onSelect={() => setCostoItem(item)}>Editar costos</DropdownMenuItem> : null}
                               {/* A fabricación se pasa con la etiqueta de estado (abre el mismo cuadro). */}
                               {item.cambioModo === "A_STOCK" ? <DropdownMenuItem onSelect={() => setModoItem(item)}>Pasar a stock</DropdownMenuItem> : null}
                               {item.swapHref ? (
@@ -768,7 +768,7 @@ export function OrderActionsMenu({
             />
           ) : null}
           {costoItem?.puedeCorregirCosto ? (
-            <FixItemCostDialog
+            <EditItemCostsDialog
               key={costoItem.id}
               open
               onOpenChange={(open) => (open ? null : setCostoItem(null))}

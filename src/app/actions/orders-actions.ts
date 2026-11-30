@@ -52,8 +52,8 @@ import {
 } from "@/lib/sale-item-swap.server";
 import { agregarAdicionalAVenta, previsualizarAdicional, type VistaAdicional } from "@/lib/sale-item-extra.server";
 import { validarAdicional } from "@/lib/sale-item-extra";
-import { corregirCostoDeCompra, previsualizarCorreccionCosto, type VistaCorreccionCosto } from "@/lib/order-item-cost-fix.server";
-import { validarCorreccionCosto } from "@/lib/order-item-cost-fix";
+import { editarCostos, estadoDeCostos, previsualizarCostos, type EstadoCostos, type VistaEditarCostos } from "@/lib/order-item-cost-fix.server";
+import { validarCostoAdicional, validarCostoProducto, validarMotivoCosto } from "@/lib/order-item-cost-fix";
 import { isRetiredUser } from "@/modules/equipo/infrastructure/prisma-team-repository";
 
 // Mismos mensajes de siempre del formulario de ventas.
@@ -1023,8 +1023,9 @@ export async function adminAddSaleItemExtraAction(formData: FormData): Promise<v
   redirect(`${back}?ok=${encodeURIComponent(mensaje)}`);
 }
 
-// «Corregir costo de compra» de un producto de fabricación ya confirmado (nov-2026). Toca la deuda con la
-// proveedora: solo ADMIN. El trabajo lo hace corregirCostoDeCompra (src/lib/order-item-cost-fix.server.ts).
+// «Editar costos» de un producto de fabricación ya confirmado (nov-2026): costo del producto y de sus adicionales,
+// nunca el precio. Toca la deuda con la proveedora: solo ADMIN. El trabajo lo hace editarCostos
+// (src/lib/order-item-cost-fix.server.ts).
 async function requireAdminRole(): Promise<void> {
   const session = await auth();
   if (
@@ -1036,48 +1037,53 @@ async function requireAdminRole(): Promise<void> {
   }
 }
 
-const correccionCostoSchema = z.object({
-  orderItemId: z.string().trim().min(1, "Producto no encontrado."),
-  costo: z.string(),
-  motivo: z.string(),
-});
-
-function leerCorreccionCosto(formData: FormData, conMotivo: boolean) {
-  const parsed = correccionCostoSchema.safeParse({
-    orderItemId: formData.get("orderItemId") ?? "",
-    costo: formData.get("costo") ?? "",
-    // La vista previa no pide el motivo todavía.
-    motivo: conMotivo ? (formData.get("motivo") ?? "") : "vista previa",
-  });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." } as const;
-  const valido = validarCorreccionCosto(parsed.data);
-  if (!valido.ok) return { error: valido.error } as const;
-  return { error: null, orderItemId: parsed.data.orderItemId, ...valido.value } as const;
+/** Lee el cuadro: costo del producto y `adicional:<clave>` por cada adicional (0 = quitarle el costo). */
+function leerCostos(formData: FormData, conMotivo: boolean) {
+  const orderItemId = String(formData.get("orderItemId") ?? "").trim();
+  if (!orderItemId) return { error: "Producto no encontrado." } as const;
+  const costo = validarCostoProducto(formData.get("costo"));
+  if (!costo.ok) return { error: costo.error } as const;
+  const adicionales: Record<string, number> = {};
+  for (const [name, value] of formData.entries()) {
+    if (!name.startsWith("adicional:")) continue;
+    const valido = validarCostoAdicional(value);
+    if (!valido.ok) return { error: valido.error } as const;
+    adicionales[name.slice("adicional:".length)] = valido.value;
+  }
+  // La vista previa no pide el motivo todavía.
+  const motivo = conMotivo ? validarMotivoCosto(formData.get("motivo")) : ({ ok: true, value: "" } as const);
+  if (!motivo.ok) return { error: motivo.error } as const;
+  return { error: null, orderItemId, costo: costo.value, adicionales, motivo: motivo.value } as const;
 }
 
-export async function adminPreviewItemCostFixAction(formData: FormData): Promise<VistaCorreccionCosto | { error: string }> {
+/** Lo que tiene hoy el producto (costo y adicionales), para llenar el cuadro «Editar costos». */
+export async function adminItemCostsStateAction(orderItemId: string): Promise<EstadoCostos | { error: string }> {
   await requireAdminRole();
-  const datos = leerCorreccionCosto(formData, false);
+  return estadoDeCostos(orderItemId);
+}
+
+export async function adminPreviewItemCostsAction(formData: FormData): Promise<VistaEditarCostos | { error: string }> {
+  await requireAdminRole();
+  const datos = leerCostos(formData, false);
   if (datos.error !== null) return { error: datos.error };
-  return previsualizarCorreccionCosto({ orderItemId: datos.orderItemId, costo: datos.costo });
+  return previsualizarCostos(datos);
 }
 
-export async function adminFixItemCostAction(formData: FormData): Promise<void> {
+export async function adminEditItemCostsAction(formData: FormData): Promise<void> {
   await requireAdminRole();
-  const datos = leerCorreccionCosto(formData, true);
-  const item = datos.error === null
-    ? await prisma.orderItem.findUnique({ where: { id: datos.orderItemId }, select: { orderId: true } })
-    : null;
+  const datos = leerCostos(formData, true);
+  const orderItemId = String(formData.get("orderItemId") ?? "").trim();
+  const item = orderItemId ? await prisma.orderItem.findUnique({ where: { id: orderItemId }, select: { orderId: true } }) : null;
   const back = item ? orderDetailPath(item.orderId) : "/admin/ordenes";
   if (datos.error !== null) redirect(`${back}?error=${encodeURIComponent(datos.error)}`);
 
   let mensaje: string;
   try {
-    mensaje = await corregirCostoDeCompra({ orderItemId: datos.orderItemId, costo: datos.costo, motivo: datos.motivo });
+    mensaje = await editarCostos(datos);
   } catch (error) {
     if (error instanceof CancelItemBlockedError) redirect(`${back}?error=${encodeURIComponent(error.message)}`);
-    console.error("Failed to fix item purchase cost:", error);
-    redirect(`${back}?error=No+se+pudo+corregir+el+costo`);
+    console.error("Failed to edit item costs:", error);
+    redirect(`${back}?error=No+se+pudieron+guardar+los+costos`);
   }
   revalidatePath("/admin/ordenes");
   revalidatePath("/admin/proveedores");
