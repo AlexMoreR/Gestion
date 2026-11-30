@@ -197,3 +197,19 @@ Líneas del error:
 ```
 Subió a main (commit 5ea521ec76) pero el CI falló: ✓ Initialize containers
 ```
+
+### 2026-11-29 07:37 · r6mqxyo6 ORD-127 (Alejandra Erazo): camilla diván + silla auxiliar no se puede sacar del inventario de los 6 combos — parte 2: Chequeo de combos sin piezas y definición…
+<!-- incidente:r6mqxyo6:2026-11-29 07:37 -->
+
+- Repo: gestion
+- Qué falló: el plan nombra archivos que no están en este repo (repo equivocado)
+- Causa: El plan nombra archivos que no están en gestion ni en el otro repo: .mjs
+- Qué se intentó: intento 1 de 1 (antes_de_construir; se vuelve a planear)
+- Cómo se resolvió: se cambió la tarjeta de repo (o se vuelve a planear) sin construir ni gastar intento
+- Regla: Si el plan nombra archivos de otro repo, se cambia la tarjeta de repo y se vuelve a planear; nunca se construye en el repo equivocado.
+
+Líneas del error:
+
+```
+no está en gestion: .mjs
+```
