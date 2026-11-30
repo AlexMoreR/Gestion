@@ -10,7 +10,6 @@ import {
   BarChart3,
   Edit3,
   Factory,
-  Mail,
   MoreHorizontal,
   Phone,
   Search,
@@ -49,6 +48,8 @@ type SupplierRow = {
   shareToken: string | null;
   productsCount: number;
   balance: number;
+  /** Movimientos de su cuenta en los últimos 90 días: orden por defecto (frecuentes primero). */
+  frequency: number;
 };
 
 const SupplierTypeIcon = ({ type, className }: { type: SupplierType; className?: string }) =>
@@ -111,9 +112,11 @@ type SuppliersDataTableProps = {
   suppliers: SupplierRow[];
   currency: SupportedCurrencyCode;
   onEditSupplier?: (supplierId: string) => void;
+  /** Botón «Nuevo», en la misma línea del buscador. */
+  newButton?: React.ReactNode;
 };
 
-type SortKey = "proveedor" | "correo" | "telefono" | "productos" | "saldo" | "acciones";
+type SortKey = "frecuentes" | "proveedor" | "telefono" | "productos" | "saldo" | "acciones";
 type SortDirection = "asc" | "desc";
 
 const PAGE_SIZE = 12;
@@ -157,11 +160,12 @@ export function SuppliersDataTable({
   suppliers,
   currency,
   onEditSupplier,
+  newButton,
 }: SuppliersDataTableProps) {
   const router = useRouter();
   const openLedger = (supplierId: string) => router.push(`/admin/proveedores/${supplierId}/cuenta`);
   const [query, setQuery] = React.useState("");
-  const [sortKey, setSortKey] = React.useState<SortKey>("proveedor");
+  const [sortKey, setSortKey] = React.useState<SortKey>("frecuentes");
   const [sortDirection, setSortDirection] = React.useState<SortDirection>("asc");
   const [page, setPage] = React.useState(1);
   const [pendingDelete, setPendingDelete] = React.useState<{ id: string; name: string } | null>(null);
@@ -170,7 +174,7 @@ export function SuppliersDataTable({
     const normalizedQuery = query.trim().toLowerCase();
 
     return suppliers.filter((supplier) => {
-      const haystack = [supplier.name, supplier.email ?? "", supplier.phone ?? ""].join(" ").toLowerCase();
+      const haystack = [supplier.name, supplier.phone ?? ""].join(" ").toLowerCase();
       return !normalizedQuery || haystack.includes(normalizedQuery);
     });
   }, [suppliers, query]);
@@ -182,11 +186,11 @@ export function SuppliersDataTable({
 
     list.sort((a, b) => {
       switch (sortKey) {
+        case "frecuentes":
+          return b.frequency - a.frequency || textCompare(a.name, b.name);
         case "proveedor":
         case "acciones":
           return textCompare(a.name, b.name) * directionFactor;
-        case "correo":
-          return textCompare(a.email ?? "Sin correo", b.email ?? "Sin correo") * directionFactor;
         case "telefono":
           return textCompare(a.phone ?? "Sin telefono", b.phone ?? "Sin telefono") * directionFactor;
         case "productos":
@@ -244,13 +248,13 @@ export function SuppliersDataTable({
 
   return (
     <div className="space-y-3">
-      <div className="flex w-full flex-col gap-2 lg:flex-row lg:items-center">
+      <div className="flex w-full items-center gap-2">
         <div className="relative w-full flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar por proveedor, correo o telefono"
+            placeholder="Buscar por proveedor o telefono"
             className="h-9 pr-9 pl-9 text-sm"
           />
           {query ? (
@@ -264,18 +268,7 @@ export function SuppliersDataTable({
             </Button>
           ) : null}
         </div>
-        <div className="flex items-center gap-2 lg:ml-auto">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-9 px-3 text-xs"
-            onClick={() => setQuery("")}
-            disabled={!query}
-          >
-            Limpiar filtros
-          </Button>
-        </div>
+        {newButton}
       </div>
 
       <div className="space-y-2 md:hidden">
@@ -313,7 +306,6 @@ export function SuppliersDataTable({
                     </div>
                   </div>
                   <div className="space-y-1 text-xs text-slate-600">
-                    <p>{supplier.email ?? "Sin correo"}</p>
                     <p>{supplier.phone ?? "Sin telefono"}</p>
                     <p>
                       Saldo:{" "}
@@ -337,7 +329,7 @@ export function SuppliersDataTable({
       </div>
 
       <div className="hidden overflow-hidden rounded-xl border border-[var(--line)] bg-white md:block">
-        <Table className="min-w-[880px] [&_td]:py-1.5">
+        <Table className="min-w-[720px] [&_td]:py-1.5">
           <TableHeader>
             <TableRow className="bg-slate-50/70 hover:bg-slate-50/70">
               <TableHead>
@@ -348,16 +340,6 @@ export function SuppliersDataTable({
                   icon={<Truck className="h-3.5 w-3.5" />}
                 >
                   Proveedor
-                </HeaderLabel>
-              </TableHead>
-              <TableHead>
-                <HeaderLabel
-                  active={sortKey === "correo"}
-                  direction={sortDirection}
-                  onClick={() => toggleSort("correo")}
-                  icon={<Mail className="h-3.5 w-3.5" />}
-                >
-                  Correo
                 </HeaderLabel>
               </TableHead>
               <TableHead>
@@ -398,7 +380,7 @@ export function SuppliersDataTable({
           <TableBody>
             {pagedSuppliers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-9 text-center text-slate-500">
+                <TableCell colSpan={5} className="py-9 text-center text-slate-500">
                   No hay proveedores para el filtro actual.
                 </TableCell>
               </TableRow>
@@ -418,9 +400,6 @@ export function SuppliersDataTable({
                         <p className="truncate text-sm font-medium text-slate-900">{supplier.name}</p>
                       </div>
                     </div>
-                  </TableCell>
-                  <TableCell className="text-sm text-slate-600">
-                    {supplier.email ?? "Sin correo"}
                   </TableCell>
                   <TableCell className="text-sm text-slate-600">
                     {supplier.phone ?? "Sin telefono"}

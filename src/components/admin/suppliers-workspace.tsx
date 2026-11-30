@@ -26,6 +26,7 @@ type SupplierRow = {
   shareToken: string | null;
   productsCount: number;
   balance: number;
+  frequency: number;
 };
 
 type SuppliersWorkspaceProps = {
@@ -59,26 +60,20 @@ export function SuppliersWorkspace({ suppliers, currency }: SuppliersWorkspacePr
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs text-slate-600">
-            Crea, edita y elimina proveedores del catalogo.
-          </p>
-        </div>
-        <Button
-          type="button"
-          onClick={openNewModal}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-sm font-medium text-white transition hover:bg-[var(--primary-strong)]"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo proveedor
-        </Button>
-      </div>
-
       <SuppliersDataTable
         suppliers={suppliers}
         currency={currency}
         onEditSupplier={openEditModal}
+        newButton={
+          <Button
+            type="button"
+            onClick={openNewModal}
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-sm font-medium text-white transition hover:bg-[var(--primary-strong)]"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo
+          </Button>
+        }
       />
 
       {modal === "new" ? (

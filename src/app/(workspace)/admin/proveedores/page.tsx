@@ -8,6 +8,9 @@ import { getSystemCurrency } from "@/lib/system-settings";
 import { prisma } from "@/lib/prisma";
 import { summarizeSupplierDebt } from "@/lib/supplier-debt";
 
+// Frecuentes primero: movimientos de su cuenta (cargos y abonos) de los últimos 90 días.
+const hace90Dias = () => Date.now() - 90 * 86_400_000;
+
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
@@ -44,6 +47,7 @@ export default async function AdminProveedoresPage({ searchParams }: PageProps) 
             code: true,
             inventoryMovementId: true,
             note: true,
+            createdAt: true,
           },
         },
       },
@@ -64,6 +68,8 @@ export default async function AdminProveedoresPage({ searchParams }: PageProps) 
   if (tokenUpdates.length > 0) {
     await Promise.all(tokenUpdates);
   }
+
+  const desde = hace90Dias();
 
   return (
     <section className="w-full space-y-5">
@@ -92,6 +98,7 @@ export default async function AdminProveedoresPage({ searchParams }: PageProps) 
             shareToken: supplier.shareToken,
             productsCount: supplier._count.products,
             balance,
+            frequency: supplier.ledgerEntries.filter((entry) => entry.createdAt.getTime() >= desde).length,
           };
         })}
       />

@@ -330,9 +330,9 @@ Crear/editar cuentas de dinero y registrar movimientos manuales (entrada, salida
 
 ## /admin/proveedores
 Lista de proveedores (fábricas y transportadoras) con su saldo (lo que se les debe).
-**Qué se ve:** la tabla con columnas Proveedor, Correo, Telefono, Productos, Saldo; buscador "Buscar por proveedor, correo o telefono". Clic en la fila abre `/admin/proveedores/<id>/cuenta`.
+**Qué se ve:** en una línea, el buscador "Buscar por proveedor o telefono" (la X adentro lo borra) y el botón **Nuevo**; la tabla con columnas Proveedor, Telefono, Productos, Saldo. Por defecto, los proveedores más frecuentes primero (más cargos y abonos en los últimos 90 días); clic en un título ordena por esa columna. Clic en la fila abre `/admin/proveedores/<id>/cuenta`.
 **Botones y acciones:**
-- **Nuevo proveedor**: modal (Proveedor, Nombre, Tipo de proveedor: Fabricante / Envios, Correo, Telefono) → **Guardar proveedor**.
+- **Nuevo**: modal **Nuevo proveedor** (Proveedor, Nombre, Tipo de proveedor: Fabricante / Envios, Correo, Telefono) → **Guardar proveedor**.
 - Menú de fila (ícono "…", aria-label "Acciones de …"):
   - **Transacciones**: abre la cuenta del proveedor (`/admin/proveedores/<id>/cuenta`), donde se paga.
   - **Balance**: abre en otra pestaña el enlace público `/proveedores/<token>` (solo si tiene token).
