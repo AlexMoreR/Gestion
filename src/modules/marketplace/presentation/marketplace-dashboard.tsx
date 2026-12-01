@@ -11,7 +11,7 @@ import { buildAccountViews, buildChart } from "@/modules/marketplace/domain/mark
 import { type ChannelSales, type NetmagiStats, RANGE_OPTIONS } from "@/modules/marketplace/domain/marketplace-stats";
 import { AccountsSection } from "./marketplace-accounts";
 import { AdsSection, type ProductLink } from "./marketplace-ads";
-import { TrendChart } from "./marketplace-chart";
+import { MessagesChart, TrendChart } from "./marketplace-chart";
 import { DetailSection } from "./marketplace-detail";
 import { FormulaSection } from "./marketplace-formula";
 
@@ -93,6 +93,8 @@ export function MarketplaceDashboard({ days, desde, hasta, fetchDesde, now, stat
               <AlertTriangle className="h-4 w-4 shrink-0" /> Algunas secciones no cargaron: {stats.error}
             </p>
           ) : null}
+
+          <MessagesChart serie={resumen.serie} />
 
           <AccountsSection accounts={accounts} />
 

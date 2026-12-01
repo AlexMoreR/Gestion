@@ -1,10 +1,11 @@
 "use client";
 
-import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from "recharts";
 
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import type { ChartPoint } from "@/modules/marketplace/domain/marketplace-monitor";
-import { Card } from "./marketplace-ui";
+import { type DayRow, shortDayLabel } from "@/modules/marketplace/domain/marketplace-stats";
+import { Card, fmt } from "./marketplace-ui";
 
 const config = {
   publicados: { label: "Anuncios publicados", color: "#10b981" },
@@ -41,5 +42,43 @@ export function TrendChart({ points, startLabel }: { points: ChartPoint[]; start
         renovaciones). La línea punteada marca el 23 de octubre, cuando arrancó el publicador.
       </p>
     </Card>
+  );
+}
+
+const mensajesConfig = { entrantes: { label: "Mensajes que llegaron", color: "var(--foreground)" } } satisfies ChartConfig;
+
+// Linea de tiempo de los mensajes que llegan a las cuentas: una barra por dia (ultimos 28).
+export function MessagesChart({ serie }: { serie: readonly DayRow[] }) {
+  const dias = serie.slice(-28);
+  const points = dias.map((row) => ({ label: shortDayLabel(row.dia), entrantes: row.entrantes }));
+  const entrantes = dias.reduce((sum, row) => sum + row.entrantes, 0);
+  const respuestas = dias.reduce((sum, row) => sum + row.respuestas, 0);
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <h2 className="text-base font-semibold text-foreground">Mensajes por día</h2>
+      <p className="text-sm text-muted-foreground">Últimos {dias.length} días</p>
+      <div className="mt-4 flex gap-8">
+        <div>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><span className="h-2 w-2 rounded-full bg-foreground" /> Entrantes</p>
+          <p className="text-[22px] font-semibold tabular-nums text-foreground">{fmt(entrantes)}</p>
+        </div>
+        <div>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><span className="h-2 w-2 rounded-full bg-muted-foreground" /> Respuestas</p>
+          <p className="text-[22px] font-semibold tabular-nums text-muted-foreground">{fmt(respuestas)}</p>
+        </div>
+      </div>
+      {entrantes > 0 ? (
+        <ChartContainer config={mensajesConfig} className="mt-3 h-56 w-full">
+          <BarChart accessibilityLayer data={points} margin={{ top: 8, left: 0, right: 0 }}>
+            <CartesianGrid vertical={false} strokeDasharray="4 4" />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} fontSize={11} minTickGap={24} />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+            <Bar dataKey="entrantes" fill="var(--color-entrantes)" radius={[3, 3, 0, 0]} />
+          </BarChart>
+        </ChartContainer>
+      ) : (
+        <div className="mt-3 flex h-56 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">Todavía no hay mensajes en este periodo.</div>
+      )}
+    </div>
   );
 }
