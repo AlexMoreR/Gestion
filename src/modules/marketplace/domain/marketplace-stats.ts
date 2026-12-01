@@ -98,6 +98,7 @@ export type CuentaRow = {
   nombre: string;
   estado: AccountState;
   ultimo_latido: string | null;
+  ultimo_mensaje?: string | null; // ISO del ultimo mensaje que llego (NETMAGI nuevo; si no lo manda, null)
   entrantes: number;
   respuestas: number;
   whatsapp: number;
@@ -159,6 +160,7 @@ export function parseCuentas(body: unknown): CuentaRow[] | null {
       nombre: str(row.nombre, 80) || "(sin nombre)",
       estado,
       ultimo_latido: strOrNull(row.ultimo_latido, 30),
+      ultimo_mensaje: strOrNull(row.ultimo_mensaje, 30),
       entrantes: num(row.entrantes),
       respuestas: num(row.respuestas),
       whatsapp: num(row.whatsapp),

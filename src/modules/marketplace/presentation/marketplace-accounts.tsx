@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { accountTone, type AccountView } from "@/modules/marketplace/domain/marketplace-monitor";
@@ -15,7 +13,7 @@ const STATE_TEXT = { en_vivo: "En vivo", fuera: "Fuera de Messenger o bot apagad
 function Stat({ value, label, hint, share }: { value: number; label: string; hint?: string; share: number }) {
   return (
     <div className="min-w-0">
-      <p className="text-3xl font-semibold tabular-nums text-foreground">{fmt(value)}</p>
+      <p className="text-[22px] font-semibold leading-tight tabular-nums text-foreground">{fmt(value)}</p>
       <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
         {label}
         {hint ? <span className="text-xs text-emerald-600 dark:text-emerald-400">{hint}</span> : null}
@@ -31,12 +29,9 @@ function Stat({ value, label, hint, share }: { value: number; label: string; hin
 const actividad = (account: AccountView) => account.publicados + account.renovadas + account.entrantes + account.respuestas;
 
 // Una fila por cuenta: ¿esta activa? (semaforo de la extension) y cuanto atendio en el periodo elegido.
-export function AccountsSection({ accounts, days }: { accounts: AccountView[]; days: number }) {
-  const [showAll, setShowAll] = React.useState(false);
-  const activas = accounts.filter((account) => account.activa);
-  const hidden = accounts.length - activas.length;
-  // La que mas atendio primero; a igual actividad, la conectada.
-  const visible = [...(showAll ? accounts : activas)].sort(
+export function AccountsSection({ accounts }: { accounts: AccountView[] }) {
+  // La que mas atendio primero; a igual actividad, la conectada. Las sin actividad no salen.
+  const visible = accounts.filter((account) => account.activa).sort(
     (a, b) => actividad(b) - actividad(a) || Number(b.estado === "en_vivo") - Number(a.estado === "en_vivo") || a.nombre.localeCompare(b.nombre, "es"),
   );
 
@@ -49,19 +44,7 @@ export function AccountsSection({ accounts, days }: { accounts: AccountView[]; d
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="space-y-5 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground">{days === 1 ? "Cuentas · hoy" : `Cuentas · últimos ${days} días`}</h2>
-          {hidden > 0 ? (
-            <button
-              type="button"
-              onClick={() => setShowAll((value) => !value)}
-              className="h-9 shrink-0 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:bg-muted"
-            >
-              {showAll ? "Ocultar cuentas sin actividad" : `Ver ${hidden} cuenta${hidden === 1 ? "" : "s"} sin actividad`}
-            </button>
-          ) : null}
-        </div>
+      <div className="p-5">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
           <Stat value={enVivo} label="En vivo" hint={`de ${fmt(accounts.length)}`} share={accounts.length ? enVivo / accounts.length : 0} />
           <Stat value={publicados} label="Publicados" share={publicados / mayor} />
@@ -86,7 +69,7 @@ export function AccountsSection({ accounts, days }: { accounts: AccountView[]; d
               <TableHead className="text-right font-medium text-foreground">Renovadas</TableHead>
               <TableHead className="text-right font-medium text-foreground">Entrantes</TableHead>
               <TableHead className="text-right font-medium text-foreground">Respuestas</TableHead>
-              <TableHead className="pr-5 font-medium text-foreground">Última actividad</TableHead>
+              <TableHead className="pr-5 font-medium text-foreground">Último mensaje</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -109,8 +92,8 @@ export function AccountsSection({ accounts, days }: { accounts: AccountView[]; d
                   <TableCell className="text-right font-semibold tabular-nums">{fmt(account.renovadas)}</TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">{fmt(account.entrantes)}</TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">{fmt(account.respuestas)}</TableCell>
-                  <TableCell className="pr-5 tabular-nums text-muted-foreground" title={account.latido}>
-                    {formatBogotaDateTime(account.ultimoLatido)}
+                  <TableCell className="pr-5 tabular-nums text-muted-foreground">
+                    {formatBogotaDateTime(account.ultimoMensaje)}
                   </TableCell>
                 </TableRow>
               );
