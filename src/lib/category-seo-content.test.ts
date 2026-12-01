@@ -35,6 +35,7 @@ describe("textos SEO de /esmalteros", () => {
   });
 
   it("otras categorías no tienen texto fijo", () => {
+    expect(getCategorySeoContent("camilla")).toBeNull();
     expect(getCategorySeoContent(undefined)).toBeNull();
     expect(getCategorySeoContent("__proto__")).toBeNull();
   });
@@ -72,53 +73,6 @@ describe("textos SEO de /lavacabezas-fibra-de-vidrio", () => {
   it("sin precios, envío gratis, garantías ni descuentos", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|precio|gratis|garantía|descuento/);
-  });
-});
-
-describe("textos SEO de /camilla", () => {
-  const seo = getCategorySeoContent("camilla")!;
-  const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
-  const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
-
-  it("título de máximo 60 caracteres que termina en la marca", () => {
-    expect(seo.title).toBe("Camillas para spa, masaje y pestañas | Fabricantes | Magilus");
-    expect(seo.title.length).toBeLessThanOrEqual(60);
-    expect(seo.title.endsWith("| Magilus")).toBe(true);
-  });
-
-  it("descripción de máximo 155 caracteres con las sedes", () => {
-    expect(seo.description.length).toBeLessThanOrEqual(155);
-    expect(seo.description).toContain("Cali y Bogotá");
-  });
-
-  it("texto de 150 a 250 palabras con las búsquedas, los enlaces y el cierre", () => {
-    const words = body.split(/\s+/).filter(Boolean).length;
-    expect(words).toBeGreaterThanOrEqual(150);
-    expect(words).toBeLessThanOrEqual(250);
-    for (const word of [
-      "camilla fija de madera",
-      "camilla hidráulica",
-      "camillas hidráulicas",
-      "camilla curva",
-      "camilla para pestañas",
-      "garantía de 1 año",
-    ]) {
-      expect(body).toContain(word);
-    }
-    expect(hrefs).toEqual([
-      "/camilla/camilla-fija-de-madera-con-cajones-cav11",
-      "/camilla/camilla-hidraulica-cav16",
-      "/camilla/camilla-curva-lashista-cav14",
-      "/camilla-para-pestanas",
-      "/combo-de-camillas",
-    ]);
-    expect(seo.h1).toBe("Camillas para spa, masaje y estética");
-    expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
-  });
-
-  it("sin precios, envío gratis, contraentrega ni descuentos", () => {
-    const all = [seo.title, seo.description, body].join(" ");
-    expect(all).not.toMatch(/\$|precio|gratis|contraentrega|descuento/i);
   });
 });
 
