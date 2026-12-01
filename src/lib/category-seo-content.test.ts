@@ -7,15 +7,32 @@ describe("textos SEO de /esmalteros", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título de máximo 60 caracteres que termina en la marca", () => {
+    expect(seo.title).toBe("Esmalteros de madera para uñas | Fabricantes | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
   });
 
-  it("descripción de máximo 155 caracteres con tipos, envío y garantía", () => {
+  it("descripción de máximo 155 caracteres con las búsquedas, tipos, envío y garantía", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    for (const word of ["de pared", "de pie", "con cajones", "envío a toda Colombia", "garantía de 1 año"]) {
-      expect(seo.description).toContain(word);
+    for (const word of [
+      "esmalteros de madera",
+      "esmaltero de pared",
+      "esmalteros modernos",
+      "de pie",
+      "con cajones",
+      "envío a toda Colombia",
+      "garantía de 1 año",
+    ]) {
+      expect(seo.description.toLowerCase()).toContain(word.toLowerCase());
     }
+  });
+
+  it("frases exactas de Search Console en el primer y segundo párrafo", () => {
+    const [p1, p2] = seo.paragraphs.map((p) => categorySeoParagraphText(p).toLowerCase());
+    for (const word of ["esmalteros de madera", "esmaltero de pared", "esmalteros modernos"]) {
+      expect(p1).toContain(word);
+    }
+    expect(p2).toContain("organizador de esmaltes de pared");
   });
 
   it("texto de 150 a 250 palabras con las búsquedas y los enlaces", () => {

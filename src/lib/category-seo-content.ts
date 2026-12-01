@@ -20,16 +20,16 @@ export type CategorySeoContent = {
 
 const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
   esmalteros: {
-    title: "Esmalteros para uñas en madera | Fabricantes | Magilus",
+    title: "Esmalteros de madera para uñas | Fabricantes | Magilus",
     description:
-      "Esmalteros para uñas en madera: de pared, de pie y con cajones. Fabricantes en Cali y Bogotá, envío a toda Colombia y garantía de 1 año.",
+      "Esmalteros de madera y esmalteros modernos: esmaltero de pared, de pie y con cajones. Fábrica en Cali y Bogotá, envío a toda Colombia y garantía de 1 año.",
     h1: "Esmalteros para salón de uñas",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de esmalteros en madera para salones de uñas, spas y manicuristas independientes. Un esmaltero bien ubicado mantiene los esmaltes a la vista, ordenados por color y al alcance de la mano mientras atiendes a tu clienta, y le da a tu salón una imagen limpia y profesional.",
+        "En Magilus somos fabricantes de esmalteros de madera para salones de uñas, spas y manicuristas independientes: esmalteros modernos, desde el esmaltero de pared hasta el de pie. Un esmaltero bien ubicado mantiene los esmaltes a la vista, ordenados por color y al alcance de la mano mientras atiendes a tu clienta, y le da a tu salón una imagen limpia y profesional.",
       ],
       [
-        "Hacemos varios tipos: el esmaltero de pared, que ahorra espacio y convierte una pared en vitrina de colores; el esmaltero de pie, que puedes mover donde lo necesites; y el esmaltero con cajones, que además guarda limas, removedor y herramientas. Todos funcionan como organizador de esmaltes y se fabrican en madera en Cali y Bogotá.",
+        "Hacemos varios tipos: el esmaltero de pared, que ahorra espacio y convierte una pared en vitrina de colores; el esmaltero de pie, que puedes mover donde lo necesites; y el esmaltero con cajones, que además guarda limas, removedor y herramientas. El de pared sirve como organizador de esmaltes de pared, y todos se fabrican en madera en Cali y Bogotá.",
       ],
       [
         "Enviamos a toda Colombia y cada esmaltero tiene garantía de 1 año. Si estás armando tu salón, combínalo con una ",
