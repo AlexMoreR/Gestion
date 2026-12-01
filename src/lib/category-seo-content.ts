@@ -2,6 +2,8 @@
 // Si una categoría está aquí, este texto gana sobre el seoTitle/seoDescription/descripción
 // que se escriba en /admin/categorias: para editarlo hay que cambiar este archivo.
 
+import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "./lash-camillas-page";
+
 export type CategorySeoSegment = string | { text: string; href: string };
 
 export type CategorySeoContent = {
@@ -58,6 +60,34 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
       ],
     ],
     altSuffix: "lavacabezas para peluquería",
+  },
+  camilla: {
+    title: "Camillas para spa, masaje y pestañas | Fabricantes | Magilus",
+    description:
+      "Camillas para spa, masaje y pestañas: camilla fija de madera, camilla hidráulica y camilla curva lashista. Fabricantes en Cali y Bogotá, garantía de 1 año.",
+    h1: "Camillas para spa, masaje y estética",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de camillas para spa, masaje, estética y pestañas. Una buena camilla le da comodidad a tu clienta durante todo el servicio, te deja trabajar a una altura cómoda sin forzar la espalda y le da a tu cabina una imagen limpia y profesional desde el primer día.",
+      ],
+      [
+        "Tenemos varios tipos. La ",
+        { text: "camilla fija de madera", href: "/camilla/camilla-fija-de-madera-con-cajones-cav11" },
+        ", con cajones para guardar toallas y productos, es firme y sencilla para el trabajo de todos los días. La ",
+        { text: "camilla hidráulica", href: "/camilla/camilla-hidraulica-cav16" },
+        " sube y baja para que trabajes a tu altura en masajes y faciales; si buscas camillas hidráulicas, es la más cómoda. Y la ",
+        { text: "camilla curva lashista", href: "/camilla/camilla-curva-lashista-cav14" },
+        " es la camilla para pestañas pensada para quien hace extensiones. Mira también todas nuestras ",
+        { text: LASH_CAMILLAS_LINK_TEXT, href: LASH_CAMILLAS_PATH },
+        ".",
+      ],
+      [
+        "Cada camilla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año. Si quieres montar la cabina completa, mira los ",
+        { text: "combos de camillas", href: "/combo-de-camillas" },
+        ", que traen silla auxiliar, carrito y escalera. Escríbenos por WhatsApp y te asesoramos.",
+      ],
+    ],
+    altSuffix: "camilla para spa y masaje",
   },
   "combo-de-camillas": {
     title: "Combo de camillas para spa y pestañas | Magilus",
