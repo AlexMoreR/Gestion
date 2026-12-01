@@ -132,6 +132,8 @@ export default async function AdminCotizacionesPage({ searchParams }: PageProps)
           createdAtISO: quote.createdAt.toISOString(),
           shareToken: quote.shareToken,
           hasSale: Boolean(quote.sale),
+          // Lo pagado de su venta (inicial + abonos); venta anulada no cuenta.
+          cobrado: quote.sale && quote.sale.status !== "CANCELLED" ? Number(quote.sale.downPaymentAmount) : null,
           whatsappClienta: quote.sale
             ? enlaceWhatsAppClienta(
                 quote.client.phone,

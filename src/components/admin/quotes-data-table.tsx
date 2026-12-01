@@ -9,7 +9,6 @@ import {
   ArrowUpRight,
   ChevronDown,
   BadgeDollarSign,
-  CheckCircle2,
   Coins,
   Edit3,
   FileText,
@@ -73,6 +72,7 @@ type QuoteRow = {
   createdAtISO: string;
   shareToken: string;
   hasSale: boolean;
+  cobrado?: number | null;
   // Con venta: wa.me al celular de la clienta con su documento nuevo (null = sin celular guardado).
   whatsappClienta?: string | null;
   hasCamillaCombo?: boolean;
@@ -1034,8 +1034,8 @@ export function QuotesDataTable({ quotes, currency, accounts, enviarId = "" }: Q
     return {
       count: filteredQuotes.length,
       total: filteredQuotes.reduce((sum, quote) => sum + quote.total, 0),
-      acceptedCount: accepted.length,
       acceptedTotal: accepted.reduce((sum, quote) => sum + quote.total, 0),
+      cobrado: filteredQuotes.reduce((sum, quote) => sum + (quote.cobrado ?? 0), 0),
     };
   }, [filteredQuotes]);
 
@@ -1237,9 +1237,19 @@ export function QuotesDataTable({ quotes, currency, accounts, enviarId = "" }: Q
       {
         accessorKey: "total",
         header: "Total",
-        cell: ({ row }) => (
-          <span className="text-sm font-semibold text-foreground">{formatMoney(row.original.total, currency)}</span>
-        ),
+        cell: ({ row }) => {
+          const { total, cobrado } = row.original;
+          return (
+            <div>
+              <span className="text-sm font-semibold text-foreground">{formatMoney(total, currency)}</span>
+              {cobrado != null ? (
+                <p className={`text-xs ${cobrado >= total - 0.5 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+                  Cobrado {formatMoney(cobrado, currency)}
+                </p>
+              ) : null}
+            </div>
+          );
+        },
       },
       {
         id: "fecha",
@@ -1297,8 +1307,8 @@ export function QuotesDataTable({ quotes, currency, accounts, enviarId = "" }: Q
         items={[
           { label: "Cotizaciones", value: String(stats.count), icon: FileText },
           { label: "Valor total", value: formatMoney(stats.total, currency), icon: BadgeDollarSign },
-          { label: "Aceptadas", value: String(stats.acceptedCount), icon: CheckCircle2 },
           { label: "Valor aceptado", value: formatMoney(stats.acceptedTotal, currency), icon: Coins, tone: "success" },
+          { label: "Valor cobrado", value: formatMoney(stats.cobrado, currency), icon: Wallet, tone: "success" },
         ]}
       />
 
