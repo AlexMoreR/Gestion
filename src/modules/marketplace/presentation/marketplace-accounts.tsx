@@ -1,5 +1,9 @@
 "use client";
 
+import * as React from "react";
+import { toast } from "react-toastify";
+
+import { adminSetMarketplaceAccountNoteAction } from "@/app/actions/marketplace-actions";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { accountTone, type AccountView } from "@/modules/marketplace/domain/marketplace-monitor";
@@ -25,11 +29,64 @@ function Stat({ value, label, hint, share }: { value: number; label: string; hin
   );
 }
 
+// Badge de nota al lado del nombre (ej. "MDF 3"). Tocarlo abre la caja; Enter o salir guarda, Esc cancela.
+function NotaBadge({ cuentaId, nota }: { cuentaId: string; nota: string }) {
+  const [valor, setValor] = React.useState(nota);
+  const [editando, setEditando] = React.useState(false);
+  const [pending, startTransition] = React.useTransition();
+
+  const guardar = (texto: string) => {
+    setEditando(false);
+    if (texto.trim() === valor) return;
+    const antes = valor;
+    setValor(texto.trim());
+    startTransition(async () => {
+      const result = await adminSetMarketplaceAccountNoteAction(cuentaId, texto);
+      if (!result.ok) {
+        setValor(antes);
+        toast.error(result.error ?? "No se guardó la nota");
+      }
+    });
+  };
+
+  if (editando) {
+    return (
+      <input
+        autoFocus
+        defaultValue={valor}
+        maxLength={30}
+        placeholder="Ej. MDF 3"
+        aria-label="Nota de la cuenta"
+        onBlur={(event) => guardar(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          if (event.key === "Escape") setEditando(false);
+        }}
+        className="h-6 w-28 rounded-md border border-border bg-background px-1.5 text-xs font-normal outline-none focus:ring-2 focus:ring-ring"
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setEditando(true)}
+      disabled={pending}
+      title={valor ? "Cambiar nota" : "Agregar nota"}
+      className={cn(
+        "shrink-0 rounded-md border px-1.5 py-0.5 text-[11px] font-medium transition-colors",
+        valor ? "border-border bg-muted text-foreground hover:bg-muted/70" : "border-dashed border-border text-muted-foreground hover:bg-muted",
+      )}
+    >
+      {valor || "+ Nota"}
+    </button>
+  );
+}
+
 // Actividad del periodo: lo que publico, renovo, recibio y respondio.
 const actividad = (account: AccountView) => account.publicados + account.renovadas + account.entrantes + account.respuestas;
 
 // Una fila por cuenta: ¿esta activa? (semaforo de la extension) y cuanto atendio en el periodo elegido.
-export function AccountsSection({ accounts }: { accounts: AccountView[] }) {
+export function AccountsSection({ accounts, notas }: { accounts: AccountView[]; notas: Record<string, string> }) {
   // La que mas atendio primero; a igual actividad, la conectada. Las sin actividad no salen.
   const visible = accounts.filter((account) => account.activa).sort(
     (a, b) => actividad(b) - actividad(a) || Number(b.estado === "en_vivo") - Number(a.estado === "en_vivo") || a.nombre.localeCompare(b.nombre, "es"),
@@ -86,6 +143,7 @@ export function AccountsSection({ accounts }: { accounts: AccountView[] }) {
                       </span>
                       <span className="sr-only">{STATE_TEXT[account.estado]}</span>
                       <span className="truncate">{account.nombre}</span>
+                      <NotaBadge cuentaId={account.id} nota={notas[account.id] ?? ""} />
                     </span>
                   </TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">{fmt(account.publicados)}</TableCell>

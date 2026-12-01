@@ -5,7 +5,8 @@ import { hasAdminModuleAccess } from "@/lib/admin-module-access";
 import { getNetmagiStats } from "@/lib/netmagi-stats.server";
 import { prisma } from "@/lib/prisma";
 import { buildProductPath } from "@/lib/product-slugs";
-import { getSystemCurrency } from "@/lib/system-settings";
+import { NOTAS_CUENTAS_KEY, parseNotasCuentas } from "@/lib/marketplace-account-notes";
+import { getAppSettingValue, getSystemCurrency } from "@/lib/system-settings";
 import type { SaleProfit } from "@/modules/balances/domain/entities";
 import { createPrismaBalancesRepository } from "@/modules/balances/infrastructure/prisma-balances-repository";
 import { bogotaRange, type ChannelSale, marketplaceSales, resolveRangeDays } from "@/modules/marketplace/domain/marketplace-stats";
@@ -82,10 +83,11 @@ export default async function AdminMarketplacePage({ searchParams }: PageProps) 
   const now = new Date();
 
   // NETMAGI va primero y en serie (ver netmagi-stats.server.ts); las ventas de Gestion, en paralelo.
-  const [stats, sales, currency] = await Promise.all([
+  const [stats, sales, currency, notasRaw] = await Promise.all([
     getNetmagiStats(range, tableRange),
     listChannelSales({ from: range.from, to: range.to }).catch(() => null),
     getSystemCurrency(),
+    getAppSettingValue(NOTAS_CUENTAS_KEY).catch(() => null),
   ]);
   const channel = sales ? marketplaceSales(sales, range, stats.resumen?.totales.clientes_nuevos ?? 0) : null;
   const codes = [...new Set((stats.anuncios?.anuncios ?? []).map((ad) => ad.codigo).filter((code): code is string => !!code))];
@@ -102,6 +104,7 @@ export default async function AdminMarketplacePage({ searchParams }: PageProps) 
       stats={stats}
       channel={channel}
       currency={currency}
+      notasCuentas={parseNotasCuentas(notasRaw)}
     />
   );
 }

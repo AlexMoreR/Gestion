@@ -25,6 +25,7 @@ type Props = {
   channel: ChannelSales | null;
   currency: SupportedCurrencyCode;
   productLinks: Record<string, ProductLink>;
+  notasCuentas: Record<string, string>; // nota por cuenta (ej. "MDF 3")
 };
 
 const REFRESH_MS = 2 * 60 * 1000;
@@ -42,7 +43,7 @@ function useAutoRefresh() {
   return () => router.refresh();
 }
 
-export function MarketplaceDashboard({ days, desde, hasta, fetchDesde, now, stats, channel, currency, productLinks }: Props) {
+export function MarketplaceDashboard({ days, desde, hasta, fetchDesde, now, stats, channel, currency, productLinks, notasCuentas }: Props) {
   const refresh = useAutoRefresh();
   const resumen = stats.resumen;
   const accounts = React.useMemo(
@@ -96,7 +97,7 @@ export function MarketplaceDashboard({ days, desde, hasta, fetchDesde, now, stat
 
           <MessagesChart serie={resumen.serie} />
 
-          <AccountsSection accounts={accounts} />
+          <AccountsSection accounts={accounts} notas={notasCuentas} />
 
           <AdsSection
             // Si cambia el periodo (7/30/90) se reinician los filtros de fecha.
