@@ -7,21 +7,13 @@ import { AlertTriangle, PlugZap, RefreshCw } from "lucide-react";
 
 import type { SupportedCurrencyCode } from "@/lib/currency";
 import { cn } from "@/lib/utils";
-import {
-  bogotaDate,
-  bogotaHour,
-  buildAccountViews,
-  buildChart,
-  buildTodayCards,
-} from "@/modules/marketplace/domain/marketplace-monitor";
+import { buildAccountViews, buildChart } from "@/modules/marketplace/domain/marketplace-monitor";
 import { type ChannelSales, type NetmagiStats, RANGE_OPTIONS } from "@/modules/marketplace/domain/marketplace-stats";
 import { AccountsSection } from "./marketplace-accounts";
-import { AlertsStrip } from "./marketplace-alerts";
 import { AdsSection, type ProductLink } from "./marketplace-ads";
 import { TrendChart } from "./marketplace-chart";
 import { DetailSection } from "./marketplace-detail";
 import { FormulaSection } from "./marketplace-formula";
-import { TodayCards } from "./marketplace-today";
 
 type Props = {
   days: number;
@@ -53,13 +45,6 @@ function useAutoRefresh() {
 export function MarketplaceDashboard({ days, desde, hasta, fetchDesde, now, stats, channel, currency, productLinks }: Props) {
   const refresh = useAutoRefresh();
   const resumen = stats.resumen;
-  const today = bogotaDate(now);
-  const hour = bogotaHour(now);
-
-  const today_ = React.useMemo(
-    () => (resumen ? buildTodayCards({ resumen, cuentas: stats.cuentas, publicador: stats.publicador, today, hour, alertas: stats.alertas }) : null),
-    [resumen, stats.cuentas, stats.publicador, stats.alertas, today, hour],
-  );
   const accounts = React.useMemo(
     () => buildAccountViews(stats.cuentas ?? [], stats.publicador, now, stats.alertas),
     [stats.cuentas, stats.publicador, stats.alertas, now],
@@ -95,7 +80,7 @@ export function MarketplaceDashboard({ days, desde, hasta, fetchDesde, now, stat
         </div>
       </div>
 
-      {!stats.ok || !resumen || !today_ || !chart ? (
+      {!stats.ok || !resumen || !chart ? (
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border p-8 text-center">
           <PlugZap className="h-6 w-6 text-muted-foreground" />
           <p className="text-sm font-medium text-foreground">No se pudieron traer las estadísticas de NETMAGI</p>
@@ -108,9 +93,6 @@ export function MarketplaceDashboard({ days, desde, hasta, fetchDesde, now, stat
               <AlertTriangle className="h-4 w-4 shrink-0" /> Algunas secciones no cargaron: {stats.error}
             </p>
           ) : null}
-
-          <AlertsStrip alertas={stats.alertas} cuentas={stats.cuentas} now={now} />
-          <TodayCards cards={today_.cards} />
 
           <AccountsSection accounts={accounts} />
 
