@@ -69,7 +69,7 @@ export function AccountsSection({ accounts }: { accounts: AccountView[] }) {
               <TableHead className="text-right font-medium text-foreground">Renovadas</TableHead>
               <TableHead className="text-right font-medium text-foreground">Entrantes</TableHead>
               <TableHead className="text-right font-medium text-foreground">Respuestas</TableHead>
-              <TableHead className="pr-5 font-medium text-foreground">Último mensaje</TableHead>
+              <TableHead className="pr-5 font-medium text-foreground">Última conexión</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -93,7 +93,7 @@ export function AccountsSection({ accounts }: { accounts: AccountView[] }) {
                   <TableCell className="text-right font-semibold tabular-nums">{fmt(account.entrantes)}</TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">{fmt(account.respuestas)}</TableCell>
                   <TableCell className="pr-5 tabular-nums text-muted-foreground">
-                    {formatBogotaDateTime(account.ultimoMensaje)}
+                    {formatBogotaDateTime(account.ultimoLatido)}
                   </TableCell>
                 </TableRow>
               );

@@ -352,7 +352,7 @@ export type AccountView = {
   estado: CuentaRow["estado"];
   estadoTexto: string;
   latido: string; // "hace 3 min"
-  ultimoMensaje: string | null; // ISO del ultimo mensaje que llego, para mostrar la hora
+  ultimoLatido: string | null; // ISO, para mostrar la hora
   publica: boolean;
   pausa: string;
   publicadosHoy: number | null; // null = NETMAGI aun no manda el dato
@@ -383,7 +383,7 @@ export function buildAccountViews(cuentas: readonly CuentaRow[], publicador: Pub
         estado: c.estado,
         estadoTexto: LIVE_LABEL[c.estado],
         latido: agoText(c.ultimo_latido, nowIso),
-        ultimoMensaje: c.ultimo_mensaje ?? null,
+        ultimoLatido: c.ultimo_latido,
         publica,
         pausa: c.pausa,
         publicadosHoy: c.tieneHoy ? c.publicados_hoy : null,
