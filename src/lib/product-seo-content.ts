@@ -3,6 +3,7 @@
 // /admin/productos: para editarlo hay que cambiar este archivo.
 
 import type { CategorySeoSegment } from "./category-seo-content";
+import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "./lash-camillas-page";
 
 export type ProductSeoContent = {
   /** Título en Google sin la marca (el layout le pega "| Magilus"). */
@@ -38,6 +39,19 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       ", o si te dedicas a las pestañas, con la ",
       { text: "camilla curva para lashista", href: "/camilla/camilla-curva-lashista-cav14" },
       ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
+    ],
+  },
+  // Tarjeta x9f4xy1n: la ficha apunta a "camilla curva"; "camilla para pestañas" es de la página /camilla-para-pestanas.
+  "camilla-curva-lashista-cav14": {
+    title: "Camilla curva para pestañas (lashista) | Fabricante en Colombia",
+    description:
+      "Camilla curva para pestañas (camilla lashista) hecha por Magilus en Cali y Bogotá. Mira fotos y medidas y cotiza por WhatsApp.",
+    paragraph: [
+      "La camilla curva de Magilus está pensada para lashistas y cabinas de extensiones de pestañas, lifting y diseño de cejas. Su forma curva acompaña el cuerpo de tu clienta, que se queda recostada y relajada durante toda la sesión, mientras tú trabajas cómoda desde la cabecera, cerca de sus ojos y sin forzar la espalda. Es una camilla curva para pestañas de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Como camilla lashista, le da a tu espacio una imagen profesional desde el primer día, tanto si estás montando tu primer puesto como si quieres renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con las demás ",
+      { text: "camillas para spa y masaje", href: "/camilla" },
+      ", o mira todas nuestras ",
+      { text: LASH_CAMILLAS_LINK_TEXT, href: LASH_CAMILLAS_PATH },
+      " en un solo lugar. Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
   },
   "mesa-manicura-mmv10": {
