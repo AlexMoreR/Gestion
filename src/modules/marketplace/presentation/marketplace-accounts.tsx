@@ -5,13 +5,11 @@ import * as React from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { accountTone, type AccountView } from "@/modules/marketplace/domain/marketplace-monitor";
+import { formatBogotaDateTime } from "@/modules/marketplace/domain/marketplace-stats";
 import { fmt, TONE_DOT } from "./marketplace-ui";
 
 // Mismo texto que el panel de NETMAGI: el estado sale de la extension (latido, Messenger abierto y Auto ON).
 const STATE_TEXT = { en_vivo: "En vivo", fuera: "Fuera de Messenger o bot apagado", sin_conexion: "Sin conexión" } as const;
-const STATE_SHORT = { en_vivo: "En vivo", fuera: "Fuera / bot apagado", sin_conexion: "Sin conexión" } as const;
-
-const sinTildes = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 // Número grande + etiqueta + barra (parte del total), como las tarjetas de resumen.
 function Stat({ value, label, hint, share }: { value: number; label: string; hint?: string; share: number }) {
@@ -29,14 +27,18 @@ function Stat({ value, label, hint, share }: { value: number; label: string; hin
   );
 }
 
+// Actividad del periodo: lo que publico, renovo, recibio y respondio.
+const actividad = (account: AccountView) => account.publicados + account.renovadas + account.entrantes + account.respuestas;
+
 // Una fila por cuenta: ¿esta activa? (semaforo de la extension) y cuanto atendio en el periodo elegido.
 export function AccountsSection({ accounts, days }: { accounts: AccountView[]; days: number }) {
   const [showAll, setShowAll] = React.useState(false);
-  const [query, setQuery] = React.useState("");
   const activas = accounts.filter((account) => account.activa);
   const hidden = accounts.length - activas.length;
-  const q = sinTildes(query);
-  const visible = (showAll || q ? accounts : activas).filter((account) => !q || sinTildes(account.nombre).includes(q));
+  // La que mas atendio primero; a igual actividad, la conectada.
+  const visible = [...(showAll ? accounts : activas)].sort(
+    (a, b) => actividad(b) - actividad(a) || Number(b.estado === "en_vivo") - Number(a.estado === "en_vivo") || a.nombre.localeCompare(b.nombre, "es"),
+  );
 
   const enVivo = accounts.filter((account) => account.estado === "en_vivo").length;
   const sum = (key: "publicados" | "entrantes" | "respuestas") => accounts.reduce((total, account) => total + account[key], 0);
@@ -48,9 +50,17 @@ export function AccountsSection({ accounts, days }: { accounts: AccountView[]; d
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="space-y-5 p-5">
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-foreground">{days === 1 ? "Cuentas · hoy" : `Cuentas · últimos ${days} días`}</h2>
-          <p className="text-sm text-muted-foreground">Qué atendió cada cuenta y si está conectada.</p>
+          {hidden > 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowAll((value) => !value)}
+              className="h-9 shrink-0 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:bg-muted"
+            >
+              {showAll ? "Ocultar cuentas sin actividad" : `Ver ${hidden} cuenta${hidden === 1 ? "" : "s"} sin actividad`}
+            </button>
+          ) : null}
         </div>
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
           <Stat value={enVivo} label="En vivo" hint={`de ${fmt(accounts.length)}`} share={accounts.length ? enVivo / accounts.length : 0} />
@@ -65,61 +75,46 @@ export function AccountsSection({ accounts, days }: { accounts: AccountView[]; d
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar cuenta..."
-          aria-label="Buscar cuenta"
-          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring sm:max-w-xs"
-        />
-        {hidden > 0 ? (
-          <button
-            type="button"
-            onClick={() => setShowAll((value) => !value)}
-            className="h-10 shrink-0 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:bg-muted"
-          >
-            {showAll ? "Ocultar cuentas sin actividad" : `Ver ${hidden} cuenta${hidden === 1 ? "" : "s"} sin actividad`}
-          </button>
-        ) : null}
-      </div>
-
       {visible.length === 0 ? (
-        <p className="border-t border-border p-6 text-center text-sm text-muted-foreground">
-          {accounts.length === 0 ? "No hay cuentas registradas." : "Ninguna cuenta coincide."}
-        </p>
+        <p className="border-t border-border p-6 text-center text-sm text-muted-foreground">No hay cuentas registradas.</p>
       ) : (
         <Table className="min-w-[640px] border-t border-border">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="pl-5 font-medium text-foreground">Cuenta</TableHead>
               <TableHead className="text-right font-medium text-foreground">Publicados</TableHead>
+              <TableHead className="text-right font-medium text-foreground">Renovadas</TableHead>
               <TableHead className="text-right font-medium text-foreground">Entrantes</TableHead>
               <TableHead className="text-right font-medium text-foreground">Respuestas</TableHead>
-              <TableHead className="font-medium text-foreground">Última actividad</TableHead>
-              <TableHead className="pr-5 font-medium text-foreground">Estado</TableHead>
+              <TableHead className="pr-5 font-medium text-foreground">Última actividad</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {visible.map((account) => (
-              <TableRow key={account.id}>
-                <TableCell className="py-3.5 pl-5 font-semibold text-foreground">{account.nombre}</TableCell>
-                <TableCell className="text-right font-semibold tabular-nums">{fmt(account.publicados)}</TableCell>
-                <TableCell className="text-right font-semibold tabular-nums">{fmt(account.entrantes)}</TableCell>
-                <TableCell className="text-right font-semibold tabular-nums">{fmt(account.respuestas)}</TableCell>
-                <TableCell className="text-muted-foreground">{account.latido}</TableCell>
-                <TableCell className="pr-5">
-                  <span
-                    title={STATE_TEXT[account.estado]}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-2 py-0.5 text-xs font-medium text-foreground"
-                  >
-                    <span className={cn("h-2 w-2 shrink-0 rounded-full", TONE_DOT[accountTone(account)])} />
-                    {STATE_SHORT[account.estado]}
-                  </span>
-                </TableCell>
-              </TableRow>
-            ))}
+            {visible.map((account) => {
+              const tone = accountTone(account);
+              return (
+                <TableRow key={account.id}>
+                  <TableCell className="py-3.5 pl-5">
+                    <span className="flex min-w-0 items-center gap-2.5 font-semibold text-foreground">
+                      <span className="relative flex h-2.5 w-2.5 shrink-0" title={STATE_TEXT[account.estado]}>
+                        {/* Latido animado solo en las conectadas; se apaga si el equipo pide menos movimiento. */}
+                        {tone === "ok" ? <span className={cn("absolute inset-0 rounded-full opacity-60 motion-safe:animate-ping", TONE_DOT[tone])} /> : null}
+                        <span className={cn("relative h-2.5 w-2.5 rounded-full", TONE_DOT[tone])} />
+                      </span>
+                      <span className="sr-only">{STATE_TEXT[account.estado]}</span>
+                      <span className="truncate">{account.nombre}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{fmt(account.publicados)}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{fmt(account.renovadas)}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{fmt(account.entrantes)}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{fmt(account.respuestas)}</TableCell>
+                  <TableCell className="pr-5 tabular-nums text-muted-foreground" title={account.latido}>
+                    {formatBogotaDateTime(account.ultimoLatido)}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       )}
