@@ -120,6 +120,40 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
   },
+  // Tarjeta gvxgzvsy: combos de camilla sin texto propio. Slugs según generateUniqueProductSlug (nombre-código).
+  "combo-camilla-divan-cmb005": {
+    title: "Combo camilla diván para spa y estética",
+    description:
+      "Combo camilla diván con silla auxiliar, escalerilla y carrito, hecho por Magilus en Cali y Bogotá para spa y estética. Mira fotos y cotiza por WhatsApp.",
+    h1: "Combo camilla diván para spa y estética",
+    paragraph: [
+      "El combo camilla diván de Magilus junta en una sola compra las piezas que usas todos los días en tu cabina: camilla fija tipo diván, silla auxiliar giratoria, escalerilla de dos pasos y carrito auxiliar de tres niveles, todo del mismo color y acabado. Es un combo de camilla pensado para spas, centros de estética, cabinas de masaje y profesionales que están montando su primer espacio o quieren renovarlo de una vez. Lo fabricamos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu cabina. Así tu clienta sube cómoda a la camilla, tú trabajas sentada a su lado y tienes cremas, toallas y herramientas a la mano en el carrito. Mira las fotos en esta página y compáralo con los demás ",
+      { text: "combos de camillas", href: "/combo-de-camillas" },
+      ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
+    ],
+  },
+  "combo-camilla-cmb022": {
+    title: "Combo camilla para spa, estética y pestañas",
+    description:
+      "Combo camilla con sus piezas del mismo color, hecho por Magilus en Cali y Bogotá para spa, estética y pestañas. Mira fotos y cotiza por WhatsApp.",
+    h1: "Combo camilla para spa, estética y pestañas",
+    paragraph: [
+      "Con este combo camilla de Magilus montas tu cabina de una sola vez: la camilla y sus piezas auxiliares llegan del mismo color y acabado, para que tu espacio se vea ordenado y profesional desde el primer día. Es un combo de camilla para spas, centros de estética, cabinas de masaje y lashistas que quieren empezar a trabajar sin buscar cada mueble por separado. Lo fabricamos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Mira las fotos y los detalles en esta página y compáralo con los demás ",
+      { text: "combos de camillas", href: "/combo-de-camillas" },
+      ". Escríbenos por WhatsApp y una asesora te explica qué trae y te ayuda a elegir.",
+    ],
+  },
+  "camilla-curva-silla-neumatica-cmb002": {
+    title: "Combo camilla curva y silla neumática para pestañas",
+    description:
+      "Combo de camilla curva y silla neumática, hecho por Magilus en Cali y Bogotá para lashistas y cabinas de estética. Mira fotos y cotiza por WhatsApp.",
+    h1: "Combo camilla curva y silla neumática",
+    paragraph: [
+      "Este combo de Magilus junta una camilla curva y una silla neumática, la pareja que necesita una lashista para trabajar cómoda. En la camilla curva tu clienta se queda recostada y relajada durante toda la sesión de extensiones de pestañas, lifting o diseño de cejas, y con la silla neumática ajustas tu altura para quedar cerca de sus ojos sin forzar la espalda. Los fabricamos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Mira las fotos en esta página y compáralo con los demás ",
+      { text: "combos de camillas", href: "/combo-de-camillas" },
+      ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
+    ],
+  },
 };
 
 export function getProductSeoContent(slug: string | null | undefined): ProductSeoContent | null {

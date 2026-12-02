@@ -266,3 +266,23 @@ describe("getProductSeoContent — camilla CAV12", () => {
     expect(seo.title).not.toContain("Magilus");
   });
 });
+
+describe("getProductSeoContent — combos de camilla (CMB005, CMB022, CMB002)", () => {
+  const slugs = ["combo-camilla-divan-cmb005", "combo-camilla-cmb022", "camilla-curva-silla-neumatica-cmb002"];
+
+  it.each(slugs)("%s trae título, H1, descripción corta y enlace a /combo-de-camillas", (slug) => {
+    const seo = getProductSeoContent(slug)!;
+    expect(seo).not.toBeNull();
+    expect(seo.title).toBeTruthy();
+    expect(seo.h1).toBeTruthy();
+    expect(seo.title).not.toContain("Magilus");
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    expect(seo.paragraph.some((s) => typeof s !== "string" && s.href === "/combo-de-camillas")).toBe(true);
+  });
+
+  it.each(slugs)("%s sin precios, contraentrega, envío ni gratis", (slug) => {
+    const seo = getProductSeoContent(slug)!;
+    const all = `${seo.title} ${seo.description} ${seo.h1} ${categorySeoParagraphText(seo.paragraph)}`.toLowerCase();
+    for (const banned of ["$", "contraentrega", "gratis", "envío", "envio"]) expect(all).not.toContain(banned);
+  });
+});
