@@ -234,3 +234,35 @@ describe("getProductSeoContent — camilla curva CAV14", () => {
     expect(seo.title).not.toContain("Magilus");
   });
 });
+
+describe("getProductSeoContent — camilla CAV12", () => {
+  const seo = getProductSeoContent("camilla-para-spa-en-madera-cav12")!;
+  const text = categorySeoParagraphText(seo.paragraph);
+
+  it("trae título, descripción y H1 fijos dentro del largo de Google", () => {
+    expect(seo.title).toBe("Camilla para spa en madera para masajes");
+    expect(seo.h1).toBe("Camilla para spa en madera");
+    expect(`${seo.title} | Magilus`.length).toBeLessThanOrEqual(60);
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    expect(seo.description).toContain("hecha por Magilus en Cali y Bogotá");
+    expect(seo.description).toContain("cotiza por WhatsApp");
+  });
+
+  it("párrafo de 120 a 200 palabras con las 3 frases y enlaces a /camilla y la CAV16", () => {
+    const words = text.trim().split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(120);
+    expect(words).toBeLessThanOrEqual(200);
+    for (const phrase of ["camilla para spa", "camilla de madera", "camilla para masajes"]) {
+      expect(text).toContain(phrase);
+    }
+    const links = seo.paragraph.filter((s) => typeof s !== "string").map((s) => s.href);
+    expect(links).toEqual(["/camilla", "/camilla/camilla-hidraulica-cav16"]);
+  });
+
+  it("sin precios, cifras, envío gratis, descuentos ni garantías", () => {
+    const all = `${seo.title} ${seo.description} ${seo.h1} ${text}`.toLowerCase();
+    for (const banned of ["$", "%", "gratis", "descuento", "garantía"]) expect(all).not.toContain(banned);
+    expect(all).not.toMatch(/\d/);
+    expect(seo.title).not.toContain("Magilus");
+  });
+});
