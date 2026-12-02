@@ -79,6 +79,20 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       ". Escríbenos por WhatsApp y una asesora te ayuda a elegir la mesa que mejor se adapta a tu trabajo.",
     ],
   },
+  // Tarjeta 4hdnbxvx: "tres" en letras porque los textos SEO de las mesas no llevan cifras.
+  "mesa-manicura-mmv004": {
+    title: "Mesa de manicura con tres cajones y esmaltera",
+    description:
+      "Mesa de manicura con tres cajones y esmaltera, hecha por Magilus en Cali y Bogotá para salones de uñas. Mira fotos, medidas y precio y cotiza por WhatsApp.",
+    h1: "Mesa de manicura con tres cajones y esmaltera",
+    paragraph: [
+      "La mesa de manicura con tres cajones y esmaltera de Magilus está pensada para manicuristas, salones de uñas y spas que quieren trabajar con todo a la mano. En sus cajones guardas limas, cutícula, algodón y herramientas, y en la esmaltera dejas tus colores a la vista para que tu clienta escoja rápido. Es una mesa manicura de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu salón. Si buscas una mesa para uñas ordenada y con buena imagen, este modelo sirve tanto para montar tu primer puesto como para renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
+      { text: "mesas de manicura", href: "/mesa-manicura" },
+      "; si tu colección de colores crece, combínala con uno de nuestros ",
+      { text: "esmalteros", href: "/esmalteros" },
+      ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
+    ],
+  },
   "tarima-para-pedicure-tpv01": {
     title: "Tarima para pedicure de 1 puesto con puf, de fábrica",
     description:

@@ -110,6 +110,37 @@ describe("getProductSeoContent — mesa MMV03", () => {
   });
 });
 
+describe("getProductSeoContent — mesa MMV004", () => {
+  const seo = getProductSeoContent("mesa-manicura-mmv004")!;
+  const text = categorySeoParagraphText(seo.paragraph);
+
+  it("trae el título, la descripción y el H1 fijos", () => {
+    expect(seo).not.toBeNull();
+    expect(seo.title).toBe("Mesa de manicura con tres cajones y esmaltera");
+    expect(`${seo.title} | Magilus`.length).toBeLessThanOrEqual(60);
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    expect(seo.h1).toBe("Mesa de manicura con tres cajones y esmaltera");
+  });
+
+  it("párrafo de 120 a 200 palabras con las 3 frases y enlaces a /mesa-manicura y /esmalteros", () => {
+    const words = text.trim().split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(120);
+    expect(words).toBeLessThanOrEqual(200);
+    for (const phrase of ["mesa manicura", "mesa de manicura", "mesa para uñas"]) {
+      expect(text.toLowerCase()).toContain(phrase);
+    }
+    const links = seo.paragraph.filter((s) => typeof s !== "string").map((s) => s.href);
+    expect(links).toEqual(["/mesa-manicura", "/esmalteros"]);
+  });
+
+  it("sin precios, cifras, envío gratis, descuentos ni garantías; título sin la marca", () => {
+    const all = `${seo.title} ${seo.description} ${seo.h1} ${text}`.toLowerCase();
+    for (const banned of ["$", "%", "gratis", "descuento", "garantía"]) expect(all).not.toContain(banned);
+    expect(all).not.toMatch(/\d/);
+    expect(seo.title).not.toContain("Magilus");
+  });
+});
+
 describe("getProductSeoContent — tarima TPV01", () => {
   const seo = getProductSeoContent("tarima-para-pedicure-tpv01")!;
   const text = categorySeoParagraphText(seo.paragraph);
