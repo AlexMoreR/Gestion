@@ -213,3 +213,19 @@ Líneas del error:
 ```
 no está en gestion: .mjs
 ```
+
+### 2026-12-01 10:16 · k7crddcf SEO: texto propio fijo en código para la categoría /camilla (camillas para spa, pestañas, hidráulicas)
+<!-- incidente:k7crddcf:2026-12-01 10:16 -->
+
+- Repo: gestion (commit f95eca8772)
+- Qué falló: no arrancó
+- Causa: No se vio la causa en lo que se leyó: mirar el log de arranque del despliegue (contenedor de producción). Se subió, no arrancó y se deshizo; producción vuelve a la versión anterior.
+- Qué se intentó: intento 1 de 3 (subida a producción)
+- Cómo se resolvió: reintento por falla pasajera
+- Regla: Leer los registros completos del servidor y anotar la causa cuando se sepa.
+
+Líneas del error:
+
+```
+Subió a main (commit f95eca8772) pero el CI falló: ✓ Pruebas con base real (caminos con plata)
+```
