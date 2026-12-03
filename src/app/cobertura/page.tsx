@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { MapPin } from "lucide-react";
 // Sedes de fabrica que se muestran con mapa de Google al final de la pagina.
 import { FACTORY_POINTS } from "@/lib/factory-points";
@@ -124,7 +125,11 @@ export default async function ServicioTransportePage({ searchParams }: PageProps
                 className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
               >
                 <div className="border-b border-slate-100 px-4 py-3 text-center">
-                  <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">{point.title}</h3>
+                  <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
+                    <Link href={point.path} className="underline-offset-2 hover:underline">
+                      {point.title}
+                    </Link>
+                  </h3>
                 </div>
                 <iframe
                   title={`Mapa ${point.title}`}

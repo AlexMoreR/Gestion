@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { FACTORY_POINTS } from "@/lib/factory-points";
 import { LASH_CAMILLAS_PATH, pickLashCamillas } from "@/lib/lash-camillas-page";
 import { prisma } from "@/lib/prisma";
 import { buildProductPath } from "@/lib/product-slugs";
@@ -79,6 +80,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    // Páginas de sede: texto fijo en código, sin fecha real de cambio, así que van sin lastmod.
+    ...FACTORY_POINTS.map((point) => ({
+      url: getSiteUrl(point.path),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     // Sin lastmod: las tablas de transporte no guardan fecha de cambio.
     {
       url: getSiteUrl("/cobertura"),

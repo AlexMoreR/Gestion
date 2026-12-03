@@ -1,7 +1,8 @@
-// Sedes de fabrica. Fuente unica: las usa /cobertura (mapas) y el JSON-LD de la tienda
-// (LocalBusiness / FurnitureStore).
+// Sedes de fabrica. Fuente unica: las usa /cobertura (mapas), el JSON-LD de la tienda
+// (LocalBusiness / FurnitureStore) y la pagina propia de cada sede (`path`, ver sede-pages.ts).
 export const FACTORY_POINTS = [
   {
+    path: "/muebles-peluqueria-cali",
     title: "Sede principal - Cali",
     address: "Cra. 27 # 72X-25",
     neighborhood: "Omar Torrijos",
@@ -10,6 +11,7 @@ export const FACTORY_POINTS = [
     query: "Cra. 27 # 72X-25, Omar Torrijos, Cali, Valle del Cauca, Colombia",
   },
   {
+    path: "/muebles-peluqueria-bogota",
     title: "Bogotá - Cundinamarca",
     address: "Calle 11 # 28-33 Piso 3",
     neighborhood: "El Ricaurte",

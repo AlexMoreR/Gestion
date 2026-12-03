@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Facebook, Instagram, MessageCircle, Phone } from "lucide-react";
+import { FACTORY_POINTS } from "@/lib/factory-points";
 import { getPublicAssetUrl, siteConfig } from "@/lib/site";
 import { LEGAL_LINKS } from "@/lib/legal-docs";
 
@@ -26,6 +27,7 @@ const NAV_LINKS = [
   { label: "Catálogo", href: "/catalogo" },
   { label: "Cobertura de envío", href: "/cobertura" },
   { label: "Precios al por mayor", href: "/distribuidor" },
+  ...FACTORY_POINTS.map((point) => ({ label: `Sede ${point.city}`, href: point.path })),
 ];
 
 export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, phoneHref }: SiteFooterProps) {

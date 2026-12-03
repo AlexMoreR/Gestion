@@ -498,8 +498,11 @@ export async function StorefrontCatalog({
         description: `${brandName} ofrece mobiliario profesional para peluquería, barbería y salón de belleza.`,
         telephone: whatsAppPhoneDisplay,
         address: factoryPointPostalAddress(FACTORY_POINTS[0], siteConfig.country),
+        // Mismo @id que el FurnitureStore de la página de cada sede (sede-page.tsx).
         location: FACTORY_POINTS.map((point) => ({
           "@type": "Place",
+          "@id": `${getSiteUrl(point.path)}#sede`,
+          url: getSiteUrl(point.path),
           name: `${brandName} - ${point.title}`,
           address: factoryPointPostalAddress(point, siteConfig.country),
         })),

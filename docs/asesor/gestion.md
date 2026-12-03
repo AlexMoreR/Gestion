@@ -114,6 +114,7 @@ en las Server Actions y en `src/lib/`.
 - `/productos/[productId]`: ficha de producto por id (ruta alterna).
 - `/distribuidor`: lista de precios al por mayor.
 - `/cobertura`: el cliente consulta si su ciudad o corregimiento tiene envío gratis; `?ref=1` y `?ref=2` cambian el WhatsApp de la línea de venta.
+- `/muebles-peluqueria-cali` y `/muebles-peluqueria-bogota`: página de cada sede para búsquedas locales (dirección, mapa, horario, envío gratis con su condición de pago, enlaces a categorías y 3 preguntas frecuentes). Textos fijos en `src/lib/sede-pages.ts`; si cambia la cobertura en Transporte, hay que cambiarlos a mano.
 - `/legal/[slug]`: políticas (privacidad, términos, datos personales, garantía).
 - `/cotizaciones/[token]`: cotización compartida con el cliente, con PDF.
 - `/sales/[token]`: factura o comprobante de una venta para el cliente.
