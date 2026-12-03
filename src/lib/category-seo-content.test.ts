@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { categorySeoParagraphText, getCategorySeoContent } from "./category-seo-content";
+import { categorySeoParagraphText, fillCategorySeoPrice, getCategorySeoContent } from "./category-seo-content";
+import { LASH_CAMILLAS_SEO } from "./lash-camillas-page";
 
 describe("textos SEO de /esmalteros", () => {
   const seo = getCategorySeoContent("esmalteros")!;
@@ -7,22 +8,14 @@ describe("textos SEO de /esmalteros", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título de máximo 60 caracteres que termina en la marca", () => {
-    expect(seo.title).toBe("Esmalteros de madera para uñas | Fabricantes | Magilus");
+    expect(seo.title).toBe("Esmalteros de madera y de pared, de fábrica | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
   });
 
-  it("descripción de máximo 155 caracteres con las búsquedas, tipos, envío y garantía", () => {
+  it("descripción de máximo 155 caracteres con los tipos, las sedes y la garantía", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    for (const word of [
-      "esmalteros de madera",
-      "esmaltero de pared",
-      "esmalteros modernos",
-      "de pie",
-      "con cajones",
-      "envío a toda Colombia",
-      "garantía de 1 año",
-    ]) {
+    for (const word of ["esmaltero de pared", "de pie", "con cajones", "Cali y Bogotá", "garantía de 1 año"]) {
       expect(seo.description.toLowerCase()).toContain(word.toLowerCase());
     }
   });
@@ -43,12 +36,14 @@ describe("textos SEO de /esmalteros", () => {
       expect(body.toLowerCase()).toContain(word);
     }
     expect(hrefs).toEqual(["/mesa-manicura", "/tarimas-pedicure"]);
-    expect(seo.h1).toBe("Esmalteros para salón de uñas");
+    expect(seo.h1).toBe("Esmalteros de madera para uñas");
   });
 
-  it("sin precios ni envío gratis", () => {
+  it("sin precios escritos a mano y sin prometer envío a toda Colombia", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
-    expect(all).not.toMatch(/\$|precio|gratis/);
+    expect(all).not.toMatch(/\$|toda colombia/);
+    expect(body).toContain("Enviamos gratis a ciudades principales");
+    expect(seo.faq).toHaveLength(3);
   });
 
   it("otras categorías no tienen texto fijo", () => {
@@ -98,7 +93,7 @@ describe("textos SEO de /camilla", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título de máximo 60 caracteres que termina en la marca", () => {
-    expect(seo.title).toBe("Camillas para spa, masaje y pestañas | Fabricantes | Magilus");
+    expect(seo.title).toBe("Camillas para spa e hidráulicas de fábrica | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
   });
@@ -117,11 +112,13 @@ describe("textos SEO de /camilla", () => {
       "camilla hidráulica",
       "camillas hidráulicas",
       "camilla curva",
-      "camilla para pestañas",
       "garantía de 1 año",
+      "5 años de garantía en el sistema hidráulico",
     ]) {
       expect(body).toContain(word);
     }
+    // "camilla para pestañas" solo como enlace a la colección, no como texto suelto junto a la CAV14.
+    expect(body).not.toContain("camilla para pestañas");
     expect(hrefs).toEqual([
       "/camilla/camilla-fija-de-madera-con-cajones-cav11",
       "/camilla/camilla-hidraulica-cav16",
@@ -136,6 +133,13 @@ describe("textos SEO de /camilla", () => {
   it("sin precios, envío gratis, contraentrega ni descuentos", () => {
     const all = [seo.title, seo.description, body].join(" ");
     expect(all).not.toMatch(/\$|precio|gratis|contraentrega|descuento/i);
+  });
+
+  it("preguntas frecuentes con la garantía hidráulica y los lugares sin cobertura", () => {
+    const faq = (seo.faq ?? []).map((item) => item.answer).join(" ");
+    expect(seo.faq).toHaveLength(3);
+    expect(faq).toContain("5 años en el sistema hidráulico");
+    expect(faq).toContain("San Andrés, Leticia, Inírida, Mitú ni Bahía Solano");
   });
 });
 
@@ -182,7 +186,7 @@ describe("textos SEO de /tarimas-pedicure", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título y descripción dentro del largo de Google", () => {
-    expect(seo.title).toBe("Tarimas pedicure de fábrica, envío a toda Colombia | Magilus");
+    expect(seo.title).toBe("Tarima para pedicure de fábrica en Cali y Bogotá | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.description.length).toBeLessThanOrEqual(155);
   });
@@ -191,18 +195,26 @@ describe("textos SEO de /tarimas-pedicure", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(180);
-    for (const word of ["tarima para pedicure", "tarima de pedicure", "tarima pedicure spa"]) {
+    for (const word of ["tarimas para pedicure", "tarima de pedicure", "tarima pedicura", "tarima para pedicura"]) {
       expect(body.toLowerCase()).toContain(word);
     }
     expect(hrefs).toEqual(["/mesa-manicura", "/butacos-mani-y-pedy", "/esmalteros"]);
-    expect(seo.h1).toBe("Tarimas para pedicure");
+    expect(seo.h1).toBe("Tarimas para pedicure de fábrica");
     expect(seo.altSuffix).toBe("tarima para pedicure");
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
-  it("sin precios, envío gratis ni descuentos", () => {
+  it("sin precios escritos a mano, sin descuentos y sin prometer envío a toda Colombia", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
-    expect(all).not.toMatch(/\$|precio|gratis|descuento/);
+    expect(all).not.toMatch(/\$|descuento|toda colombia/);
+    expect(body).toContain("Enviamos gratis a ciudades principales");
+  });
+
+  it("preguntas frecuentes con los lugares sin cobertura", () => {
+    expect(seo.faq).toHaveLength(3);
+    expect(seo.faq!.map((item) => item.answer).join(" ")).toContain(
+      "No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
+    );
   });
 });
 
@@ -212,27 +224,81 @@ describe("textos SEO de /mesa-manicura", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título y descripción dentro del largo de Google", () => {
-    expect(seo.title).toBe("Mesa de manicura de fábrica, envío a toda Colombia | Magilus");
+    expect(seo.title).toBe("Mesa de manicura de fábrica en Cali y Bogotá | Magilus");
     expect(seo.title.startsWith("Mesa de manicura")).toBe(true);
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    expect(seo.h1).toBe("Mesas de manicura");
+    expect(seo.h1).toBe("Mesas de manicura de fábrica");
   });
 
   it("texto de 120 a 200 palabras con las búsquedas, los enlaces y el cierre", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(200);
-    for (const word of ["mesa de manicura", "mesa manicura", "mesa para manicure", "mesa manicurista"]) {
+    for (const word of ["mesa de manicura", "mesa manicura", "mesa para uñas", "mesa manicurista"]) {
       expect(body.toLowerCase()).toContain(word);
     }
-    expect(hrefs).toEqual(["/mesa-manicura/mesa-manicura-mmv10", "/esmalteros", "/tarimas-pedicure"]);
+    expect(hrefs).toEqual([
+      "/mesa-manicura/mesa-manicura-mmv10",
+      "/esmalteros",
+      "/tarimas-pedicure",
+      "/butacos-mani-y-pedy",
+    ]);
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
-  it("sin precios, envío gratis ni descuentos", () => {
+  it("sin precios escritos a mano, sin descuentos y sin prometer envío a toda Colombia", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
-    expect(all).not.toMatch(/\$|precio|gratis|descuento/);
+    expect(all).not.toMatch(/\$|descuento|toda colombia/);
+    expect(seo.faq).toHaveLength(3);
+  });
+});
+
+describe("fillCategorySeoPrice: marca {desde}", () => {
+  const seo = getCategorySeoContent("mesa-manicura")!;
+  // Peor caso de largo de la propuesta: 10 caracteres.
+  const price = "$1.234.000";
+
+  it("con precio pone el 'desde' en el title y la descripción", () => {
+    const meta = fillCategorySeoPrice(seo, price);
+    expect(meta.title).toBe("Mesa de manicura de fábrica desde $1.234.000 | Magilus");
+    expect(meta.description).toBe(
+      "Mesa de manicura y mesa para uñas de fábrica desde $1.234.000, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    );
+  });
+
+  it("un precio con '$' y dígitos no se lee como patrón de replace", () => {
+    expect(fillCategorySeoPrice(seo, "$1$&$$").title).toBe("Mesa de manicura de fábrica desde $1$&$$ | Magilus");
+  });
+
+  it("sin precio usa la versión sin precio, sin marca ni 'desde'", () => {
+    const meta = fillCategorySeoPrice(seo, null);
+    expect(meta).toEqual({ title: seo.title, description: seo.description });
+    expect(`${meta.title} ${meta.description}`).not.toMatch(/\{desde\}|desde|\$/);
+  });
+
+  it("sin versión con precio deja el texto fijo aunque haya precio", () => {
+    const sinPrecio = getCategorySeoContent("lavacabezas-fibra-de-vidrio")!;
+    expect(fillCategorySeoPrice(sinPrecio, price)).toEqual({ title: sinPrecio.title, description: sinPrecio.description });
+  });
+
+  it("las 5 páginas: con precio caben en Google y no queda la marca; sin precio no hay 'desde'", () => {
+    const pages = [
+      ...["tarimas-pedicure", "esmalteros", "mesa-manicura", "camilla"].map((slug) => getCategorySeoContent(slug)!),
+      LASH_CAMILLAS_SEO,
+    ];
+    for (const page of pages) {
+      expect(page.titleWithPrice).toContain("{desde}");
+      expect(page.descriptionWithPrice).toContain("{desde}");
+      const withPrice = fillCategorySeoPrice(page, price);
+      expect(withPrice.title.length).toBeLessThanOrEqual(60);
+      expect(withPrice.description.length).toBeLessThanOrEqual(155);
+      expect(`${withPrice.title} ${withPrice.description}`).not.toContain("{desde}");
+      expect(withPrice.title).toContain(`desde ${price}`);
+      const noPrice = fillCategorySeoPrice(page, null);
+      expect(`${noPrice.title} ${noPrice.description}`).not.toMatch(/\{desde\}|desde \$/);
+      expect(page.faq).toHaveLength(3);
+    }
   });
 });
 

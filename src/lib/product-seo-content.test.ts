@@ -205,16 +205,18 @@ describe("getProductSeoContent — camilla curva CAV14", () => {
   const seo = getProductSeoContent("camilla-curva-lashista-cav14")!;
   const text = categorySeoParagraphText(seo.paragraph);
 
-  it("trae el título con 'pestañas' y deja el H1 de siempre", () => {
-    expect(seo.title).toBe("Camilla curva para pestañas (lashista) | Fabricante en Colombia");
+  it("título 'camilla curva lashista' sin 'para pestañas' (eso es de la colección) y H1 de siempre", () => {
+    expect(seo.title).toBe("Camilla curva lashista CAV14 de fábrica");
+    expect(`${seo.title} | Magilus`.length).toBeLessThanOrEqual(60);
+    expect(seo.title.toLowerCase()).not.toContain("para pestañas");
     expect(seo.h1).toBeUndefined();
   });
 
-  it("descripción de 155 caracteres o menos con las dos frases", () => {
+  it("descripción de 155 caracteres o menos con 'camilla curva lashista' y extensiones de pestañas", () => {
+    expect(seo.description).toBe(
+      "Camilla curva lashista CAV14 para extensiones de pestañas, hecha en Cali y Bogotá. Mira fotos, medidas y precio y cotiza por WhatsApp.",
+    );
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    const d = seo.description.toLowerCase();
-    expect(d).toContain("camilla curva para pestañas");
-    expect(d).toContain("camilla lashista");
   });
 
   it("párrafo de 120 a 200 palabras con las frases y enlaces a /camilla y a la página de pestañas", () => {

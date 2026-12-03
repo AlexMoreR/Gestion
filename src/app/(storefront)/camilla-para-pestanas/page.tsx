@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
+import { ProductFaq } from "@/components/store/product-faq";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { Card } from "@/components/ui/card";
+import { fillCategorySeoPrice } from "@/lib/category-seo-content";
 import { formatMoney } from "@/lib/currency";
 import { imageVariantUrl } from "@/lib/image-variants";
 import { LASH_CAMILLAS_PATH, LASH_CAMILLAS_SEO, pickLashCamillas } from "@/lib/lash-camillas-page";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStorePrice } from "@/lib/product-promo";
 import { buildProductPath } from "@/lib/product-slugs";
-import { buildBreadcrumbList, buildProductItemList } from "@/lib/seo-metadata";
+import { buildBreadcrumbList, buildProductItemList, compactPriceLabel } from "@/lib/seo-metadata";
 import { buildWhatsAppBuyMessage, getPublicAssetUrl, getSiteUrl, siteConfig } from "@/lib/site";
 import { enCacheDeTienda } from "@/lib/storefront-cache";
 import {
@@ -48,9 +50,18 @@ const leerCamillasParaPestanas = enCacheDeTienda(async () => {
 }, "tienda-camillas-pestanas");
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brandName = await getSystemBrandName();
+  const [brandName, products, currency] = await Promise.all([
+    getSystemBrandName(),
+    leerCamillasParaPestanas(),
+    getSystemCurrency(),
+  ]);
   const canonical = getSiteUrl(LASH_CAMILLAS_PATH);
-  const { title, description } = LASH_CAMILLAS_SEO;
+  // "desde $X": precio más bajo de la tienda (oferta vigente si la hay), igual que en una categoría.
+  const now = new Date();
+  const prices = products.map((product) => getCurrentStorePrice(product, now)).filter((value) => value > 0);
+  const minPriceLabel =
+    prices.length > 0 ? compactPriceLabel(formatMoney(String(Math.min(...prices)), currency)) : null;
+  const { title, description } = fillCategorySeoPrice(LASH_CAMILLAS_SEO, minPriceLabel);
   return {
     title: { absolute: title },
     description,
@@ -199,6 +210,15 @@ export default async function CamillaParaPestanasPage() {
           })}
         </div>
       )}
+
+      {seo.faq ? (
+        <div>
+          <h2 className="mb-3.5 text-[22px] font-extrabold tracking-tight text-foreground lg:text-[26px]">
+            Preguntas frecuentes
+          </h2>
+          <ProductFaq items={seo.faq} />
+        </div>
+      ) : null}
 
       {/* Igual que en una categoría: la burbuja dice de dónde viene el cliente; globals.css esconde la general. */}
       <div data-category-whatsapp="" className="contents">

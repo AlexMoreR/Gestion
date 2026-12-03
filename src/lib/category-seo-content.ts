@@ -3,27 +3,37 @@
 // que se escriba en /admin/categorias: para editarlo hay que cambiar este archivo.
 
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "./lash-camillas-page";
+import type { ProductFaqItem } from "./product-landing";
 
 export type CategorySeoSegment = string | { text: string; href: string };
 
 export type CategorySeoContent = {
-  /** Título completo en Google (se usa como `absolute`, ya trae la marca). */
+  /** Título completo en Google (se usa como `absolute`, ya trae la marca). Versión sin precio. */
   title: string;
-  /** Descripción en Google y en la vista previa al compartir (máx. 155 caracteres). */
+  /** Descripción en Google y en la vista previa al compartir (máx. 155 caracteres). Versión sin precio. */
   description: string;
+  /** Título con la marca `{desde}`: se cambia por el precio más bajo del catálogo; sin precio se usa `title`. */
+  titleWithPrice?: string;
+  /** Descripción con la marca `{desde}`; sin precio se usa `description`. */
+  descriptionWithPrice?: string;
   h1: string;
   /** Párrafos de arriba de los productos; un segmento con href es un enlace interno. */
   paragraphs: CategorySeoSegment[][];
   /** Se agrega al nombre del producto en el ALT de cada foto. */
   altSuffix: string;
+  /** Preguntas frecuentes visibles debajo de los productos (sin JSON-LD). */
+  faq?: ProductFaqItem[];
 };
 
 const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
   esmalteros: {
-    title: "Esmalteros de madera para uñas | Fabricantes | Magilus",
+    title: "Esmalteros de madera y de pared, de fábrica | Magilus",
+    titleWithPrice: "Esmalteros de madera y de pared desde {desde} | Magilus",
     description:
-      "Esmalteros de madera y esmalteros modernos: esmaltero de pared, de pie y con cajones. Fábrica en Cali y Bogotá, envío a toda Colombia y garantía de 1 año.",
-    h1: "Esmalteros para salón de uñas",
+      "Esmaltero de pared, de pie o con cajones, de fábrica. Hechos en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    descriptionWithPrice:
+      "Esmaltero de pared, de pie o con cajones, de fábrica desde {desde}. Hechos en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Esmalteros de madera para uñas",
     paragraphs: [
       [
         "En Magilus somos fabricantes de esmalteros de madera para salones de uñas, spas y manicuristas independientes: esmalteros modernos, desde el esmaltero de pared hasta el de pie. Un esmaltero bien ubicado mantiene los esmaltes a la vista, ordenados por color y al alcance de la mano mientras atiendes a tu clienta, y le da a tu salón una imagen limpia y profesional.",
@@ -32,7 +42,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         "Hacemos varios tipos: el esmaltero de pared, que ahorra espacio y convierte una pared en vitrina de colores; el esmaltero de pie, que puedes mover donde lo necesites; y el esmaltero con cajones, que además guarda limas, removedor y herramientas. El de pared sirve como organizador de esmaltes de pared, y todos se fabrican en madera en Cali y Bogotá.",
       ],
       [
-        "Enviamos a toda Colombia y cada esmaltero tiene garantía de 1 año. Si estás armando tu salón, combínalo con una ",
+        "Enviamos gratis a ciudades principales y cada esmaltero tiene garantía de 1 año. Si estás armando tu salón, combínalo con una ",
         { text: "mesa de manicura", href: "/mesa-manicura" },
         " y una ",
         { text: "tarima de pedicure", href: "/tarimas-pedicure" },
@@ -40,6 +50,20 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
       ],
     ],
     altSuffix: "organizador de esmaltes para salón de uñas",
+    faq: [
+      {
+        question: "¿De qué material son los esmalteros?",
+        answer: "Se fabrican en madera en nuestros talleres de Cali y Bogotá. Pregúntale a la asesora los colores disponibles.",
+      },
+      {
+        question: "¿Cuántos esmaltes caben y qué medidas tiene?",
+        answer: "Depende del modelo: las medidas están en cada ficha. Si no aparecen, pregúntale a la asesora.",
+      },
+      {
+        question: "¿Tiene garantía y envío?",
+        answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
+      },
+    ],
   },
   "lavacabezas-fibra-de-vidrio": {
     title: "Lavacabezas en fibra de vidrio | Fabricantes | Magilus",
@@ -62,9 +86,13 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     altSuffix: "lavacabezas para peluquería",
   },
   camilla: {
-    title: "Camillas para spa, masaje y pestañas | Fabricantes | Magilus",
+    title: "Camillas para spa e hidráulicas de fábrica | Magilus",
+    titleWithPrice: "Camillas para spa e hidráulicas desde {desde} | Magilus",
     description:
-      "Camillas para spa, masaje y pestañas: camilla fija de madera, camilla hidráulica y camilla curva lashista. Fabricantes en Cali y Bogotá, garantía de 1 año.",
+      "Camillas para spa, masaje y estética de fábrica en Cali y Bogotá. Hidráulica con 5 años en el sistema hidráulico. Cotiza por WhatsApp.",
+    // El "desde" es el de la camilla más barata, no el de la hidráulica.
+    descriptionWithPrice:
+      "Camillas para spa y estética de fábrica en Cali y Bogotá desde {desde}. Hidráulica con 5 años en el sistema hidráulico. Cotiza por WhatsApp.",
     h1: "Camillas para spa, masaje y estética",
     paragraphs: [
       [
@@ -75,9 +103,9 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         { text: "camilla fija de madera", href: "/camilla/camilla-fija-de-madera-con-cajones-cav11" },
         ", con cajones para guardar toallas y productos, es firme y sencilla para el trabajo de todos los días. La ",
         { text: "camilla hidráulica", href: "/camilla/camilla-hidraulica-cav16" },
-        " sube y baja para que trabajes a tu altura en masajes y faciales; si buscas camillas hidráulicas, es la más cómoda. Y la ",
+        " sube y baja para que trabajes a tu altura en masajes y faciales; si buscas camillas hidráulicas, esta tiene 5 años de garantía en el sistema hidráulico. Y la ",
         { text: "camilla curva lashista", href: "/camilla/camilla-curva-lashista-cav14" },
-        " es la camilla para pestañas pensada para quien hace extensiones. Mira también todas nuestras ",
+        " es la que usan las lashistas para extensiones. Mira también todas nuestras ",
         { text: LASH_CAMILLAS_LINK_TEXT, href: LASH_CAMILLAS_PATH },
         ".",
       ],
@@ -88,6 +116,22 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
       ],
     ],
     altSuffix: "camilla para spa y masaje",
+    faq: [
+      {
+        question: "¿Qué diferencia hay entre la camilla fija y la hidráulica?",
+        answer:
+          "La fija de madera trae cajones y es firme para el trabajo diario. La hidráulica sube y baja para que trabajes a tu altura.",
+      },
+      {
+        question: "¿Qué garantía tienen?",
+        answer: "1 año de garantía en todas. La camilla hidráulica tiene además 5 años en el sistema hidráulico.",
+      },
+      {
+        question: "¿Qué medidas tienen y hacen envíos?",
+        answer:
+          "Las medidas están en cada ficha. Envío gratis a ciudades principales; no llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
+      },
+    ],
   },
   "combo-de-camillas": {
     title: "Combo de camillas para spa y pestañas | Magilus",
@@ -110,19 +154,22 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     altSuffix: "combo de camilla para spa",
   },
   "tarimas-pedicure": {
-    title: "Tarimas pedicure de fábrica, envío a toda Colombia | Magilus",
+    title: "Tarima para pedicure de fábrica en Cali y Bogotá | Magilus",
+    titleWithPrice: "Tarima para pedicure de fábrica desde {desde} | Magilus",
     description:
-      "Tarimas para pedicure fabricadas por Magilus en Cali y Bogotá. Envío a toda Colombia y garantía de 1 año. Mira los modelos y cotiza por WhatsApp.",
-    h1: "Tarimas para pedicure",
+      "Tarima para pedicure de fábrica, hecha en Cali y Bogotá. Garantía de 1 año y envío gratis a ciudades principales. Cotiza por WhatsApp.",
+    descriptionWithPrice:
+      "Tarima para pedicure de fábrica desde {desde}, hecha en Cali y Bogotá. Garantía de 1 año y envío a Colombia. Cotiza por WhatsApp.",
+    h1: "Tarimas para pedicure de fábrica",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de tarimas para pedicure para salones de uñas, spas y manicuristas independientes. Una buena tarima para pedicure pone a tu clienta a una altura cómoda, deja sus pies al alcance de tus manos y te permite trabajar sin forzar la espalda. Además, le da al puesto de pedicure una imagen ordenada y profesional.",
+        "En Magilus somos fabricantes de tarimas para pedicure para salones de uñas, spas y manicuristas independientes. Una buena tarima de pedicure pone a tu clienta a una altura cómoda, deja sus pies al alcance de tus manos y te permite trabajar sin forzar la espalda.",
       ],
       [
-        "Cada tarima de pedicure se fabrica en nuestros talleres de Cali y Bogotá, y te ayudamos a escoger el modelo y el color que combinen con tu salón. Si buscas una tarima pedicure spa, pensada para que tu clienta se relaje mientras la atiendes, cuéntanos cómo es tu espacio y te mostramos las opciones.",
+        "Cada tarima pedicura se hace en nuestros talleres de Cali y Bogotá, así que te ayudamos a escoger el modelo y el color que combinen con tu salón. Antes de comprar, revisa las medidas de cada tarima para pedicura en su ficha y compáralas con el espacio que tienes; si una medida no aparece, pídesela a la asesora. El precio de cada modelo está en su ficha.",
       ],
       [
-        "Para completar el puesto de trabajo, mira también nuestras ",
+        "Enviamos gratis a ciudades principales y cada tarima tiene garantía de 1 año. Para completar el puesto, mira también nuestras ",
         { text: "mesas de manicura", href: "/mesa-manicura" },
         ", los ",
         { text: "butacos para mani y pedi", href: "/butacos-mani-y-pedy" },
@@ -132,30 +179,67 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
       ],
     ],
     altSuffix: "tarima para pedicure",
+    faq: [
+      {
+        question: "¿Qué medidas tiene una tarima para pedicure?",
+        answer:
+          "Cada modelo tiene sus medidas en su ficha. Si la que buscas no aparece, pregúntale a la asesora por WhatsApp antes de comprar.",
+      },
+      {
+        question: "¿Qué garantía tiene?",
+        answer: "1 año de garantía. La tarima se fabrica en nuestros talleres de Cali y Bogotá.",
+      },
+      {
+        question: "¿Hacen envíos a mi ciudad?",
+        answer:
+          "Envío gratis a ciudades principales. Para otras ciudades consulta la página de cobertura o pregúntale a la asesora. No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
+      },
+    ],
   },
   "mesa-manicura": {
-    title: "Mesa de manicura de fábrica, envío a toda Colombia | Magilus",
+    title: "Mesa de manicura de fábrica en Cali y Bogotá | Magilus",
+    titleWithPrice: "Mesa de manicura de fábrica desde {desde} | Magilus",
     description:
-      "Mesas de manicura fabricadas por Magilus en Cali y Bogotá. Envío a toda Colombia y garantía de 1 año. Mira los modelos y cotiza por WhatsApp.",
-    h1: "Mesas de manicura",
+      "Mesa de manicura y mesa para uñas de fábrica, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    descriptionWithPrice:
+      "Mesa de manicura y mesa para uñas de fábrica desde {desde}, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Mesas de manicura de fábrica",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de mesas de manicura para salones de uñas, spas y manicuristas independientes. Una buena mesa de manicura te deja trabajar con todo a la mano, le da a tu clienta un lugar cómodo para apoyar las manos y le da a tu salón una imagen ordenada y profesional.",
+        "En Magilus somos fabricantes de mesas de manicura para salones de uñas, spas y manicuristas independientes. Una buena mesa manicura te deja trabajar con todo a la mano, le da a tu clienta un lugar cómodo para apoyar las manos y le da a tu salón una imagen ordenada y profesional.",
       ],
       [
-        "Tenemos varios modelos de mesa manicura, algunos con esmaltero para tener los colores a la vista y ordenados. Si buscas una mesa para manicure que se vea profesional desde el primer día, mira la ",
+        "Tenemos varios modelos de mesa para uñas, algunos con esmaltero para tener los colores a la vista. Si buscas una mesa manicurista que se vea profesional desde el primer día, mira la ",
         { text: "mesa de manicura con doble esmaltero", href: "/mesa-manicura/mesa-manicura-mmv10" },
-        ". Cada mesa manicurista se fabrica en nuestros talleres de Cali y Bogotá, y te ayudamos a escoger el modelo y el color que combinen con tu salón.",
+        ". Al elegir, fíjate en las medidas de la tabla (están en cada ficha), en cuánto espacio tienes y en si necesitas cajones para limas y herramientas. El precio de cada mesa de manicura está en su ficha.",
       ],
       [
-        "Enviamos a toda Colombia y cada mesa tiene garantía de 1 año. Para completar el puesto de trabajo, mira también nuestros ",
+        "Cada mesa se hace en nuestros talleres de Cali y Bogotá, con envío gratis a ciudades principales y garantía de 1 año. Para completar el puesto, mira también los ",
         { text: "esmalteros", href: "/esmalteros" },
-        " y las ",
+        ", las ",
         { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
+        " y los ",
+        { text: "butacos para mani y pedi", href: "/butacos-mani-y-pedy" },
         ". Escríbenos por WhatsApp y te asesoramos.",
       ],
     ],
     altSuffix: "mesa de manicura para salón de uñas",
+    faq: [
+      {
+        question: "¿Qué medidas tiene una mesa de manicura?",
+        answer:
+          "Cada modelo tiene sus medidas en su ficha. Mide tu espacio y compáralas; si falta una medida, pregúntale a la asesora.",
+      },
+      {
+        question: "¿La mesa trae esmaltero?",
+        answer:
+          "Algunos modelos sí, como la mesa de manicura con doble esmaltero. En la ficha de cada mesa ves si lo trae.",
+      },
+      {
+        question: "¿Qué garantía y envío tiene?",
+        answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
+      },
+    ],
   },
   "auxiliares-de-peluqueria": {
     title: "Auxiliar de peluquería y barbería: carritos | Magilus",
@@ -184,6 +268,22 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
 export function getCategorySeoContent(slug: string | null | undefined): CategorySeoContent | null {
   const key = slug?.trim() ?? "";
   return Object.hasOwn(CATEGORY_SEO_CONTENT, key) ? CATEGORY_SEO_CONTENT[key] : null;
+}
+
+/** Title y description de Google: con precio, la versión `{desde}`; sin precio, la versión fija. */
+export function fillCategorySeoPrice(
+  seo: CategorySeoContent,
+  minPriceLabel: string | null,
+): { title: string; description: string } {
+  if (!minPriceLabel) {
+    return { title: seo.title, description: seo.description };
+  }
+  // Con función: un "$" del precio no se lee como patrón de replace.
+  const fill = (template: string) => template.replace("{desde}", () => minPriceLabel);
+  return {
+    title: seo.titleWithPrice ? fill(seo.titleWithPrice) : seo.title,
+    description: seo.descriptionWithPrice ? fill(seo.descriptionWithPrice) : seo.description,
+  };
 }
 
 export function categorySeoParagraphText(paragraph: CategorySeoSegment[]): string {

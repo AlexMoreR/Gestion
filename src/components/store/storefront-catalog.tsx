@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
-import { getCategorySeoContent } from "@/lib/category-seo-content";
+import { fillCategorySeoPrice, getCategorySeoContent } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
 import { FeaturedProductsCarousel } from "@/components/store/featured-products-carousel";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
+import { ProductFaq } from "@/components/store/product-faq";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { Card } from "@/components/ui/card";
 import { formatMoney } from "@/lib/currency";
@@ -121,7 +122,8 @@ async function leerCategoriaSeo(categorySlug: string) {
   });
   const needsPriceRange = Boolean(
     category &&
-      (!category.seoTitle?.trim() ||
+      (getCategorySeoContent(categorySlug)?.titleWithPrice ||
+        !category.seoTitle?.trim() ||
         isShortMetaDescription(category.seoDescription?.trim() || category.description?.trim())),
   );
   const visibleCategoryProducts = needsPriceRange
@@ -247,7 +249,11 @@ export async function generateStorefrontMetadata({
   const categorySeoTitle = category?.seoTitle?.trim() ?? "";
   const writtenCategoryDescription = category?.seoDescription?.trim() || category?.description?.trim() || "";
   const categoryHasDescription = !isShortMetaDescription(writtenCategoryDescription);
-  const needsPriceRange = Boolean(category && !normalizedQuery && (!categorySeoTitle || !categoryHasDescription));
+  // Texto SEO fijo en el código (ej. /esmalteros): gana sobre lo escrito en /admin/categorias.
+  const fixedSeo = category && !normalizedQuery ? getCategorySeoContent(category.slug) : null;
+  const needsPriceRange = Boolean(
+    category && !normalizedQuery && (fixedSeo?.titleWithPrice || !categorySeoTitle || !categoryHasDescription),
+  );
   const currency = needsPriceRange ? await getSystemCurrency() : null;
   const visibleCategoryProducts = needsPriceRange ? categoryProducts : [];
   const now = new Date();
@@ -258,12 +264,11 @@ export async function generateStorefrontMetadata({
   const minPriceLabel = storePrices.length > 0 ? toPriceLabel(Math.min(...storePrices)) : null;
   const maxPriceLabel = storePrices.length > 0 ? toPriceLabel(Math.max(...storePrices)) : null;
 
-  // Texto SEO fijo en el código (ej. /esmalteros): gana sobre lo escrito en /admin/categorias.
-  const fixedSeo = category && !normalizedQuery ? getCategorySeoContent(category.slug) : null;
+  const fixedMeta = fixedSeo ? fillCategorySeoPrice(fixedSeo, minPriceLabel) : null;
   // /catalogo sin búsqueda: título, descripción y canonical propios (no es una copia del inicio).
   const isFullCatalog = showFullCatalog && !normalizedQuery && !category;
-  const title = fixedSeo
-    ? { absolute: fixedSeo.title }
+  const title = fixedMeta
+    ? { absolute: fixedMeta.title }
     : isFullCatalog
     ? { absolute: buildCatalogSeoTitle(brandName) }
     : normalizedQuery
@@ -275,8 +280,8 @@ export async function generateStorefrontMetadata({
       : {
           absolute: buildHomeSeoTitle(brandName),
         };
-  const description = fixedSeo
-    ? fixedSeo.description
+  const description = fixedMeta
+    ? fixedMeta.description
     : isFullCatalog
     ? CATALOG_SEO_DESCRIPTION
     : normalizedQuery
@@ -596,6 +601,18 @@ export async function StorefrontCatalog({
                       </p>
                     ) : null}
                     {!category ? (
+                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
+                        ¿Tienes salón de uñas? Mira nuestras{" "}
+                        <Link
+                          href="/mesa-manicura"
+                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+                        >
+                          mesas de manicura
+                        </Link>
+                        .
+                      </p>
+                    ) : null}
+                    {!category ? (
                       <div className="hidden flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-200 md:flex">
                       <Link
                         href={storefrontWhatsAppHref}
@@ -840,6 +857,14 @@ export async function StorefrontCatalog({
             totalPages={totalPages}
             buildHref={buildPageHref}
           />
+          {fixedSeo?.faq ? (
+            <div>
+              <h2 className="mb-3.5 text-[22px] font-extrabold tracking-tight text-foreground lg:text-[26px]">
+                Preguntas frecuentes
+              </h2>
+              <ProductFaq items={fixedSeo.faq} />
+            </div>
+          ) : null}
           {category || normalizedQuery ? categoriesSection() : null}
           {!normalizedQuery && category && !fixedSeo ? (
             <div className="rounded-2xl border border-[var(--line)] bg-card px-4 py-4 shadow-sm">

@@ -57,9 +57,9 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
   },
   // Tarjeta x9f4xy1n: la ficha apunta a "camilla curva"; "camilla para pestañas" es de la página /camilla-para-pestanas.
   "camilla-curva-lashista-cav14": {
-    title: "Camilla curva para pestañas (lashista) | Fabricante en Colombia",
+    title: "Camilla curva lashista CAV14 de fábrica",
     description:
-      "Camilla curva para pestañas (camilla lashista) hecha por Magilus en Cali y Bogotá. Mira fotos y medidas y cotiza por WhatsApp.",
+      "Camilla curva lashista CAV14 para extensiones de pestañas, hecha en Cali y Bogotá. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     paragraph: [
       "La camilla curva de Magilus está pensada para lashistas y cabinas de extensiones de pestañas, lifting y diseño de cejas. Su forma curva acompaña el cuerpo de tu clienta, que se queda recostada y relajada durante toda la sesión, mientras tú trabajas cómoda desde la cabecera, cerca de sus ojos y sin forzar la espalda. Es una camilla curva para pestañas de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Como camilla lashista, le da a tu espacio una imagen profesional desde el primer día, tanto si estás montando tu primer puesto como si quieres renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con las demás ",
       { text: "camillas para spa y masaje", href: "/camilla" },

@@ -24,10 +24,20 @@ describe("página camilla para pestañas", () => {
     expect(list.map((p) => p.slug)).toEqual(["camilla-curva-lashista-cav14", "camilla-hidraulica-cav16", "b"]);
   });
 
-  it("textos dentro del largo de Google, sin precios ni envío gratis", () => {
+  it("textos dentro del largo de Google, sin precios escritos a mano", () => {
     expect(LASH_CAMILLAS_SEO.description.length).toBeLessThanOrEqual(155);
     expect(LASH_CAMILLAS_SEO.title.length).toBeLessThanOrEqual(60);
     const text = LASH_CAMILLAS_SEO.paragraphs.map(categorySeoParagraphText).join(" ") + LASH_CAMILLAS_SEO.description;
-    expect(text).not.toMatch(/\$|\d{3}\.\d{3}|gratis/i);
+    expect(text).not.toMatch(/\$|\d{3}\.\d{3}|toda colombia/i);
+    expect(text).toContain("envío gratis a ciudades principales");
+  });
+
+  it("la CAV14 se enlaza como 'camilla curva lashista' y la colección se compara con /camilla y combos", () => {
+    const links = LASH_CAMILLAS_SEO.paragraphs.flat().filter((s) => typeof s !== "string");
+    expect(links).toEqual([
+      { text: "camilla curva lashista", href: "/camilla/camilla-curva-lashista-cav14" },
+      { text: "camillas", href: "/camilla" },
+      { text: "combos de camillas", href: "/combo-de-camillas" },
+    ]);
   });
 });
