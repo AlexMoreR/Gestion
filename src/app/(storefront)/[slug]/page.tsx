@@ -12,12 +12,17 @@ type PageProps = {
 
 const reservedSlugs = new Set(["favicon.ico", "robots.txt", "sitemap.xml"]);
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+function pageFromSearchParams(sp: Record<string, string | string[] | undefined>) {
+  return typeof sp.page === "string" ? Number.parseInt(sp.page, 10) || 1 : 1;
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   if (reservedSlugs.has(slug)) {
     return {};
   }
-  return generateStorefrontMetadata({ categorySlug: slug });
+  // Cada página (?page=N) es canonical de sí misma; la 1 queda sin parámetro.
+  return generateStorefrontMetadata({ categorySlug: slug, page: pageFromSearchParams(await searchParams) });
 }
 
 export default async function CategorySlugPage({ params, searchParams }: PageProps) {
@@ -31,8 +36,5 @@ export default async function CategorySlugPage({ params, searchParams }: PagePro
     notFound();
   }
 
-  const sp = await searchParams;
-  const page = typeof sp.page === "string" ? Number.parseInt(sp.page, 10) || 1 : 1;
-
-  return <StorefrontCatalog categorySlug={slug} page={page} />;
+  return <StorefrontCatalog categorySlug={slug} page={pageFromSearchParams(await searchParams)} />;
 }

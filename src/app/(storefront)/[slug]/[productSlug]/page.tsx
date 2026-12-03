@@ -15,6 +15,7 @@ import {
   buildProductFallbackDescription,
   buildProductSeoTitle,
   compactPriceLabel,
+  metaDescriptionOrTemplate,
   truncateMetaDescription,
 } from "@/lib/seo-metadata";
 import { getPublicAssetUrl, getSiteUrl, sanitizeDescription, siteConfig } from "@/lib/site";
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Texto fijo en código para esta ficha (gana sobre lo del admin).
   const fixedSeo = getProductSeoContent(product.slug);
   const seoDescription = fixedSeo?.description ?? product.seoDescription?.trim();
-  const description = seoDescription
+  const writtenDescription = seoDescription
     ? sanitizeDescription(seoDescription, "")
     : truncateMetaDescription(
         sanitizeDescription(
@@ -80,6 +81,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           }),
         ),
       );
+  // Descripción corta (a veces solo el nombre): plantilla con fábrica, precio y garantía. El texto fijo en código se respeta.
+  const description = fixedSeo
+    ? writtenDescription
+    : metaDescriptionOrTemplate(writtenDescription, { name: product.name, categoryName: product.category?.name, priceLabel });
   const canonicalPath = buildProductPath(product);
   const canonical = getSiteUrl(canonicalPath);
   // Vista previa liviana (JPEG 1200x630) si la foto es de /uploads; si no, la de siempre sin medidas.

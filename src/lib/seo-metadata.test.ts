@@ -14,6 +14,7 @@ import {
   compactPriceLabel,
   expandProductNameForSeo,
   freeShippingDetailsFor,
+  metaDescriptionOrTemplate,
   sitemapCategories,
   sitemapProducts,
   toSentenceCase,
@@ -263,6 +264,30 @@ describe("catálogo (/catalogo)", () => {
     expect(catalogCanonicalPath(-3)).toBe("/catalogo");
     expect(catalogCanonicalPath(Number.NaN)).toBe("/catalogo");
     expect(catalogCanonicalPath(2)).toBe("/catalogo?page=2");
+  });
+
+  it("canonical de categoría paginada: /<categoria> en la 1 y ?page=N desde la 2", () => {
+    expect(catalogCanonicalPath(1, "/sillas")).toBe("/sillas");
+    expect(catalogCanonicalPath(3, "/sillas")).toBe("/sillas?page=3");
+  });
+
+  it("meta description: una descripción corta (solo el nombre) pasa a la plantilla con precio", () => {
+    expect(metaDescriptionOrTemplate("CAMILLA CAV14", { name: "CAMILLA CAV14", priceLabel: "$890.000" })).toBe(
+      "Camilla CAV14 de fábrica en Cali y Bogotá. $890.000. 1 año de garantía. Consulta el envío y cotiza por WhatsApp.",
+    );
+  });
+
+  it("sin precio omite esa frase y nunca pasa de 155 caracteres", () => {
+    expect(metaDescriptionOrTemplate("", { name: "Sillas" })).toBe(
+      "Sillas de fábrica en Cali y Bogotá. 1 año de garantía. Consulta el envío y cotiza por WhatsApp.",
+    );
+    const long = metaDescriptionOrTemplate("", { name: "Silla ".repeat(40), priceLabel: "$1" });
+    expect(long.length).toBeLessThanOrEqual(155);
+  });
+
+  it("no toca una descripción buena (70 o más caracteres)", () => {
+    const good = "Camilla de pestañas con espaldar reclinable, tapizado en cuerina y estructura metálica.";
+    expect(metaDescriptionOrTemplate(good, { name: "x", priceLabel: "$1" })).toBe(good);
   });
 
   it("descripción sin precios y de largo para Google", () => {

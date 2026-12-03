@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
+import { LASH_CAMILLAS_PATH, pickLashCamillas } from "@/lib/lash-camillas-page";
 import { prisma } from "@/lib/prisma";
 import { buildProductPath } from "@/lib/product-slugs";
 import { sitemapCategories, sitemapProducts } from "@/lib/seo-metadata";
@@ -40,20 +40,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     categories.map((category) => ({ ...category, activeProductCount: category._count.products })),
   );
 
+  const sitemapProductList = sitemapProducts(products);
+  // Portada y /catalogo cambian cuando cambia un producto o una categoría: su fecha es la más reciente.
+  const catalogLastModified = latestUpdatedAt([...products, ...categories]);
+  // /camilla-para-pestanas lista camillas visibles (mismo filtro que la página).
+  const lashLastModified = latestUpdatedAt(pickLashCamillas(sitemapProductList));
+
   return [
     {
       url: getSiteUrl("/"),
-      lastModified: new Date(),
+      lastModified: catalogLastModified,
       changeFrequency: "daily",
       priority: 1,
     },
     {
       url: getSiteUrl("/catalogo"),
-      lastModified: new Date(),
+      lastModified: catalogLastModified,
       changeFrequency: "weekly",
       priority: 0.7,
     },
-    ...sitemapProducts(products).map((product) => ({
+    ...sitemapProductList.map((product) => ({
       url: getSiteUrl(buildProductPath(product)),
       lastModified: product.updatedAt,
       changeFrequency: "weekly" as const,
@@ -69,13 +75,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     {
       url: getSiteUrl(LASH_CAMILLAS_PATH),
+      lastModified: lashLastModified,
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    // Sin lastmod: las tablas de transporte no guardan fecha de cambio.
     {
       url: getSiteUrl("/cobertura"),
       changeFrequency: "monthly",
       priority: 0.5,
     },
   ];
+}
+
+// Fecha más reciente; undefined sin filas (Next omite <lastmod>).
+function latestUpdatedAt(rows: Array<{ updatedAt: Date }>): Date | undefined {
+  return rows.reduce<Date | undefined>((latest, row) => (!latest || row.updatedAt > latest ? row.updatedAt : latest), undefined);
 }

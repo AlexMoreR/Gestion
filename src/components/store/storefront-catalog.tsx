@@ -28,6 +28,8 @@ import {
   catalogCanonicalPath,
   categoryIsIndexable,
   compactPriceLabel,
+  isShortMetaDescription,
+  metaDescriptionOrTemplate,
 } from "@/lib/seo-metadata";
 import { buildWhatsAppBuyMessage, getPublicAssetUrl, getSiteUrl, siteConfig } from "@/lib/site";
 import { enCacheDeTienda } from "@/lib/storefront-cache";
@@ -118,7 +120,9 @@ async function leerCategoriaSeo(categorySlug: string) {
     },
   });
   const needsPriceRange = Boolean(
-    category && (!category.seoTitle?.trim() || !(category.seoDescription?.trim() || category.description?.trim())),
+    category &&
+      (!category.seoTitle?.trim() ||
+        isShortMetaDescription(category.seoDescription?.trim() || category.description?.trim())),
   );
   const visibleCategoryProducts = needsPriceRange
     ? await prisma.product.findMany({
@@ -241,7 +245,8 @@ export async function generateStorefrontMetadata({
   // Categoria sin seoTitle o sin descripcion: se arman solos con el rango de precios actual
   // de la tienda (oferta vigente si la hay) de sus productos visibles.
   const categorySeoTitle = category?.seoTitle?.trim() ?? "";
-  const categoryHasDescription = Boolean(category?.seoDescription?.trim() || category?.description?.trim());
+  const writtenCategoryDescription = category?.seoDescription?.trim() || category?.description?.trim() || "";
+  const categoryHasDescription = !isShortMetaDescription(writtenCategoryDescription);
   const needsPriceRange = Boolean(category && !normalizedQuery && (!categorySeoTitle || !categoryHasDescription));
   const currency = needsPriceRange ? await getSystemCurrency() : null;
   const visibleCategoryProducts = needsPriceRange ? categoryProducts : [];
@@ -277,20 +282,22 @@ export async function generateStorefrontMetadata({
     : normalizedQuery
     ? `Explora en ${brandName} resultados para ${normalizedQuery} en sillas, estaciones y mobiliario profesional para salón y barbería.`
     : category
-      ? category.seoDescription?.trim() ||
-        category.description?.trim() ||
-        buildCategorySeoDescription({
-          categoryName: category.name,
-          productCount: visibleCategoryProducts.length,
-          minPriceLabel,
-          maxPriceLabel,
-        })
+      ? metaDescriptionOrTemplate(
+          writtenCategoryDescription ||
+            buildCategorySeoDescription({
+              categoryName: category.name,
+              productCount: visibleCategoryProducts.length,
+              minPriceLabel,
+              maxPriceLabel,
+            }),
+          { name: category.name, priceLabel: minPriceLabel ? `Desde ${minPriceLabel}` : null },
+        )
       : storefrontHeroDescription;
   // Las busquedas (?q=) no se indexan: canonical al inicio y noindex,follow (ver robots abajo).
   const canonical = normalizedQuery
     ? getSiteUrl("/")
     : category
-      ? getSiteUrl(`/${category.slug}`)
+      ? getSiteUrl(catalogCanonicalPath(page, `/${category.slug}`))
       : isFullCatalog
         ? getSiteUrl(catalogCanonicalPath(page))
         : getSiteUrl("/");

@@ -29,6 +29,7 @@ import {
   buildProductFallbackDescription,
   compactPriceLabel,
   freeShippingDetailsFor,
+  MERCHANT_RETURN_POLICY,
 } from "@/lib/seo-metadata";
 import { buildWhatsAppBuyMessage, getPublicAssetUrl, getSiteUrl, sanitizeDescription } from "@/lib/site";
 import { comboSavingsFromProduct, SHIPPING_CHECK_LABEL, SHIPPING_COVERAGE_PATH } from "@/lib/storefront-offer";
@@ -179,6 +180,8 @@ export async function ProductDetailContent({
       ...(activePromo ? { priceValidUntil: toBogotaDateOnly(activePromo.endsAt) } : {}),
       // Magilus fabrica sobre pedido: todo producto visible se puede vender aunque no haya existencias.
       availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
       // Solo camillas y combo de camillas: envío gratis (costo 0) a Colombia.
       shippingDetails: freeShippingDetailsFor(product.category?.slug, product.code),
       // Misma Magilus de la tienda (#organization, con las sedes); el nombre queda de respaldo.

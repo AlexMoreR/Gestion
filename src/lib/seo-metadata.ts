@@ -1,6 +1,6 @@
 // Reglas puras de SEO (titles, descriptions y sitemap). Sin Prisma ni Next.
 
-import { isCamillasCombo } from "./product-landing";
+import { isCamillasCombo, WARRANTY_BASE_TEXT } from "./product-landing";
 
 export const PRODUCT_TITLE_MAX_LENGTH = 60;
 export const META_DESCRIPTION_MAX_LENGTH = 155;
@@ -21,9 +21,9 @@ export function buildCatalogSeoTitle(brandName: string): string {
   return `${CATALOG_H1} | ${brandName.trim()}`;
 }
 
-/** Canonical de /catalogo: la página 1 es /catalogo; desde la 2, /catalogo?page=N. */
-export function catalogCanonicalPath(page?: number): string {
-  return page && Number.isInteger(page) && page > 1 ? `/catalogo?page=${page}` : "/catalogo";
+/** Canonical de un listado paginado (/catalogo o /<categoria>): la página 1 sin parámetro; desde la 2, ?page=N. */
+export function catalogCanonicalPath(page?: number, basePath = "/catalogo"): string {
+  return page && Number.isInteger(page) && page > 1 ? `${basePath}?page=${page}` : basePath;
 }
 
 // Palabras que se dejan como estan (codigos, medidas): tienen digitos o son siglas cortas
@@ -180,6 +180,37 @@ export function buildProductFallbackDescription(input: {
     .join(" ");
 }
 
+/** Menos de esto (ej. solo el nombre) no sirve como meta description: se usa la plantilla. */
+export const META_DESCRIPTION_MIN_LENGTH = 70;
+
+export function isShortMetaDescription(value: string | null | undefined): boolean {
+  return (value ?? "").replace(/\s+/g, " ").trim().length < META_DESCRIPTION_MIN_LENGTH;
+}
+
+/**
+ * Meta description de ficha o categoría: si la que hay es corta, plantilla
+ * "<Nombre> de fábrica en Cali y Bogotá. <precio>. 1 año de garantía. Consulta el envío y cotiza por WhatsApp."
+ * (máx. 155 car.). Las descripciones buenas quedan igual.
+ */
+export function metaDescriptionOrTemplate(
+  description: string,
+  input: { name: string; categoryName?: string | null; priceLabel?: string | null },
+): string {
+  if (!isShortMetaDescription(description)) {
+    return description;
+  }
+  const price = input.priceLabel?.trim();
+  return truncateMetaDescription(
+    [
+      `${toSentenceCase(expandProductNameForSeo(input.name, input.categoryName))} de fábrica en Cali y Bogotá.`,
+      price ? `${price}.` : "",
+      `${WARRANTY_BASE_TEXT.charAt(0).toLocaleUpperCase("es")}${WARRANTY_BASE_TEXT.slice(1)}. Consulta el envío y cotiza por WhatsApp.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+}
+
 /** Precio para el title: "$1.099.000" (sin espacio tras el signo). */
 export function compactPriceLabel(formatted: string): string {
   return formatted.replace(/\s+/g, "");
@@ -257,8 +288,16 @@ export function buildProductItemList(origin: string, paths: string[]) {
 }
 
 // Envío gratis a Colombia en los datos para Google (decisión del dueño, 27-nov-2026): solo camillas
-// y combo de camillas. Sin tiempo de entrega ni devoluciones: el dueño no los dio.
+// y combo de camillas. Sin tiempo de entrega: el dueño no lo dio (devoluciones: MERCHANT_RETURN_POLICY).
 const FREE_SHIPPING_CATEGORY_SLUGS = ["camilla", "combo-de-camillas"];
+
+// Igual que /legal/garantia: se fabrica sobre pedido y no se aceptan devoluciones por cambio de opinión
+// (los defectos de fabricación los cubre la garantía, que no es una devolución).
+export const MERCHANT_RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "CO",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+} as const;
 
 export function freeShippingDetailsFor(categorySlug: string | null | undefined, code: string | null | undefined) {
   if (!FREE_SHIPPING_CATEGORY_SLUGS.includes(categorySlug ?? "") && !isCamillasCombo({ code })) return undefined;
