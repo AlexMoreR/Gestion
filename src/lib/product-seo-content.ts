@@ -120,16 +120,51 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
   },
-  // Tarjeta gvxgzvsy: combos de camilla sin texto propio. Slugs según generateUniqueProductSlug (nombre-código).
-  "combo-camilla-divan-cmb005": {
-    title: "Combo camilla diván para spa y estética",
+  // Tarjeta gvxgzvsy: combos de camilla sin texto propio. La llave es el slug guardado en la ficha, que
+  // puede traer el código viejo de 2 dígitos (cmb05, no cmb005): confirmarlo en el sitemap de magilus.com.
+  // Propuesta SEO fichas más vendidas, tanda 1 (2-dic-2026): CMB005, CAV003, SNV009 y LCF002.
+  "combo-camilla-divan-cmb05": {
+    title: "Combo camilla diván con escalerilla y carrito",
     description:
-      "Combo camilla diván con silla auxiliar, escalerilla y carrito, hecho por Magilus en Cali y Bogotá para spa y estética. Mira fotos y cotiza por WhatsApp.",
-    h1: "Combo camilla diván para spa y estética",
+      "Combo camilla diván con silla auxiliar giratoria, escalerilla de 2 pasos y carrito de 3 niveles. Hecho en Cali y Bogotá. Cotiza por WhatsApp.",
+    h1: "Combo camilla diván con escalerilla y carrito",
     paragraph: [
-      "El combo camilla diván de Magilus junta en una sola compra las piezas que usas todos los días en tu cabina: camilla fija tipo diván, silla auxiliar giratoria, escalerilla de dos pasos y carrito auxiliar de tres niveles, todo del mismo color y acabado. Es un combo de camilla pensado para spas, centros de estética, cabinas de masaje y profesionales que están montando su primer espacio o quieren renovarlo de una vez. Lo fabricamos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu cabina. Así tu clienta sube cómoda a la camilla, tú trabajas sentada a su lado y tienes cremas, toallas y herramientas a la mano en el carrito. Mira las fotos en esta página y compáralo con los demás ",
+      "El combo camilla diván de Magilus trae en una sola compra lo que usas todos los días en tu cabina: camilla fija tipo diván, silla auxiliar giratoria, escalerilla de 2 pasos y carrito auxiliar de 3 niveles, todo del mismo color. Es nuestro combo de camilla más vendido. Lo fabricamos en Cali y Bogotá. Compáralo con los demás ",
       { text: "combos de camillas", href: "/combo-de-camillas" },
-      ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
+      " y escríbenos por WhatsApp.",
+    ],
+  },
+  "camilla-portatil-cav03": {
+    title: "Camilla portátil de aluminio tipo maleta",
+    description:
+      "Camilla portátil en aluminio tipo maleta: 180 cm de largo, 60 cm de ancho y 70 cm de alto. Para spa y masaje. Mira fotos y cotiza por WhatsApp con Magilus.",
+    h1: "Camilla portátil de aluminio tipo maleta",
+    paragraph: [
+      "La camilla portátil de Magilus tiene estructura en aluminio y se lleva como una maleta, así la cargas contigo de un lugar a otro. Mide 180 cm de largo, 60 cm de ancho y 70 cm de alto. Es una camilla de masaje portátil para quienes atienden en varios lugares. Mira las fotos, compárala con las demás ",
+      { text: "camillas para spa y masaje", href: "/camilla" },
+      " y escríbenos por WhatsApp para cotizarla.",
+    ],
+  },
+  "neut-cuadrada-snv09": {
+    title: "Silla neumática reclinable cuadrada grande",
+    description:
+      "Silla neumática para peluquería y barbería, cuadrada grande, reclinable y con base araña. Hecha por Magilus en Cali y Bogotá. Cotiza por WhatsApp.",
+    h1: "Silla neumática reclinable cuadrada grande",
+    paragraph: [
+      "La silla neumática cuadrada grande de Magilus es reclinable y se apoya en una base araña neumática, para subir y bajar a tu clienta a la altura justa de cada servicio. Su espaldar cuadrado y amplio le da a tu salón una imagen moderna. Es una silla de peluquería de fábrica, hecha en Cali y Bogotá, y escoges el color del tapizado. Compárala con las demás ",
+      { text: "sillas neumáticas", href: "/sillas-neumaticas" },
+      " y escríbenos por WhatsApp.",
+    ],
+  },
+  "milenio-master-lcf02": {
+    title: "Lavacabezas Milenio Master en fibra de vidrio",
+    description:
+      "Lavacabezas Milenio Master con cuerpo en fibra de vidrio y brazos pico de loro, para peluquería. Se entrega sin grifería. Mira fotos y cotiza por WhatsApp.",
+    h1: "Lavacabezas Milenio Master en fibra de vidrio",
+    paragraph: [
+      "El lavacabezas Milenio Master de Magilus tiene el cuerpo en fibra de vidrio y brazos tipo pico de loro, para lavar el cabello con tu clienta cómoda y bien apoyada. Es un lavacabezas para peluquería de fábrica, hecho en Cali y Bogotá. Ten en cuenta que se entrega sin grifería, así puedes instalar la que ya tienes o la que prefieras. Compáralo con los demás ",
+      { text: "lavacabezas en fibra de vidrio", href: "/lavacabezas-fibra-de-vidrio" },
+      " y escríbenos por WhatsApp.",
     ],
   },
   "combo-camilla-cmb022": {
@@ -143,8 +178,8 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       ". Escríbenos por WhatsApp y una asesora te explica qué trae y te ayuda a elegir.",
     ],
   },
-  "camilla-curva-silla-neumatica-cmb002": {
-    title: "Combo camilla curva y silla neumática para pestañas",
+  "camilla-curva-silla-neumatica-cmb02": {
+    title: "Combo camilla curva y silla neumática lashista",
     description:
       "Combo de camilla curva y silla neumática, hecho por Magilus en Cali y Bogotá para lashistas y cabinas de estética. Mira fotos y cotiza por WhatsApp.",
     h1: "Combo camilla curva y silla neumática",

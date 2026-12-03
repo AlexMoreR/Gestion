@@ -270,7 +270,13 @@ describe("getProductSeoContent — camilla CAV12", () => {
 });
 
 describe("getProductSeoContent — combos de camilla (CMB005, CMB022, CMB002)", () => {
-  const slugs = ["combo-camilla-divan-cmb005", "combo-camilla-cmb022", "camilla-curva-silla-neumatica-cmb002"];
+  // Slugs reales del sitemap de magilus.com: CMB005 y CMB002 quedaron con el código viejo de 2 dígitos.
+  const slugs = ["combo-camilla-divan-cmb05", "combo-camilla-cmb022", "camilla-curva-silla-neumatica-cmb02"];
+
+  it("las llaves de 3 dígitos que no existen como slug ya no están", () => {
+    expect(getProductSeoContent("combo-camilla-divan-cmb005")).toBeNull();
+    expect(getProductSeoContent("camilla-curva-silla-neumatica-cmb002")).toBeNull();
+  });
 
   it.each(slugs)("%s trae título, H1, descripción corta y enlace a /combo-de-camillas", (slug) => {
     const seo = getProductSeoContent(slug)!;
@@ -286,5 +292,47 @@ describe("getProductSeoContent — combos de camilla (CMB005, CMB022, CMB002)", 
     const seo = getProductSeoContent(slug)!;
     const all = `${seo.title} ${seo.description} ${seo.h1} ${categorySeoParagraphText(seo.paragraph)}`.toLowerCase();
     for (const banned of ["$", "contraentrega", "gratis", "envío", "envio"]) expect(all).not.toContain(banned);
+  });
+});
+
+describe("getProductSeoContent — fichas más vendidas, tanda 1", () => {
+  // Slugs reales del sitemap de magilus.com, con el enlace a su categoría.
+  const fichas: [string, string][] = [
+    ["combo-camilla-divan-cmb05", "/combo-de-camillas"],
+    ["camilla-portatil-cav03", "/camilla"],
+    ["neut-cuadrada-snv09", "/sillas-neumaticas"],
+    ["milenio-master-lcf02", "/lavacabezas-fibra-de-vidrio"],
+  ];
+
+  it.each(fichas)("%s: título ≤ 50 (≤ 60 con la marca), H1 = título, descripción ≤ 155 y enlace a %s", (slug, href) => {
+    const seo = getProductSeoContent(slug)!;
+    expect(seo).not.toBeNull();
+    expect(seo.title.length).toBeLessThanOrEqual(50);
+    expect(`${seo.title} | Magilus`.length).toBeLessThanOrEqual(60);
+    expect(seo.title).not.toContain("Magilus");
+    expect(seo.h1).toBe(seo.title);
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    const links = seo.paragraph.filter((s) => typeof s !== "string").map((s) => s.href);
+    expect(links).toEqual([href]);
+  });
+
+  it.each(fichas)("%s sin precios, envío gratis, descuentos ni garantías", (slug) => {
+    const seo = getProductSeoContent(slug)!;
+    const all = `${seo.title} ${seo.description} ${seo.h1} ${categorySeoParagraphText(seo.paragraph)}`.toLowerCase();
+    for (const banned of ["$", "gratis", "descuento", "garantía"]) expect(all).not.toContain(banned);
+  });
+
+  it("el combo diván dice que es el más vendido; la CAV03 trae sus medidas; el Milenio, sin grifería", () => {
+    expect(categorySeoParagraphText(getProductSeoContent("combo-camilla-divan-cmb05")!.paragraph)).toContain(
+      "nuestro combo de camilla más vendido",
+    );
+    expect(getProductSeoContent("camilla-portatil-cav03")!.description).toContain("180 cm de largo, 60 cm de ancho y 70 cm de alto");
+    expect(getProductSeoContent("milenio-master-lcf02")!.description).toContain("sin grifería");
+  });
+
+  it("los slugs de 3 dígitos no traen textos fijos", () => {
+    for (const slug of ["camilla-portatil-cav003", "neut-cuadrada-snv009", "milenio-master-lcf002"]) {
+      expect(getProductSeoContent(slug)).toBeNull();
+    }
   });
 });
