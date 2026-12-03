@@ -55,10 +55,10 @@ export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, ph
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={item.label}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+                    aria-label={`${brandName} en ${item.label}`}
+                    className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition after:absolute after:-inset-1 hover:bg-white/20"
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 );
               })}
@@ -71,7 +71,7 @@ export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, ph
             <ul className="space-y-2">
               {NAV_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-sm text-white/75 transition hover:text-white">
+                  <Link href={item.href} className="relative text-sm text-white/75 transition after:absolute after:inset-x-0 after:-inset-y-1 hover:text-white">
                     {item.label}
                   </Link>
                 </li>
@@ -88,17 +88,17 @@ export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, ph
                   href={whatsAppHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm text-white/75 transition hover:text-white"
+                  className="relative inline-flex items-center gap-2 text-sm text-white/75 transition after:absolute after:inset-x-0 after:-inset-y-1 hover:text-white"
                 >
-                  <MessageCircle className="h-4 w-4" /> Escríbenos por WhatsApp
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" /> Escríbenos por WhatsApp
                 </Link>
               </li>
               <li>
                 <a
                   href={`tel:${phoneHref}`}
-                  className="inline-flex items-center gap-2 text-sm text-white/75 transition hover:text-white"
+                  className="relative inline-flex items-center gap-2 text-sm text-white/75 transition after:absolute after:inset-x-0 after:-inset-y-1 hover:text-white"
                 >
-                  <Phone className="h-4 w-4" /> {phoneDisplay}
+                  <Phone className="h-4 w-4" aria-hidden="true" /> {phoneDisplay}
                 </a>
               </li>
             </ul>
@@ -112,7 +112,7 @@ export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, ph
                 <li key={item.slug}>
                   <Link
                     href={`/legal/${item.slug}`}
-                    className="text-sm text-white/75 transition hover:text-white"
+                    className="relative text-sm text-white/75 transition after:absolute after:inset-x-0 after:-inset-y-1 hover:text-white"
                   >
                     {item.label}
                   </Link>

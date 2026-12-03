@@ -4,7 +4,7 @@ export function PromoPriceInfo({ text, className = "" }: { text: string; classNa
   return (
     <details className={`group relative inline-block ${className}`}>
       <summary
-        className="flex h-5 w-5 cursor-pointer list-none items-center justify-center rounded-full border border-slate-300 text-[11px] font-semibold leading-none text-slate-500 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"
+        className="relative flex h-5 w-5 cursor-pointer after:absolute after:-inset-3 list-none items-center justify-center rounded-full border border-slate-300 text-[11px] font-semibold leading-none text-slate-500 hover:bg-slate-100 [&::-webkit-details-marker]:hidden"
         aria-label="Ver detalle de la oferta"
         title={text}
       >

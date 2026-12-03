@@ -160,7 +160,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
               aria-label="Foto anterior"
               className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] lg:grid"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -168,7 +168,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
               aria-label="Foto siguiente"
               className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] lg:grid"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </>
         ) : null}
@@ -200,7 +200,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
                 key={`${url}-${index}`}
                 type="button"
                 onClick={() => goTo(index)}
-                aria-label={`Ver foto ${index + 1}`}
+                aria-label={`Ver foto ${index + 1} de ${total}`}
                 aria-current={active ? "true" : undefined}
                 className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
                   active ? "border-foreground opacity-100" : "border-transparent opacity-70 hover:opacity-100"
@@ -262,7 +262,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
               aria-label="Foto anterior"
               className="fixed left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white"
             >
-              <ChevronLeft className="h-6 w-6" />
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -273,7 +273,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
               aria-label="Foto siguiente"
               className="fixed right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white"
             >
-              <ChevronRight className="h-6 w-6" />
+              <ChevronRight className="h-6 w-6" aria-hidden="true" />
             </button>
           </>
         ) : null}
@@ -283,7 +283,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
           aria-label="Cerrar foto ampliada"
           className="fixed right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white"
         >
-          <X className="h-6 w-6" />
+          <X className="h-6 w-6" aria-hidden="true" />
         </button>
         {viewerIndex != null ? (
           <span className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">

@@ -66,8 +66,8 @@ export function ProductFichaTecnica({ fichas }: { fichas: Ficha[] }) {
             <button
               type="button"
               onClick={() => setAbierta(null)}
-              className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white"
-              aria-label="Cerrar"
+              className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white after:absolute after:-inset-0.5"
+              aria-label="Cerrar ficha técnica"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>

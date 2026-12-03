@@ -55,9 +55,9 @@ export function NavbarSearch() {
         onClick={openSearch}
         aria-label="Buscar productos"
         title="Buscar productos"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-background/90 text-[var(--primary)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition hover:bg-muted md:h-10 md:w-10"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-background/90 text-[var(--primary)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition after:absolute after:-inset-1 hover:bg-muted md:h-10 md:w-10"
       >
-        <Search className="h-4 w-4" />
+        <Search className="h-4 w-4" aria-hidden="true" />
       </button>
 
       {open
@@ -96,9 +96,9 @@ export function NavbarSearch() {
                         inputRef.current?.focus();
                       }}
                       aria-label="Borrar búsqueda"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                      className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 after:absolute after:-inset-1.5 hover:bg-slate-100 hover:text-slate-600"
                     >
-                      <X className="h-4 w-4" />
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   ) : null}
                 </form>

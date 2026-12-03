@@ -164,34 +164,41 @@ export function FeaturedProductsCarousel({ products }: FeaturedProductsCarouselP
             <Button
               type="button"
               onClick={goPrev}
-              className="pointer-events-auto inline-flex h-7 w-7 -translate-x-2 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:-translate-x-4"
+              className="pointer-events-auto relative inline-flex h-7 w-7 -translate-x-2 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 after:absolute after:-inset-2 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:-translate-x-4 md:after:-inset-1"
               aria-label="Producto destacado anterior"
             >
-              <ChevronLeft className="h-3.5 w-3.5 md:h-4 md:w-4" />
+              <ChevronLeft className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
             </Button>
             <Button
               type="button"
               onClick={goNext}
-              className="pointer-events-auto inline-flex h-7 w-7 translate-x-2 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:translate-x-4"
+              className="pointer-events-auto relative inline-flex h-7 w-7 translate-x-2 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 after:absolute after:-inset-2 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:translate-x-4 md:after:-inset-1"
               aria-label="Siguiente producto destacado"
             >
-              <ChevronRight className="h-3.5 w-3.5 md:h-4 md:w-4" />
+              <ChevronRight className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
             </Button>
           </div>
 
-          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 md:bottom-3 md:gap-2">
+          {/* Cada punto es un boton de 24x24 (minimo tactil) con la pastilla adentro, del mismo tamaño que antes. */}
+          <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1 md:bottom-1 md:gap-1.5">
             {products.map((product, index) => (
-              <Button
+              <button
                 key={product.id}
                 type="button"
                 onClick={() => goTo(index)}
-                className={`h-2 rounded-full transition-all ${
-                  index === activeIndex
-                    ? "w-5 bg-white shadow-[0_0_16px_rgba(255,255,255,0.32)] md:w-6"
-                    : "w-1.5 bg-white/32 hover:bg-white/54 md:w-2"
-                }`}
-                aria-label={`Ir al destacado ${index + 1}`}
-              />
+                className="group/dot inline-flex h-6 min-w-6 items-center justify-center"
+                aria-label={`Ver producto destacado ${index + 1} de ${products.length}`}
+                aria-current={index === activeIndex ? "true" : undefined}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-2 rounded-full border border-transparent bg-clip-padding px-2.5 transition-all ${
+                    index === activeIndex
+                      ? "w-5 bg-white shadow-[0_0_16px_rgba(255,255,255,0.32)] md:w-6"
+                      : "w-1.5 bg-white/32 group-hover/dot:bg-white/54 md:w-2"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </>

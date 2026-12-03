@@ -61,10 +61,10 @@ export function WholesaleCatalog({ products, categories, currency }: WholesaleCa
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition after:absolute after:-inset-2.5 hover:bg-slate-100 hover:text-slate-600"
               aria-label="Limpiar búsqueda"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ) : null}
         </div>

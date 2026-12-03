@@ -150,8 +150,8 @@ export function Navbar({
           {user && navLinks.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-white hover:bg-white/15 hover:text-white md:hidden" aria-label="Abrir menu">
-                  <Menu className="h-4 w-4" />
+                <Button variant="ghost" size="icon" className="relative text-white after:absolute after:-inset-1.5 hover:bg-white/15 hover:text-white md:hidden" aria-label="Abrir menú">
+                  <Menu className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52 md:hidden">
@@ -169,24 +169,23 @@ export function Navbar({
           {status === "loading" ? (
             <div className="hidden h-8 w-24 animate-pulse rounded-md bg-muted sm:block" />
           ) : !user ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-background/90 p-0 text-[var(--primary-strong)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition hover:bg-muted md:h-10 md:w-auto md:gap-2 md:px-3"
+            // Un solo enlace (antes era un <button> con un <a> adentro, sin nombre en el celular).
+            <Link
+              href="/login"
+              aria-label="Cuenta: iniciar sesión"
+              className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[var(--line)] bg-background/90 p-0 text-[0.8rem] font-medium text-[var(--primary-strong)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition after:absolute after:-inset-1 hover:bg-muted md:h-10 md:w-auto md:gap-2 md:px-3"
             >
-              <Link href="/login">
-                <UserCircle2 className="h-4 w-4 text-muted-foreground" />
-                <span className="hidden md:inline">Cuenta</span>
-              </Link>
-            </Button>
+              <UserCircle2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <span className="hidden md:inline">Cuenta</span>
+            </Link>
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Cuenta"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-background/90 p-0 text-sm font-semibold text-[var(--primary)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition hover:bg-muted md:h-10 md:w-10"
+                  aria-label="Abrir menú de la cuenta"
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-background/90 p-0 text-sm font-semibold text-[var(--primary)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition after:absolute after:-inset-1 hover:bg-muted md:h-10 md:w-10"
                 >
                   {initials}
                 </Button>

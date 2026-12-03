@@ -39,14 +39,15 @@ export function CatalogPagination({ currentPage, totalPages, buildHref }: Catalo
   const hasPrev = currentPage > 1;
   const hasNext = currentPage < totalPages;
 
+  // after: sube el area tactil a 44 px de alto sin cambiar lo que se ve.
   const baseItem =
-    "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-sm font-medium transition";
+    "relative inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-[var(--line)] px-3 text-sm font-medium transition after:absolute after:inset-x-0 after:-inset-y-1";
 
   return (
     <nav className="flex items-center justify-center gap-1.5 pt-2" aria-label="Paginacion del catalogo">
       {hasPrev ? (
-        <Link href={buildHref(currentPage - 1)} aria-label="Pagina anterior" className={`${baseItem} bg-card hover:bg-muted`}>
-          <ChevronLeft className="h-4 w-4" />
+        <Link href={buildHref(currentPage - 1)} aria-label="Página anterior" className={`${baseItem} bg-card hover:bg-muted`}>
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </Link>
       ) : (
         <span aria-hidden className={`${baseItem} cursor-not-allowed bg-muted text-muted-foreground opacity-50`}>
@@ -68,15 +69,15 @@ export function CatalogPagination({ currentPage, totalPages, buildHref }: Catalo
             {page}
           </span>
         ) : (
-          <Link key={page} href={buildHref(page)} className={`${baseItem} bg-card hover:bg-muted`}>
+          <Link key={page} href={buildHref(page)} aria-label={`Página ${page}`} className={`${baseItem} bg-card hover:bg-muted`}>
             {page}
           </Link>
         ),
       )}
 
       {hasNext ? (
-        <Link href={buildHref(currentPage + 1)} aria-label="Pagina siguiente" className={`${baseItem} bg-card hover:bg-muted`}>
-          <ChevronRight className="h-4 w-4" />
+        <Link href={buildHref(currentPage + 1)} aria-label="Página siguiente" className={`${baseItem} bg-card hover:bg-muted`}>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       ) : (
         <span aria-hidden className={`${baseItem} cursor-not-allowed bg-muted text-muted-foreground opacity-50`}>
