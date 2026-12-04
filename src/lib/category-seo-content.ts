@@ -483,10 +483,10 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     h1: "Silla neumática para peluquería y barbería",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de sillas neumáticas para peluquerías, barberías, spas y salones de belleza. Una silla neumática para peluquería y barbería sube y baja para poner a tu cliente a la altura justa de cada servicio sin forzar la espalda, y es una opción más sencilla que la silla hidráulica.",
+        "En Magilus somos fabricantes de sillas neumáticas para peluquerías, barberías, spas y salones de belleza. Una silla neumática para peluquería y barbería sube y baja para poner a tu cliente a la altura justa de cada servicio sin forzar la espalda, y le da a tu puesto de trabajo una imagen ordenada y profesional.",
       ],
       [
-        "Hay modelos reclinables y te ayudamos a escoger el color del tapizado que combine con tu salón. Las lashistas también la usan para quedar cerca de los ojos de su clienta mientras trabajan. Cada silla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Mira los modelos de esta página y escoge el que mejor se adapte a tu espacio y a los servicios que haces; te ayudamos a escoger el color del tapizado que combine con tu salón. Cada silla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
       ],
       [
         "Si buscas una silla con base hidráulica, mira las ",
