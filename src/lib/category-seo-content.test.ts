@@ -198,7 +198,7 @@ describe("textos SEO de /tarimas-pedicure", () => {
     for (const word of ["tarimas para pedicure", "tarima de pedicure", "tarima pedicura", "tarima para pedicura"]) {
       expect(body.toLowerCase()).toContain(word);
     }
-    expect(hrefs).toEqual(["/mesa-manicura", "/butacos-mani-y-pedy", "/esmalteros"]);
+    expect(hrefs).toEqual(["/mesa-manicura", "/butacos-mani-y-pedy", "/esmalteros", "/muebles-para-spa-de-unas"]);
     expect(seo.h1).toBe("Tarimas para pedicure de fábrica");
     expect(seo.altSuffix).toBe("tarima para pedicure");
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
@@ -243,6 +243,7 @@ describe("textos SEO de /mesa-manicura", () => {
       "/esmalteros",
       "/tarimas-pedicure",
       "/butacos-mani-y-pedy",
+      "/muebles-para-spa-de-unas",
     ]);
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });

@@ -6,6 +6,7 @@
 import type { CategorySeoSegment } from "./category-seo-content";
 import { FACTORY_POINTS, type FactoryPoint } from "./factory-points";
 import type { ProductFaqItem } from "./product-landing";
+import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
 
 export type SedeKey = "cali" | "bogota";
 
@@ -119,7 +120,9 @@ export const SEDE_PAGES: Record<SedeKey, SedePageContent> = {
         { text: "butacos para mani y pedi", href: "/butacos-mani-y-pedy" },
         " y las ",
         { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
-        ".",
+        ", o todos los ",
+        { text: SPA_UNAS_LINK_TEXT, href: SPA_UNAS_PATH },
+        " juntos.",
       ],
       [
         "Para barberías y peluquerías también hacemos ",

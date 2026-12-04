@@ -83,6 +83,8 @@ módulos y para qué sirven:
   Aplica el tema claro/oscuro (por defecto **claro**); la tienda pública siempre es clara.
 - `(storefront)/` → tienda pública con `Navbar` + `SiteFooter`: inicio `/`, `/catalogo`,
   categoría `/[slug]`, producto `/[slug]/[productSlug]`, y páginas legales `/legal/[slug]`.
+  Páginas SEO fijas en código (no son categorías de la base): `/camilla-para-pestanas` (`lash-camillas-page.ts`) y
+  `/muebles-para-spa-de-unas` (`spa-unas-page.ts`: un bloque por categoría de uñas; combos de mesa y sillas por nombre).
 - Rutas públicas independientes (fuera de los grupos): `/cobertura` (envío gratis por ubicación),
   `/distribuidor` (precios al por mayor), `/informe` (informe mensual con token),
   `/cotizaciones/[token]`, `/sales/[token]`, `/proveedores/[token]`, `/login`, `/register`,

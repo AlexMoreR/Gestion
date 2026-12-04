@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
 import { fillCategorySeoPrice, getCategorySeoContent } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
+import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "@/lib/spa-unas-page";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
@@ -605,7 +606,14 @@ export async function StorefrontCatalog({
                     ) : null}
                     {!category ? (
                       <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
-                        ¿Tienes salón de uñas? Mira nuestras{" "}
+                        ¿Tienes salón de uñas? Mira nuestros{" "}
+                        <Link
+                          href={SPA_UNAS_PATH}
+                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+                        >
+                          {SPA_UNAS_LINK_TEXT}
+                        </Link>{" "}
+                        y las{" "}
                         <Link
                           href="/mesa-manicura"
                           className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"

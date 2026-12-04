@@ -3,6 +3,7 @@
 // que se escriba en /admin/categorias: para editarlo hay que cambiar este archivo.
 
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "./lash-camillas-page";
+import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
 import type { ProductFaqItem } from "./product-landing";
 
 export type CategorySeoSegment = string | { text: string; href: string };
@@ -175,6 +176,8 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         { text: "butacos para mani y pedi", href: "/butacos-mani-y-pedy" },
         " y los ",
         { text: "esmalteros", href: "/esmalteros" },
+        ", o todos los ",
+        { text: SPA_UNAS_LINK_TEXT, href: SPA_UNAS_PATH },
         ". Escríbenos por WhatsApp y te asesoramos.",
       ],
     ],
@@ -220,6 +223,8 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
         { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
         " y los ",
         { text: "butacos para mani y pedi", href: "/butacos-mani-y-pedy" },
+        ", o todos los ",
+        { text: SPA_UNAS_LINK_TEXT, href: SPA_UNAS_PATH },
         ". Escríbenos por WhatsApp y te asesoramos.",
       ],
     ],
