@@ -26,7 +26,11 @@ export type CategorySeoContent = {
   faq?: ProductFaqItem[];
 };
 
-const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
+/** Entrada del archivo: sin `title`/`description`, Google usa el título y la descripción automáticos de Gestión. */
+export type CategorySeoPage = Omit<CategorySeoContent, "title" | "description"> &
+  Partial<Pick<CategorySeoContent, "title" | "description">>;
+
+const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
   esmalteros: {
     title: "Esmalteros de madera y de pared, de fábrica | Magilus",
     titleWithPrice: "Esmalteros de madera y de pared desde {desde} | Magilus",
@@ -502,11 +506,91 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     ],
     altSuffix: "silla neumática para peluquería y barbería",
   },
+  // Tarjeta fm0o0rny: texto propio; título y descripción siguen siendo los automáticos (con el conteo de modelos).
+  "poltronas-tipo-spa": {
+    h1: "Poltrona spa pedicure y silla para pedicure",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de poltronas tipo spa para salones de uñas, spas y manicuristas independientes. Una poltrona spa pedicure le da a tu clienta un asiento amplio y cómodo mientras le haces el pedicure, y a ti te deja trabajar sus pies en una postura cómoda, sin forzar la espalda.",
+      ],
+      [
+        "Si buscas una silla para pedicure, en esta página encuentras varios modelos de poltrona: escoge el que mejor se adapte a tu espacio y al estilo de tu salón, y te ayudamos a escoger el color del tapizado. Cada poltrona se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+      ],
+      [
+        "Para armar el puesto de pedicure completo, súbela a una ",
+        { text: "tarima de pedicure", href: "/tarimas-pedicure" },
+        " y suma un ",
+        { text: "butaco para la manicurista", href: "/butacos-mani-y-pedy" },
+        ". Si también haces manos, mira nuestras ",
+        { text: "mesas de manicura", href: "/mesa-manicura" },
+        " y los ",
+        { text: "esmalteros", href: "/esmalteros" },
+        " para tener los esmaltes a la vista. Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
+      ],
+    ],
+    altSuffix: "poltrona spa para pedicure",
+    faq: [
+      {
+        question: "¿De qué colores vienen las poltronas?",
+        answer: "Te ayudamos a escoger el color del tapizado que combine con tu salón. Pregúntale a la asesora los colores disponibles.",
+      },
+      {
+        question: "¿Qué medidas tienen?",
+        answer: "Depende del modelo: las medidas están en cada ficha. Si no aparecen, pregúntale a la asesora.",
+      },
+      {
+        question: "¿Tienen garantía?",
+        answer: "Sí, 1 año de garantía. Se fabrican en nuestros talleres de Cali y Bogotá.",
+      },
+    ],
+  },
+  "butacos-mani-y-pedy": {
+    h1: "Silla para manicurista y butaco para manicure",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de butacos y sillas para manicure y pedicure. Una buena silla para manicurista te deja trabajar a la altura justa de las manos o los pies de tu clienta, moverte alrededor del puesto y terminar el día sin dolor de espalda.",
+      ],
+      [
+        "Aquí encuentras varios modelos: el butaco para manicure, para trabajar sentada junto a la mesa o frente a la poltrona, y la silla flor, que le da un toque distinto a tu salón de uñas. Te ayudamos a escoger el color del tapizado, y cada butaco se fabrica en nuestros talleres de Cali y Bogotá con garantía de 1 año.",
+      ],
+      [
+        "Para el puesto de manos, combínalo con una ",
+        { text: "mesa de manicura", href: "/mesa-manicura" },
+        " y un ",
+        { text: "esmaltero", href: "/esmalteros" },
+        ". Para el puesto de pies, mira las ",
+        { text: "poltronas tipo spa", href: "/poltronas-tipo-spa" },
+        " y las ",
+        { text: "tarimas de pedicure", href: "/tarimas-pedicure" },
+        ". Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
+      ],
+    ],
+    altSuffix: "butaco para manicure y pedicure",
+    faq: [
+      {
+        question: "¿Qué butaco me sirve para manicure y para pedicure?",
+        answer: "Depende de la altura de tu mesa o de tu poltrona. Cuéntale a la asesora cómo es tu puesto y te ayuda a escoger.",
+      },
+      {
+        question: "¿De qué colores vienen?",
+        answer: "Te ayudamos a escoger el color del tapizado que combine con tu salón. Pregúntale a la asesora los colores disponibles.",
+      },
+      {
+        question: "¿Tienen garantía?",
+        answer: "Sí, 1 año de garantía. Se fabrican en nuestros talleres de Cali y Bogotá.",
+      },
+    ],
+  },
 };
 
-export function getCategorySeoContent(slug: string | null | undefined): CategorySeoContent | null {
+export function getCategorySeoContent(slug: string | null | undefined): CategorySeoPage | null {
   const key = slug?.trim() ?? "";
   return Object.hasOwn(CATEGORY_SEO_CONTENT, key) ? CATEGORY_SEO_CONTENT[key] : null;
+}
+
+/** true si la entrada trae su propio título y descripción de Google (si no, van los automáticos). */
+export function hasFixedSeoMeta(seo: CategorySeoPage): seo is CategorySeoContent {
+  return Boolean(seo.title && seo.description);
 }
 
 /** Title y description de Google: con precio, la versión `{desde}`; sin precio, la versión fija. */

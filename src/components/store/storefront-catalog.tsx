@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
-import { fillCategorySeoPrice, getCategorySeoContent } from "@/lib/category-seo-content";
+import { fillCategorySeoPrice, getCategorySeoContent, hasFixedSeoMeta } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "@/lib/spa-unas-page";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
@@ -265,7 +265,7 @@ export async function generateStorefrontMetadata({
   const minPriceLabel = storePrices.length > 0 ? toPriceLabel(Math.min(...storePrices)) : null;
   const maxPriceLabel = storePrices.length > 0 ? toPriceLabel(Math.max(...storePrices)) : null;
 
-  const fixedMeta = fixedSeo ? fillCategorySeoPrice(fixedSeo, minPriceLabel) : null;
+  const fixedMeta = fixedSeo && hasFixedSeoMeta(fixedSeo) ? fillCategorySeoPrice(fixedSeo, minPriceLabel) : null;
   // /catalogo sin búsqueda: título, descripción y canonical propios (no es una copia del inicio).
   const isFullCatalog = showFullCatalog && !normalizedQuery && !category;
   const title = fixedMeta
@@ -449,7 +449,7 @@ export async function StorefrontCatalog({
   const pageIntro = category
     ? category.description?.trim() || autoCategoryDescription
     : storefrontHeroDescription;
-  const collectionDescription = fixedSeo
+  const collectionDescription = fixedSeo?.description
     ? fixedSeo.description
     : category
     ? category.description?.trim() || autoCategoryDescription

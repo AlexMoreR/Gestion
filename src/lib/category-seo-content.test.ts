@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { categorySeoParagraphText, fillCategorySeoPrice, getCategorySeoContent } from "./category-seo-content";
+import {
+  type CategorySeoContent,
+  categorySeoParagraphText,
+  fillCategorySeoPrice,
+  getCategorySeoContent,
+  hasFixedSeoMeta,
+} from "./category-seo-content";
 import { LASH_CAMILLAS_SEO } from "./lash-camillas-page";
 import { getProductSeoContent } from "./product-seo-content";
 
+// Las categorías con título y descripción fijos (no las que usan los automáticos).
+function seoConMeta(slug: string): CategorySeoContent {
+  const seo = getCategorySeoContent(slug);
+  if (!seo || !hasFixedSeoMeta(seo)) throw new Error(`${slug} no tiene título fijo`);
+  return seo;
+}
+
 describe("textos SEO de /esmalteros", () => {
-  const seo = getCategorySeoContent("esmalteros")!;
+  const seo = seoConMeta("esmalteros");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -54,7 +67,7 @@ describe("textos SEO de /esmalteros", () => {
 });
 
 describe("textos SEO de /lavacabezas-fibra-de-vidrio", () => {
-  const seo = getCategorySeoContent("lavacabezas-fibra-de-vidrio")!;
+  const seo = seoConMeta("lavacabezas-fibra-de-vidrio");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -89,7 +102,7 @@ describe("textos SEO de /lavacabezas-fibra-de-vidrio", () => {
 });
 
 describe("textos SEO de /camilla", () => {
-  const seo = getCategorySeoContent("camilla")!;
+  const seo = seoConMeta("camilla");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -161,7 +174,7 @@ describe("textos SEO de /camilla", () => {
 });
 
 describe("textos SEO de /combo-de-camillas", () => {
-  const seo = getCategorySeoContent("combo-de-camillas")!;
+  const seo = seoConMeta("combo-de-camillas");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
   const count = (text: string, word: string) => text.toLowerCase().split(word).length - 1;
@@ -222,7 +235,7 @@ describe("textos SEO de /combo-de-camillas", () => {
 });
 
 describe("textos SEO de /tarimas-pedicure", () => {
-  const seo = getCategorySeoContent("tarimas-pedicure")!;
+  const seo = seoConMeta("tarimas-pedicure");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -260,7 +273,7 @@ describe("textos SEO de /tarimas-pedicure", () => {
 });
 
 describe("textos SEO de /mesa-manicura", () => {
-  const seo = getCategorySeoContent("mesa-manicura")!;
+  const seo = seoConMeta("mesa-manicura");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -297,7 +310,7 @@ describe("textos SEO de /mesa-manicura", () => {
 });
 
 describe("fillCategorySeoPrice: marca {desde}", () => {
-  const seo = getCategorySeoContent("mesa-manicura")!;
+  const seo = seoConMeta("mesa-manicura");
   // Peor caso de largo de la propuesta: 10 caracteres.
   const price = "$1.234.000";
 
@@ -320,13 +333,13 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
   });
 
   it("sin versión con precio deja el texto fijo aunque haya precio", () => {
-    const sinPrecio = getCategorySeoContent("lavacabezas-fibra-de-vidrio")!;
+    const sinPrecio = seoConMeta("lavacabezas-fibra-de-vidrio");
     expect(fillCategorySeoPrice(sinPrecio, price)).toEqual({ title: sinPrecio.title, description: sinPrecio.description });
   });
 
   it("las 5 páginas: con precio caben en Google y no queda la marca; sin precio no hay 'desde'", () => {
     const pages = [
-      ...["tarimas-pedicure", "esmalteros", "mesa-manicura", "camilla"].map((slug) => getCategorySeoContent(slug)!),
+      ...["tarimas-pedicure", "esmalteros", "mesa-manicura", "camilla"].map((slug) => seoConMeta(slug)),
       LASH_CAMILLAS_SEO,
     ];
     for (const page of pages) {
@@ -345,7 +358,7 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
 });
 
 describe("textos SEO de /auxiliares-de-peluqueria", () => {
-  const seo = getCategorySeoContent("auxiliares-de-peluqueria")!;
+  const seo = seoConMeta("auxiliares-de-peluqueria");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -380,7 +393,7 @@ describe("textos SEO de /auxiliares-de-peluqueria", () => {
 });
 
 describe("textos SEO de /sillas-hidraulicas", () => {
-  const seo = getCategorySeoContent("sillas-hidraulicas")!;
+  const seo = seoConMeta("sillas-hidraulicas");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -433,7 +446,7 @@ describe("textos SEO de /tocadores-camerino y /sillas-de-barberia", () => {
   ];
 
   for (const caso of casos) {
-    const seo = getCategorySeoContent(caso.slug)!;
+    const seo = seoConMeta(caso.slug);
     const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
     const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
@@ -467,7 +480,7 @@ describe("textos SEO de /tocadores-camerino y /sillas-de-barberia", () => {
   }
 
   it("sillas-de-barberia: «silla de barbería» y «silla de barbero» en título y H1", () => {
-    const seo = getCategorySeoContent("sillas-de-barberia")!;
+    const seo = seoConMeta("sillas-de-barberia");
     for (const frase of ["silla de barbería", "silla de barbero"]) {
       expect(seo.title.toLowerCase()).toContain(frase);
       expect(seo.h1.toLowerCase()).toContain(frase);
@@ -485,7 +498,7 @@ describe("textos SEO de /recepciones, /salas-de-espera, /vitrinas y /sillas-neum
   const rutas = casos.map((c) => `/${c.slug}`);
 
   for (const caso of casos) {
-    const seo = getCategorySeoContent(caso.slug)!;
+    const seo = seoConMeta(caso.slug);
     const body = seo?.paragraphs.map(categorySeoParagraphText).join(" ") ?? "";
     const hrefs = seo?.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href])) ?? [];
 
@@ -512,6 +525,56 @@ describe("textos SEO de /recepciones, /salas-de-espera, /vitrinas y /sillas-neum
       expect(all).not.toMatch(/\$|toda colombia|\d+\s*(días|semanas)|envío|enviamos|gratis|descuento/);
       expect(seo.titleWithPrice).toBeUndefined();
       expect(seo.faq).toBeUndefined();
+    });
+  }
+});
+
+describe("textos SEO de /poltronas-tipo-spa y /butacos-mani-y-pedy (tarjeta fm0o0rny)", () => {
+  const casos = [
+    {
+      slug: "poltronas-tipo-spa",
+      frases: ["poltrona spa pedicure", "silla para pedicure"],
+      hrefs: ["/butacos-mani-y-pedy", "/tarimas-pedicure", "/mesa-manicura", "/esmalteros"],
+    },
+    {
+      slug: "butacos-mani-y-pedy",
+      frases: ["silla para manicurista", "butaco para manicure", "silla flor"],
+      hrefs: ["/poltronas-tipo-spa", "/tarimas-pedicure", "/mesa-manicura", "/esmalteros"],
+    },
+  ];
+
+  for (const caso of casos) {
+    const seo = getCategorySeoContent(caso.slug)!;
+    const body = seo?.paragraphs.map(categorySeoParagraphText).join(" ") ?? "";
+    const hrefs = seo?.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href])) ?? [];
+
+    it(`${caso.slug}: H1 y texto propio de 120 a 200 palabras con las búsquedas`, () => {
+      expect(seo).not.toBeNull();
+      expect(seo.h1.length).toBeGreaterThan(0);
+      const words = body.split(/\s+/).filter(Boolean).length;
+      expect(words).toBeGreaterThanOrEqual(120);
+      expect(words).toBeLessThanOrEqual(200);
+      for (const frase of caso.frases) expect(body.toLowerCase()).toContain(frase);
+      expect(seo.faq).toHaveLength(3);
+    });
+
+    it(`${caso.slug}: enlaces cruzados`, () => {
+      expect([...hrefs].sort()).toEqual([...caso.hrefs].sort());
+    });
+
+    it(`${caso.slug}: sin precios ni promesas de envío`, () => {
+      const all = [seo.h1, body, seo.altSuffix, ...(seo.faq ?? []).map((f) => `${f.question} ${f.answer ?? ""}`)]
+        .join(" ")
+        .toLowerCase();
+      expect(all).not.toMatch(/\$|gratis|envío|enviamos/);
+    });
+
+    it(`${caso.slug}: sin título ni descripción fijos (van los automáticos)`, () => {
+      expect(seo.title).toBeUndefined();
+      expect(seo.description).toBeUndefined();
+      expect(seo.titleWithPrice).toBeUndefined();
+      expect(seo.descriptionWithPrice).toBeUndefined();
+      expect(hasFixedSeoMeta(seo)).toBe(false);
     });
   }
 });
