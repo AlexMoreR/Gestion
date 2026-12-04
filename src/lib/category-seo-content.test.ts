@@ -147,36 +147,60 @@ describe("textos SEO de /combo-de-camillas", () => {
   const seo = getCategorySeoContent("combo-de-camillas")!;
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
+  const count = (text: string, word: string) => text.toLowerCase().split(word).length - 1;
 
-  it("título de máximo 60 caracteres que termina en la marca", () => {
-    expect(seo.title).toBe("Combo de camillas para spa y pestañas | Magilus");
+  it("título de máximo 60 caracteres con la frase exacta y la marca", () => {
+    expect(seo.title).toBe("Combo de camilla para spa y silla | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
+    expect(seo.title.toLowerCase()).toContain("combo de camilla para spa");
   });
 
-  it("descripción de máximo 155 caracteres con las búsquedas y las sedes", () => {
+  it("descripción de máximo 155 caracteres con las dos búsquedas", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    for (const word of ["combo de camillas", "spa", "pestañas", "Cali y Bogotá"]) {
+    for (const word of ["combo de camilla para spa", "combo camilla y silla", "Cali y Bogotá"]) {
       expect(seo.description.toLowerCase()).toContain(word.toLowerCase());
     }
   });
 
-  it("texto de 150 a 250 palabras con las búsquedas, el enlace y el cierre", () => {
+  it("H1 con la frase exacta", () => {
+    expect(seo.h1).toBe("Combo de camilla para spa, camilla y silla");
+    expect(seo.h1).toContain("Combo de camilla para spa");
+  });
+
+  it("primer párrafo con cada frase de búsqueda una sola vez", () => {
+    const p1 = categorySeoParagraphText(seo.paragraphs[0]);
+    for (const word of ["combo camilla para spa", "combo de camillas para estética", "combo camilla pestañas"]) {
+      expect(count(p1, word)).toBe(1);
+    }
+  });
+
+  it("texto de 250 a 300 palabras con los modelos, el enlace y el cierre", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
-    expect(words).toBeGreaterThanOrEqual(150);
-    expect(words).toBeLessThanOrEqual(250);
-    for (const word of ["combo de camillas", "combo camilla", "camilla con silla y carrito", "camilla lashista"]) {
+    expect(words).toBeGreaterThanOrEqual(250);
+    expect(words).toBeLessThanOrEqual(300);
+    for (const word of ["combo camilla diván", "tres cuerpos", "premium", "lashista", "camilla con silla y carrito"]) {
       expect(body.toLowerCase()).toContain(word);
     }
     expect(hrefs).toEqual(["/camilla"]);
-    expect(seo.h1).toBe("Combos de camillas para spa, masaje y pestañas");
     expect(seo.altSuffix).toBe("combo de camilla para spa");
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
+  it("3 preguntas frecuentes: qué incluye, medidas y tapizado", () => {
+    expect(seo.faq?.length).toBe(3);
+    const [incluye, medidas, tapizado] = seo.faq!;
+    expect(incluye.question).toContain("incluye");
+    expect(medidas.answer).toContain("cada ficha");
+    expect(medidas.answer).toContain("asesora");
+    expect(tapizado.answer).toContain("al cotizar con la asesora");
+  });
+
   it("sin precios, envío gratis, contraentrega, garantías ni descuentos", () => {
-    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ");
+    const faq = seo.faq!.map((f) => `${f.question} ${f.answer}`).join(" ");
+    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix, faq].join(" ");
     expect(all).not.toMatch(/\$|precio|gratis|contraentrega|garant[ií]a|descuento/i);
+    expect(faq).not.toMatch(/\d/);
   });
 });
 
