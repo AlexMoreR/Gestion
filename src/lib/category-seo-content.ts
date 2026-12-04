@@ -2,6 +2,7 @@
 // Si una categoría está aquí, este texto gana sobre el seoTitle/seoDescription/descripción
 // que se escriba en /admin/categorias: para editarlo hay que cambiar este archivo.
 
+import { GUIA_CAMILLA_SPA_LINK_TEXT, GUIA_CAMILLA_SPA_PATH } from "./guia-camilla-spa";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "./lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
 import type { ProductFaqItem } from "./product-landing";
@@ -125,7 +126,9 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       [
         "Cada camilla tiene garantía de 1 año. Si quieres montar la cabina completa, elige un ",
         { text: "combo de camillas", href: "/combo-de-camillas" },
-        ", que trae silla auxiliar, carrito y escalera. Escríbenos por WhatsApp y te asesoramos.",
+        ", que trae silla auxiliar, carrito y escalera. Si dudas entre un tipo y otro, lee la guía de ",
+        { text: GUIA_CAMILLA_SPA_LINK_TEXT, href: GUIA_CAMILLA_SPA_PATH },
+        ". Escríbenos por WhatsApp y te asesoramos.",
       ],
     ],
     altSuffix: "camilla para spa y masaje",

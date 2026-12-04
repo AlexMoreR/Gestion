@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { FACTORY_POINTS } from "@/lib/factory-points";
+import { GUIA_CAMILLA_SPA_PATH } from "@/lib/guia-camilla-spa";
 import { LASH_CAMILLAS_PATH, pickLashCamillas } from "@/lib/lash-camillas-page";
 import { prisma } from "@/lib/prisma";
 import { buildProductPath } from "@/lib/product-slugs";
@@ -93,6 +94,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
+    // Guía SEO: texto fijo en código, sin lastmod (como las sedes).
+    {
+      url: getSiteUrl(GUIA_CAMILLA_SPA_PATH),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     // Sin lastmod: las tablas de transporte no guardan fecha de cambio.
     {
       url: getSiteUrl("/cobertura"),

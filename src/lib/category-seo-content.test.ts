@@ -160,6 +160,7 @@ describe("textos SEO de /camilla", () => {
       "/camilla/camilla-curva-lashista-cav14",
       "/camilla-para-pestanas",
       "/combo-de-camillas",
+      "/guias/como-elegir-camilla-para-spa",
     ]);
     // Anchor con la frase exacta "combo de camillas" (singular) hacia la categoría.
     const comboLink = seo.paragraphs.flat().find((s) => typeof s !== "string" && s.href === "/combo-de-camillas");
