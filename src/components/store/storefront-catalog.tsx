@@ -692,6 +692,8 @@ export async function StorefrontCatalog({
               {promoItems.map((item, index) => (
                 <div
                   key={`${item}-${index}`}
+                  // Solo la primera copia se lee; las repetidas son de la animación (SEO y lectores de pantalla).
+                  aria-hidden={index < basePromoItems.length ? undefined : true}
                   className="inline-flex h-9 items-center gap-2 border-r border-white/20 px-3 text-[11px] font-semibold text-white md:h-10 md:px-4 md:text-xs"
                 >
                   <span>{item}</span>
