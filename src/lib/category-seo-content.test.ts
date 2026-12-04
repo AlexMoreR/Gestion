@@ -474,3 +474,44 @@ describe("textos SEO de /tocadores-camerino y /sillas-de-barberia", () => {
     }
   });
 });
+
+describe("textos SEO de /recepciones, /salas-de-espera, /vitrinas y /sillas-neumaticas", () => {
+  const casos = [
+    { slug: "recepciones", frase: "recepción para peluquería" },
+    { slug: "salas-de-espera", frase: "sala de espera para peluquería" },
+    { slug: "vitrinas", frase: "vitrina para peluquería" },
+    { slug: "sillas-neumaticas", frase: "silla neumática para peluquería y barbería" },
+  ];
+  const rutas = casos.map((c) => `/${c.slug}`);
+
+  for (const caso of casos) {
+    const seo = getCategorySeoContent(caso.slug)!;
+    const body = seo?.paragraphs.map(categorySeoParagraphText).join(" ") ?? "";
+    const hrefs = seo?.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href])) ?? [];
+
+    it(`${caso.slug}: título, descripción y H1 dentro del largo de Google con la frase buscada`, () => {
+      expect(seo).not.toBeNull();
+      expect(seo.title.length).toBeLessThanOrEqual(60);
+      expect(seo.title.endsWith("| Magilus")).toBe(true);
+      expect(seo.description.length).toBeLessThanOrEqual(155);
+      for (const texto of [seo.title, seo.h1, categorySeoParagraphText(seo.paragraphs[0])]) {
+        expect(texto.toLowerCase()).toContain(caso.frase);
+      }
+    });
+
+    it(`${caso.slug}: texto propio de 120 a 180 palabras con enlaces a las otras 3 y a /sillas-hidraulicas`, () => {
+      const words = body.split(/\s+/).filter(Boolean).length;
+      expect(words).toBeGreaterThanOrEqual(120);
+      expect(words).toBeLessThanOrEqual(180);
+      const esperados = [...rutas.filter((r) => r !== `/${caso.slug}`), "/sillas-hidraulicas"];
+      expect([...hrefs].sort()).toEqual([...esperados].sort());
+    });
+
+    it(`${caso.slug}: sin precios, plazos ni promesas de envío`, () => {
+      const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
+      expect(all).not.toMatch(/\$|toda colombia|\d+\s*(días|semanas)|envío|enviamos|gratis|descuento/);
+      expect(seo.titleWithPrice).toBeUndefined();
+      expect(seo.faq).toBeUndefined();
+    });
+  }
+});

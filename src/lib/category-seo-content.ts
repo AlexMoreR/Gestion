@@ -396,6 +396,112 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
       },
     ],
   },
+  // Tarjeta 13ric542 (mapa SEO v2): las 4 categorías que solo tenían la línea automática.
+  // Enlaces entre ellas y a /sillas-hidraulicas; /muebles-para-salon-de-belleza se agrega cuando exista.
+  recepciones: {
+    title: "Recepción para peluquería y spa, de fábrica | Magilus",
+    description:
+      "Recepción para peluquería, spa y barbería: el mueble que recibe a tus clientes. Fabricantes en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Recepción para peluquería y spa",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de muebles de recepción para peluquerías, spas, barberías y salones de belleza. Una recepción para peluquería es lo primero que ve tu cliente al entrar: ahí lo saludas, agendas sus citas y recibes el pago, y desde la puerta le muestra que tu negocio es ordenado y profesional.",
+      ],
+      [
+        "Un buen mueble de recepción te deja tener a la mano la agenda, el datáfono y los productos que vendes, y deja el resto del salón libre para trabajar. Cada recepción se fabrica en nuestros talleres de Cali y Bogotá, tiene garantía de 1 año y te ayudamos a escoger el color que combine con tu espacio.",
+      ],
+      [
+        "Para completar la entrada de tu salón, mira también nuestras ",
+        { text: "salas de espera", href: "/salas-de-espera" },
+        " y ",
+        { text: "vitrinas", href: "/vitrinas" },
+        ". Para los puestos de trabajo, revisa las ",
+        { text: "sillas hidráulicas", href: "/sillas-hidraulicas" },
+        " y las ",
+        { text: "sillas neumáticas", href: "/sillas-neumaticas" },
+        ". Escríbenos por WhatsApp y te asesoramos en el modelo y la medida.",
+      ],
+    ],
+    altSuffix: "recepción para peluquería y spa",
+  },
+  "salas-de-espera": {
+    title: "Sala de espera para peluquería y spa | Magilus",
+    description:
+      "Sala de espera para peluquería, barbería y spa: sofás para que tus clientes esperen cómodos su turno. Fabricantes en Cali y Bogotá, garantía de 1 año.",
+    h1: "Sala de espera para peluquería",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de salas de espera para peluquerías, barberías, spas y salones de belleza. Una sala de espera para peluquería hace que tus clientes esperen su turno cómodos, sin quedarse de pie junto a los puestos de trabajo, y le da a la entrada de tu salón una imagen acogedora y profesional.",
+      ],
+      [
+        "Una sala bien ubicada deja libres los pasillos y ayuda a que tu clienta se sienta bien atendida desde que llega. Te ayudamos a escoger el modelo y el color del tapizado que combine con tu salón. Cada sala de espera se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+      ],
+      [
+        "Para armar la entrada completa, combínala con una ",
+        { text: "recepción para peluquería", href: "/recepciones" },
+        " y una ",
+        { text: "vitrina", href: "/vitrinas" },
+        " para mostrar tus productos. Para los puestos de trabajo, mira las ",
+        { text: "sillas hidráulicas", href: "/sillas-hidraulicas" },
+        " y las ",
+        { text: "sillas neumáticas", href: "/sillas-neumaticas" },
+        ". Escríbenos por WhatsApp y te asesoramos.",
+      ],
+    ],
+    altSuffix: "sala de espera para peluquería",
+  },
+  vitrinas: {
+    title: "Vitrina para peluquería y salón de belleza | Magilus",
+    description:
+      "Vitrina para peluquería, barbería y spa: muestra a la vista los productos que vendes. Fabricantes en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Vitrina para peluquería y salón de belleza",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de vitrinas para peluquerías, barberías, spas y salones de belleza. Una vitrina para peluquería pone a la vista de tus clientes los productos que vendes, como shampoo, tratamientos, ceras o maquillaje, mientras esperan o pagan, y le da a tu salón una imagen ordenada y profesional.",
+      ],
+      [
+        "Ubicada cerca de la recepción o de la sala de espera, la vitrina deja que el cliente vea los productos y pregunte por ellos. Además, los mantiene limpios, en orden y fáciles de encontrar. Cada vitrina se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+      ],
+      [
+        "Para completar la entrada de tu salón, mira también nuestras ",
+        { text: "recepciones", href: "/recepciones" },
+        " y ",
+        { text: "salas de espera", href: "/salas-de-espera" },
+        ". Para los puestos de trabajo, revisa las ",
+        { text: "sillas hidráulicas", href: "/sillas-hidraulicas" },
+        " y las ",
+        { text: "sillas neumáticas", href: "/sillas-neumaticas" },
+        ". Escríbenos por WhatsApp y te asesoramos en el modelo y la medida.",
+      ],
+    ],
+    altSuffix: "vitrina para peluquería",
+  },
+  "sillas-neumaticas": {
+    title: "Silla neumática para peluquería y barbería | Magilus",
+    description:
+      "Silla neumática para peluquería y barbería: sube y baja a la altura justa. Fabricantes en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Silla neumática para peluquería y barbería",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de sillas neumáticas para peluquerías, barberías, spas y salones de belleza. Una silla neumática para peluquería y barbería sube y baja para poner a tu cliente a la altura justa de cada servicio sin forzar la espalda, y es una opción más sencilla que la silla hidráulica.",
+      ],
+      [
+        "Hay modelos reclinables y te ayudamos a escoger el color del tapizado que combine con tu salón. Las lashistas también la usan para quedar cerca de los ojos de su clienta mientras trabajan. Cada silla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+      ],
+      [
+        "Si buscas una silla con base hidráulica, mira las ",
+        { text: "sillas hidráulicas", href: "/sillas-hidraulicas" },
+        ". Para la entrada de tu salón, revisa nuestras ",
+        { text: "recepciones", href: "/recepciones" },
+        ", ",
+        { text: "salas de espera", href: "/salas-de-espera" },
+        " y ",
+        { text: "vitrinas", href: "/vitrinas" },
+        ". Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
+      ],
+    ],
+    altSuffix: "silla neumática para peluquería y barbería",
+  },
 };
 
 export function getCategorySeoContent(slug: string | null | undefined): CategorySeoContent | null {
