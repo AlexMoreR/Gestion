@@ -161,6 +161,9 @@ describe("textos SEO de /camilla", () => {
       "/camilla-para-pestanas",
       "/combo-de-camillas",
     ]);
+    // Anchor con la frase exacta "combo de camillas" (singular) hacia la categoría.
+    const comboLink = seo.paragraphs.flat().find((s) => typeof s !== "string" && s.href === "/combo-de-camillas");
+    expect(comboLink).toEqual({ text: "combo de camillas", href: "/combo-de-camillas" });
     // Cada ficha enlazada tiene su texto fijo en el código (no es un enlace inventado).
     for (const href of hrefs.filter((h) => h.startsWith("/camilla/"))) {
       expect(getProductSeoContent(href.replace("/camilla/", ""))).not.toBeNull();

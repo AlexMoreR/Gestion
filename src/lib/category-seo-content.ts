@@ -123,9 +123,9 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         ".",
       ],
       [
-        "Cada camilla tiene garantía de 1 año. Si quieres montar la cabina completa, mira los ",
-        { text: "combos de camillas", href: "/combo-de-camillas" },
-        ", que traen silla auxiliar, carrito y escalera. Escríbenos por WhatsApp y te asesoramos.",
+        "Cada camilla tiene garantía de 1 año. Si quieres montar la cabina completa, elige un ",
+        { text: "combo de camillas", href: "/combo-de-camillas" },
+        ", que trae silla auxiliar, carrito y escalera. Escríbenos por WhatsApp y te asesoramos.",
       ],
     ],
     altSuffix: "camilla para spa y masaje",

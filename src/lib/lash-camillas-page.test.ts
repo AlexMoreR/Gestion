@@ -37,7 +37,7 @@ describe("página camilla para pestañas", () => {
     expect(links).toEqual([
       { text: "camilla curva lashista", href: "/camilla/camilla-curva-lashista-cav14" },
       { text: "camillas", href: "/camilla" },
-      { text: "combos de camillas", href: "/combo-de-camillas" },
+      { text: "combo de camillas", href: "/combo-de-camillas" },
     ]);
   });
 });

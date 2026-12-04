@@ -39,8 +39,8 @@ export const LASH_CAMILLAS_SEO: CategorySeoContent = {
     [
       "Cada camilla se hace en nuestros talleres de Cali y Bogotá, con garantía de 1 año y envío gratis a ciudades principales. Compara con todas nuestras ",
       { text: "camillas", href: "/camilla" },
-      " y los ",
-      { text: "combos de camillas", href: "/combo-de-camillas" },
+      " y con cada ",
+      { text: "combo de camillas", href: "/combo-de-camillas" },
       ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
   ],
