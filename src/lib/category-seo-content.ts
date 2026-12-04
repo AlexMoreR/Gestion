@@ -87,31 +87,39 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     altSuffix: "lavacabezas para peluquería",
   },
   camilla: {
-    title: "Camillas para spa e hidráulicas de fábrica | Magilus",
-    titleWithPrice: "Camillas para spa e hidráulicas desde {desde} | Magilus",
+    // Tarjeta ecjeg264 (mapa SEO v2): camilla curva, camillas de madera para spa, con cajones y 3 cuerpos.
+    title: "Camillas de madera para spa y masajes | fábrica | Magilus",
+    // Con precio no cabe la marca en 60 caracteres (peor caso $1.234.000): se quita "| Magilus".
+    titleWithPrice: "Camillas de madera para spa de fábrica desde {desde}",
     description:
-      "Camillas para spa, masaje y estética de fábrica en Cali y Bogotá. Hidráulica con 5 años en el sistema hidráulico. Cotiza por WhatsApp.",
+      "Camilla curva, camilla fija, camilla tres cuerpos y camilla con cajones, de fábrica en Cali y Bogotá. Hidráulica con 5 años en el sistema hidráulico.",
     // El "desde" es el de la camilla más barata, no el de la hidráulica.
     descriptionWithPrice:
-      "Camillas para spa y estética de fábrica en Cali y Bogotá desde {desde}. Hidráulica con 5 años en el sistema hidráulico. Cotiza por WhatsApp.",
-    h1: "Camillas para spa, masaje y estética",
+      "Desde {desde}: camilla curva, camilla fija, camilla tres cuerpos y camilla con cajones, de Cali y Bogotá. Hidráulica: 5 años en el sistema hidráulico.",
+    h1: "Camilla curva, camilla fija, camilla tres cuerpos y camilla con cajones",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de camillas para spa, masaje, estética y pestañas. Una buena camilla le da comodidad a tu clienta durante todo el servicio, te deja trabajar a una altura cómoda sin forzar la espalda y le da a tu cabina una imagen limpia y profesional desde el primer día.",
+        "En Magilus somos una fábrica de camillas de madera para spa, masajes, estética y pestañas, y las hacemos en nuestros talleres de Cali y Bogotá. Una buena camilla le da comodidad a tu clienta durante todo el servicio, te deja trabajar a una altura cómoda sin forzar la espalda y le da a tu cabina una imagen limpia y profesional desde el primer día. Estos son los tipos de camilla que fabricamos.",
       ],
       [
-        "Tenemos varios tipos. La ",
-        { text: "camilla fija de madera", href: "/camilla/camilla-fija-de-madera-con-cajones-cav11" },
-        ", con cajones para guardar toallas y productos, es firme y sencilla para el trabajo de todos los días. La ",
-        { text: "camilla hidráulica", href: "/camilla/camilla-hidraulica-cav16" },
-        " sube y baja para que trabajes a tu altura en masajes y faciales; si buscas camillas hidráulicas, esta tiene 5 años de garantía en el sistema hidráulico. Y la ",
+        "Si buscas una camilla fija o una camilla con cajones, la ",
+        { text: "camilla fija de madera con cajones", href: "/camilla/camilla-fija-de-madera-con-cajones-cav11" },
+        " es firme y estable: como no se pliega, se queda en su lugar sesión tras sesión, y sus cajones guardan toallas, aceites y productos. Es la camilla de madera para spa más sencilla para el trabajo de todos los días.",
+      ],
+      [
+        "Si buscas una camilla tres cuerpos, la ",
+        { text: "camilla hidráulica de tres cuerpos", href: "/camilla/camilla-hidraulica-cav16" },
+        " tiene espaldar y reposapiés ajustables, y sube y baja para que trabajes a tu altura en masajes y faciales. Si buscas camillas hidráulicas o una camilla 3 cuerpos, esta tiene 5 años de garantía en el sistema hidráulico.",
+      ],
+      [
+        "Si buscas una camilla curva, la ",
         { text: "camilla curva lashista", href: "/camilla/camilla-curva-lashista-cav14" },
-        " es la que usan las lashistas para extensiones. Mira también todas nuestras ",
+        " es la que usan las lashistas para extensiones de pestañas. Mira también todas nuestras ",
         { text: LASH_CAMILLAS_LINK_TEXT, href: LASH_CAMILLAS_PATH },
         ".",
       ],
       [
-        "Cada camilla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año. Si quieres montar la cabina completa, mira los ",
+        "Cada camilla tiene garantía de 1 año. Si quieres montar la cabina completa, mira los ",
         { text: "combos de camillas", href: "/combo-de-camillas" },
         ", que traen silla auxiliar, carrito y escalera. Escríbenos por WhatsApp y te asesoramos.",
       ],

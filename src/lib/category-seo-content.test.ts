@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categorySeoParagraphText, fillCategorySeoPrice, getCategorySeoContent } from "./category-seo-content";
 import { LASH_CAMILLAS_SEO } from "./lash-camillas-page";
+import { getProductSeoContent } from "./product-seo-content";
 
 describe("textos SEO de /esmalteros", () => {
   const seo = getCategorySeoContent("esmalteros")!;
@@ -92,26 +93,37 @@ describe("textos SEO de /camilla", () => {
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
-  it("título de máximo 60 caracteres que termina en la marca", () => {
-    expect(seo.title).toBe("Camillas para spa e hidráulicas de fábrica | Magilus");
+  const types = ["camilla curva", "camilla fija", "camilla tres cuerpos", "camilla con cajones"];
+
+  it("título de máximo 60 caracteres con madera para spa, fábrica y la marca", () => {
+    expect(seo.title).toBe("Camillas de madera para spa y masajes | fábrica | Magilus");
+    expect(seo.title).toContain("Camillas de madera para spa y masajes");
+    expect(seo.title).toContain("fábrica");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
   });
 
-  it("descripción de máximo 155 caracteres con las sedes", () => {
+  it("descripción y H1 con los 4 tipos de camilla; descripción de máximo 155 con las sedes", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
     expect(seo.description).toContain("Cali y Bogotá");
+    expect(seo.description).toContain("5 años en el sistema hidráulico");
+    for (const text of [seo.description, seo.descriptionWithPrice!, seo.h1]) {
+      for (const type of types) expect(text.toLowerCase()).toContain(type);
+    }
   });
 
-  it("texto de 150 a 250 palabras con las búsquedas, los enlaces y el cierre", () => {
+  it("texto de 200 a 300 palabras por tipo, con fábrica en Cali y Bogotá, las búsquedas, los enlaces y el cierre", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
-    expect(words).toBeGreaterThanOrEqual(150);
-    expect(words).toBeLessThanOrEqual(250);
+    expect(words).toBeGreaterThanOrEqual(200);
+    expect(words).toBeLessThanOrEqual(300);
     for (const word of [
+      "fábrica de camillas de madera para spa",
+      "Cali y Bogotá",
+      ...types,
+      "camilla 3 cuerpos",
       "camilla fija de madera",
       "camilla hidráulica",
       "camillas hidráulicas",
-      "camilla curva",
       "garantía de 1 año",
       "5 años de garantía en el sistema hidráulico",
     ]) {
@@ -119,6 +131,7 @@ describe("textos SEO de /camilla", () => {
     }
     // "camilla para pestañas" solo como enlace a la colección, no como texto suelto junto a la CAV14.
     expect(body).not.toContain("camilla para pestañas");
+    // CAV16 es la camilla hidráulica de 3 cuerpos (ver product-seo-content.ts): es la ficha de "tres cuerpos".
     expect(hrefs).toEqual([
       "/camilla/camilla-fija-de-madera-con-cajones-cav11",
       "/camilla/camilla-hidraulica-cav16",
@@ -126,7 +139,11 @@ describe("textos SEO de /camilla", () => {
       "/camilla-para-pestanas",
       "/combo-de-camillas",
     ]);
-    expect(seo.h1).toBe("Camillas para spa, masaje y estética");
+    // Cada ficha enlazada tiene su texto fijo en el código (no es un enlace inventado).
+    for (const href of hrefs.filter((h) => h.startsWith("/camilla/"))) {
+      expect(getProductSeoContent(href.replace("/camilla/", ""))).not.toBeNull();
+    }
+    expect(seo.h1).toBe("Camilla curva, camilla fija, camilla tres cuerpos y camilla con cajones");
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
