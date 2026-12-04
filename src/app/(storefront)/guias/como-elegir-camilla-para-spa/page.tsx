@@ -55,6 +55,8 @@ export default async function GuiaCamillaSpaPage() {
   const whatsAppHref = await buildStorefrontQuoteWhatsAppHref(brandName, "Guía camilla para spa");
   const url = getSiteUrl(guia.path);
   const home = getSiteUrl("/");
+  // Con nombre: la organización completa solo está en el inicio, y Article pide autor con nombre.
+  const organization = { "@type": "Organization", "@id": `${home}#organization`, name: brandName, url: home };
 
   const schema = {
     "@context": "https://schema.org",
@@ -69,8 +71,8 @@ export default async function GuiaCamillaSpaPage() {
         image: getSiteUrl(siteConfig.ogImagePath),
         datePublished: guia.datePublished,
         inLanguage: "es-CO",
-        author: { "@id": `${home}#organization` },
-        publisher: { "@id": `${home}#organization` },
+        author: organization,
+        publisher: organization,
       },
       buildBreadcrumbList(home, [
         { name: "Inicio", path: "/" },
