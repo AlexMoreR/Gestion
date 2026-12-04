@@ -22,14 +22,22 @@ describe("textos SEO de /esmalteros", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título de máximo 60 caracteres que termina en la marca", () => {
-    expect(seo.title).toBe("Esmalteros de madera y de pared, de fábrica | Magilus");
+    expect(seo.title).toBe("Esmaltero de madera y de pared, de fábrica | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
   });
 
   it("descripción de máximo 155 caracteres con los tipos, las sedes y la garantía", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    for (const word of ["esmaltero de pared", "de pie", "con cajones", "Cali y Bogotá", "garantía de 1 año"]) {
+    for (const word of [
+      "esmaltero de madera",
+      "esmaltero de pared",
+      "esmaltero de uñas",
+      "de pie",
+      "con cajones",
+      "Cali y Bogotá",
+      "garantía de 1 año",
+    ]) {
       expect(seo.description.toLowerCase()).toContain(word.toLowerCase());
     }
   });
@@ -46,16 +54,17 @@ describe("textos SEO de /esmalteros", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(150);
     expect(words).toBeLessThanOrEqual(250);
-    for (const word of ["esmaltero", "esmaltero de pared", "organizador de esmaltes"]) {
+    for (const word of ["esmaltero de madera", "esmaltero de pared", "esmaltero de uñas", "organizador de esmaltes"]) {
       expect(body.toLowerCase()).toContain(word);
     }
     expect(hrefs).toEqual(["/mesa-manicura", "/tarimas-pedicure"]);
-    expect(seo.h1).toBe("Esmalteros de madera para uñas");
+    expect(seo.h1).toBe("Esmaltero de madera: de pared, de pie y de uñas");
+    for (const text of [seo.title, seo.h1]) expect(text.toLowerCase()).toContain("esmaltero de madera");
   });
 
   it("sin precios escritos a mano y sin prometer envío a toda Colombia", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
-    expect(all).not.toMatch(/\$|toda colombia/);
+    expect(all).not.toMatch(/\$|descuento|toda colombia/);
     expect(body).toContain("Enviamos gratis a ciudades principales");
     expect(seo.faq).toHaveLength(3);
   });
@@ -278,17 +287,31 @@ describe("textos SEO de /mesa-manicura", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título y descripción dentro del largo de Google", () => {
-    expect(seo.title).toBe("Mesa de manicura de fábrica en Cali y Bogotá | Magilus");
-    expect(seo.title.startsWith("Mesa de manicura")).toBe(true);
+    expect(seo.title).toBe("Mesa manicura, mesa para manicure y de uñas | Magilus");
+    expect(seo.title.startsWith("Mesa manicura")).toBe(true);
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    expect(seo.h1).toBe("Mesas de manicura de fábrica");
+    expect(seo.h1).toBe("Mesa manicura: mesa para manicure y mesa de uñas");
   });
 
-  it("texto de 120 a 200 palabras con las búsquedas, los enlaces y el cierre", () => {
+  it("las tres formas de búsqueda en el título o el H1, y en la descripción", () => {
+    const head = `${seo.title} ${seo.h1}`.toLowerCase();
+    for (const word of ["mesa manicura", "mesa para manicure", "mesa de uñas"]) {
+      expect(head).toContain(word);
+      expect(seo.description.toLowerCase()).toContain(word);
+    }
+  });
+
+  it("primer párrafo con 'mesa manicura sencilla' y 'mesa para manicure en Cali'", () => {
+    const p1 = categorySeoParagraphText(seo.paragraphs[0]).toLowerCase();
+    expect(p1).toContain("mesa manicura sencilla");
+    expect(p1).toContain("mesa para manicure en cali");
+  });
+
+  it("texto de 150 a 250 palabras con las búsquedas, los enlaces y el cierre", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
-    expect(words).toBeGreaterThanOrEqual(120);
-    expect(words).toBeLessThanOrEqual(200);
+    expect(words).toBeGreaterThanOrEqual(150);
+    expect(words).toBeLessThanOrEqual(250);
     for (const word of ["mesa de manicura", "mesa manicura", "mesa para uñas", "mesa manicurista"]) {
       expect(body.toLowerCase()).toContain(word);
     }
@@ -316,14 +339,14 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
 
   it("con precio pone el 'desde' en el title y la descripción", () => {
     const meta = fillCategorySeoPrice(seo, price);
-    expect(meta.title).toBe("Mesa de manicura de fábrica desde $1.234.000 | Magilus");
+    expect(meta.title).toBe("Mesa manicura y para manicure desde $1.234.000 | Magilus");
     expect(meta.description).toBe(
-      "Mesa de manicura y mesa para uñas de fábrica desde $1.234.000, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+      "Mesa manicura, mesa para manicure y mesa de uñas de fábrica desde $1.234.000. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
     );
   });
 
   it("un precio con '$' y dígitos no se lee como patrón de replace", () => {
-    expect(fillCategorySeoPrice(seo, "$1$&$$").title).toBe("Mesa de manicura de fábrica desde $1$&$$ | Magilus");
+    expect(fillCategorySeoPrice(seo, "$1$&$$").title).toBe("Mesa manicura y para manicure desde $1$&$$ | Magilus");
   });
 
   it("sin precio usa la versión sin precio, sin marca ni 'desde'", () => {

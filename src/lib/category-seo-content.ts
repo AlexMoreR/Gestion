@@ -32,23 +32,23 @@ export type CategorySeoPage = Omit<CategorySeoContent, "title" | "description"> 
 
 const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
   esmalteros: {
-    title: "Esmalteros de madera y de pared, de fábrica | Magilus",
-    titleWithPrice: "Esmalteros de madera y de pared desde {desde} | Magilus",
+    title: "Esmaltero de madera y de pared, de fábrica | Magilus",
+    titleWithPrice: "Esmaltero de madera y de pared desde {desde} | Magilus",
     description:
-      "Esmaltero de pared, de pie o con cajones, de fábrica. Hechos en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+      "Esmaltero de madera de fábrica: esmaltero de pared, de pie o con cajones, tu esmaltero de uñas. Cali y Bogotá, garantía de 1 año.",
     descriptionWithPrice:
-      "Esmaltero de pared, de pie o con cajones, de fábrica desde {desde}. Hechos en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
-    h1: "Esmalteros de madera para uñas",
+      "Esmaltero de madera desde {desde}: esmaltero de pared, de pie o con cajones, tu esmaltero de uñas. Cali y Bogotá, garantía de 1 año.",
+    h1: "Esmaltero de madera: de pared, de pie y de uñas",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de esmalteros de madera para salones de uñas, spas y manicuristas independientes: esmalteros modernos, desde el esmaltero de pared hasta el de pie. Un esmaltero bien ubicado mantiene los esmaltes a la vista, ordenados por color y al alcance de la mano mientras atiendes a tu clienta, y le da a tu salón una imagen limpia y profesional.",
+        "En Magilus somos fabricantes de esmalteros de madera para salones de uñas, spas y manicuristas independientes: esmalteros modernos, desde el esmaltero de pared hasta el de pie. Un esmaltero de madera bien ubicado mantiene los esmaltes a la vista, ordenados por color y al alcance de la mano mientras atiendes a tu clienta, y le da a tu salón una imagen limpia y profesional.",
       ],
       [
-        "Hacemos varios tipos: el esmaltero de pared, que ahorra espacio y convierte una pared en vitrina de colores; el esmaltero de pie, que puedes mover donde lo necesites; y el esmaltero con cajones, que además guarda limas, removedor y herramientas. El de pared sirve como organizador de esmaltes de pared, y todos se fabrican en madera en Cali y Bogotá.",
+        "Hacemos varios tipos: el esmaltero de pared, que ahorra espacio y convierte una pared en vitrina de colores; el esmaltero de pie, que puedes mover donde lo necesites; y el esmaltero con cajones, que además guarda limas, removedor y herramientas. El de pared sirve como organizador de esmaltes de pared, y cualquiera de ellos funciona como esmaltero de uñas en tu puesto de manicure. Todos se fabrican en madera en Cali y Bogotá.",
       ],
       [
         "Enviamos gratis a ciudades principales y cada esmaltero tiene garantía de 1 año. Si estás armando tu salón, combínalo con una ",
-        { text: "mesa de manicura", href: "/mesa-manicura" },
+        { text: "mesa manicura", href: "/mesa-manicura" },
         " y una ",
         { text: "tarima de pedicure", href: "/tarimas-pedicure" },
         " para tener todo el puesto de trabajo a juego. Escríbenos por WhatsApp y te asesoramos en el modelo, el tamaño y el color.",
@@ -57,15 +57,15 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     altSuffix: "organizador de esmaltes para salón de uñas",
     faq: [
       {
-        question: "¿De qué material son los esmalteros?",
-        answer: "Se fabrican en madera en nuestros talleres de Cali y Bogotá. Pregúntale a la asesora los colores disponibles.",
+        question: "¿De qué material es el esmaltero de madera?",
+        answer: "Se fabrica en madera en nuestros talleres de Cali y Bogotá. Pregúntale a la asesora los colores disponibles.",
       },
       {
-        question: "¿Cuántos esmaltes caben y qué medidas tiene?",
+        question: "¿Cuántos esmaltes caben en un esmaltero de pared?",
         answer: "Depende del modelo: las medidas están en cada ficha. Si no aparecen, pregúntale a la asesora.",
       },
       {
-        question: "¿Tiene garantía y envío?",
+        question: "¿El esmaltero de uñas tiene garantía y envío?",
         answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
       },
     ],
@@ -230,25 +230,25 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     ],
   },
   "mesa-manicura": {
-    title: "Mesa de manicura de fábrica en Cali y Bogotá | Magilus",
-    titleWithPrice: "Mesa de manicura de fábrica desde {desde} | Magilus",
+    title: "Mesa manicura, mesa para manicure y de uñas | Magilus",
+    titleWithPrice: "Mesa manicura y para manicure desde {desde} | Magilus",
     description:
-      "Mesa de manicura y mesa para uñas de fábrica, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+      "Mesa manicura, mesa para manicure y mesa de uñas de fábrica, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
     descriptionWithPrice:
-      "Mesa de manicura y mesa para uñas de fábrica desde {desde}, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
-    h1: "Mesas de manicura de fábrica",
+      "Mesa manicura, mesa para manicure y mesa de uñas de fábrica desde {desde}. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Mesa manicura: mesa para manicure y mesa de uñas",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de mesas de manicura para salones de uñas, spas y manicuristas independientes. Una buena mesa manicura te deja trabajar con todo a la mano, le da a tu clienta un lugar cómodo para apoyar las manos y le da a tu salón una imagen ordenada y profesional.",
+        "En Magilus somos fabricantes de mesas de manicura para salones de uñas, spas y manicuristas independientes. Si buscas una mesa manicura sencilla para empezar o una mesa para manicure en Cali o Bogotá que se vea profesional, aquí la encuentras de fábrica. Una buena mesa manicura te deja trabajar con todo a la mano, le da a tu clienta un lugar cómodo para apoyar las manos y le da a tu salón una imagen ordenada.",
       ],
       [
         "Tenemos varios modelos de mesa para uñas, algunos con esmaltero para tener los colores a la vista. Si buscas una mesa manicurista que se vea profesional desde el primer día, mira la ",
         { text: "mesa de manicura con doble esmaltero", href: "/mesa-manicura/mesa-manicura-mmv10" },
-        ". Al elegir, fíjate en las medidas de la tabla (están en cada ficha), en cuánto espacio tienes y en si necesitas cajones para limas y herramientas. El precio de cada mesa de manicura está en su ficha.",
+        ". Al elegir tu mesa de uñas, fíjate en las medidas de la tabla (están en cada ficha), en cuánto espacio tienes y en si necesitas cajones para limas y herramientas. El precio de cada mesa de manicura está en su ficha.",
       ],
       [
-        "Cada mesa se hace en nuestros talleres de Cali y Bogotá, con envío gratis a ciudades principales y garantía de 1 año. Para completar el puesto, mira también los ",
-        { text: "esmalteros", href: "/esmalteros" },
+        "Cada mesa se hace en nuestros talleres de Cali y Bogotá, con envío gratis a ciudades principales y garantía de 1 año. Para completar el puesto, mira también el ",
+        { text: "esmaltero de madera", href: "/esmalteros" },
         ", las ",
         { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
         " y los ",
@@ -261,17 +261,17 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     altSuffix: "mesa de manicura para salón de uñas",
     faq: [
       {
-        question: "¿Qué medidas tiene una mesa de manicura?",
+        question: "¿Qué medidas tiene una mesa manicura?",
         answer:
           "Cada modelo tiene sus medidas en su ficha. Mide tu espacio y compáralas; si falta una medida, pregúntale a la asesora.",
       },
       {
-        question: "¿La mesa trae esmaltero?",
+        question: "¿La mesa para manicure trae esmaltero?",
         answer:
           "Algunos modelos sí, como la mesa de manicura con doble esmaltero. En la ficha de cada mesa ves si lo trae.",
       },
       {
-        question: "¿Qué garantía y envío tiene?",
+        question: "¿Qué garantía y envío tiene la mesa de uñas?",
         answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
       },
     ],
