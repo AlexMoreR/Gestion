@@ -263,6 +263,32 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     ],
     altSuffix: "carrito auxiliar para peluquería y barbería",
   },
+  "sillas-hidraulicas": {
+    title: "Silla hidráulica para peluquería y barbería | Magilus",
+    description:
+      "Sillas hidráulicas para peluquería y barbería: base hidráulica que sube, baja y gira, y tapizado cómodo. Fabricantes en Cali y Bogotá.",
+    h1: "Sillas hidráulicas para peluquería y barbería",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de sillas hidráulicas para peluquerías, barberías y salones de belleza. Una silla hidráulica para peluquería te deja poner a tu cliente a la altura justa para cortar, peinar o aplicar color sin forzar la espalda, y le da a tu puesto de trabajo una imagen ordenada y profesional.",
+      ],
+      [
+        "La base hidráulica sube, baja y gira, así trabajas alrededor de tu cliente sin pedirle que se mueva. El tapizado es cómodo para quien se sienta y se escoge en el color que combine con tu salón. Mira nuestros modelos HIDRAU y escoge el que mejor se adapte a tu espacio; cada silla se fabrica en nuestros talleres de Cali y Bogotá.",
+      ],
+      [
+        "Si tu negocio es una barbería, mira también nuestras ",
+        { text: "sillas de barbería", href: "/sillas-de-barberia" },
+        "; si buscas una opción más sencilla, las ",
+        { text: "sillas neumáticas", href: "/sillas-neumaticas" },
+        ". Para cambiar una base o una pieza, revisa ",
+        { text: "herrajes y partes", href: "/herrajes-y-partes" },
+        ", y completa el puesto con un ",
+        { text: "tocador camerino", href: "/tocadores-camerino" },
+        ". Escríbenos por WhatsApp y te asesoramos.",
+      ],
+    ],
+    altSuffix: "silla hidráulica para peluquería y barbería",
+  },
 };
 
 export function getCategorySeoContent(slug: string | null | undefined): CategorySeoContent | null {

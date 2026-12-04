@@ -336,3 +336,40 @@ describe("textos SEO de /auxiliares-de-peluqueria", () => {
     expect(all).not.toMatch(/\$|precio|gratis|descuento/);
   });
 });
+
+describe("textos SEO de /sillas-hidraulicas", () => {
+  const seo = getCategorySeoContent("sillas-hidraulicas")!;
+  const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
+  const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
+
+  it("existe el texto fijo", () => {
+    expect(seo).not.toBeNull();
+  });
+
+  it("título, descripción y H1 dentro del largo de Google, con tildes", () => {
+    expect(seo.title.length).toBeLessThanOrEqual(60);
+    expect(seo.title.startsWith("Silla hidráulica para peluquería y barbería")).toBe(true);
+    expect(seo.title.endsWith("| Magilus")).toBe(true);
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    expect(seo.description).toContain("hidráulica");
+    expect(seo.h1).toBe("Sillas hidráulicas para peluquería y barbería");
+  });
+
+  it("texto de 120 a 200 palabras con las búsquedas, los enlaces y el cierre", () => {
+    const words = body.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThanOrEqual(120);
+    expect(words).toBeLessThanOrEqual(200);
+    for (const word of ["base hidráulica", "tapizado", "HIDRAU", "silla hidráulica para peluquería"]) {
+      expect(body).toContain(word);
+    }
+    expect(hrefs).toEqual(["/sillas-de-barberia", "/sillas-neumaticas", "/herrajes-y-partes", "/tocadores-camerino"]);
+    expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
+  });
+
+  it("sin precios ni promesas de envío", () => {
+    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
+    expect(all).not.toMatch(/\$|gratis|envío|envio|precio/);
+    expect(seo.titleWithPrice).toBeUndefined();
+    expect(seo.faq).toBeUndefined();
+  });
+});
