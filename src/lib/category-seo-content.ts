@@ -86,6 +86,27 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     ],
     altSuffix: "lavacabezas para peluquería",
   },
+  "lavacabezas-en-porcelana": {
+    // Tarjeta t9oao72x: texto propio con "lavacabezas para peluquería", par de /lavacabezas-fibra-de-vidrio.
+    title: "Lavacabezas para peluquería en porcelana | Magilus",
+    description:
+      "Lavacabezas en porcelana para peluquería y barbería: poceta brillante y fácil de limpiar, con silla apoltronada. Fabricantes en Cali y Bogotá.",
+    h1: "Lavacabezas para peluquería en porcelana",
+    paragraphs: [
+      [
+        "En Magilus fabricamos lavacabezas en porcelana para peluquerías, barberías y salones de belleza. Un lavacabezas para peluquería es el puesto donde tu clienta se recuesta para el lavado, el tinte o el tratamiento, así que tiene que ser cómodo para ella y práctico para ti. Si buscas un puesto de lavado que se vea elegante y dure años de trabajo diario, el lavacabezas en porcelana es una muy buena opción.",
+      ],
+      [
+        "¿Porcelana o fibra? La poceta de porcelana es más pesada y brillante que una de fibra: se queda firme en su lugar, no se raya con facilidad y se limpia rápido después de cada servicio. Por eso le da al salón una imagen más fina. La silla apoltronada, con su espaldar y su asiento acolchados, hace que tu clienta descanse la cabeza y la espalda sin molestias mientras le lavas el cabello. Te ayudamos a escoger el color de la tapicería para que combine con tu salón.",
+      ],
+      [
+        "Si prefieres un puesto de lavado más liviano, mira también nuestros ",
+        { text: "lavacabezas en fibra de vidrio", href: "/lavacabezas-fibra-de-vidrio" },
+        ". Cuéntanos cómo es tu espacio y cuántos puestos de lavado necesitas. Escríbenos por WhatsApp y te asesoramos.",
+      ],
+    ],
+    altSuffix: "lavacabezas para peluquería en porcelana",
+  },
   camilla: {
     // Tarjeta ecjeg264 (mapa SEO v2): camilla curva, camillas de madera para spa, con cajones y 3 cuerpos.
     title: "Camillas de madera para spa y masajes | fábrica | Magilus",
