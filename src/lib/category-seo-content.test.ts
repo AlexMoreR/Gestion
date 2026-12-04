@@ -398,3 +398,62 @@ describe("textos SEO de /sillas-hidraulicas", () => {
     expect(seo.faq).toBeUndefined();
   });
 });
+
+describe("textos SEO de /tocadores-camerino y /sillas-de-barberia", () => {
+  const casos = [
+    {
+      slug: "tocadores-camerino",
+      enTituloYH1: ["tocador para peluquería"],
+      enTexto: ["tocador flotante", "con espejo", "Hollywood con luces"],
+      hrefs: ["/sillas-hidraulicas", "/sillas-de-barberia", "/auxiliares-de-peluqueria"],
+    },
+    {
+      slug: "sillas-de-barberia",
+      enTituloYH1: [],
+      enTexto: ["hidráulica", "reclinable", "base"],
+      hrefs: ["/sillas-hidraulicas", "/herrajes-y-partes", "/tocadores-camerino"],
+    },
+  ];
+
+  for (const caso of casos) {
+    const seo = getCategorySeoContent(caso.slug)!;
+    const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
+    const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
+
+    it(`${caso.slug}: título, descripción y H1 dentro del largo de Google`, () => {
+      expect(seo.title.length).toBeLessThanOrEqual(60);
+      expect(seo.title.endsWith("| Magilus")).toBe(true);
+      expect(seo.description.length).toBeLessThanOrEqual(155);
+      for (const frase of caso.enTituloYH1) {
+        expect(seo.title.toLowerCase()).toContain(frase);
+        expect(seo.h1.toLowerCase()).toContain(frase);
+      }
+    });
+
+    it(`${caso.slug}: texto propio de 150 a 250 palabras con las búsquedas y los enlaces`, () => {
+      const words = body.split(/\s+/).filter(Boolean).length;
+      expect(words).toBeGreaterThanOrEqual(150);
+      expect(words).toBeLessThanOrEqual(250);
+      for (const frase of caso.enTexto) expect(body).toContain(frase);
+      expect(body.toLowerCase()).not.toContain("sillas barberas");
+      expect(hrefs).toEqual(caso.hrefs);
+      expect(seo.faq).toHaveLength(3);
+    });
+
+    it(`${caso.slug}: sin precios ni promesas nuevas`, () => {
+      const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix, ...(seo.faq ?? []).map((f) => `${f.question} ${f.answer ?? ""}`)]
+        .join(" ")
+        .toLowerCase();
+      expect(all).not.toMatch(/\$|toda colombia|gratis|precio|descuento/);
+      expect(seo.titleWithPrice).toBeUndefined();
+    });
+  }
+
+  it("sillas-de-barberia: «silla de barbería» y «silla de barbero» en título y H1", () => {
+    const seo = getCategorySeoContent("sillas-de-barberia")!;
+    for (const frase of ["silla de barbería", "silla de barbero"]) {
+      expect(seo.title.toLowerCase()).toContain(frase);
+      expect(seo.h1.toLowerCase()).toContain(frase);
+    }
+  });
+});

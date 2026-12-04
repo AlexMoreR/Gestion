@@ -312,6 +312,82 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     ],
     altSuffix: "silla hidráulica para peluquería y barbería",
   },
+  "tocadores-camerino": {
+    title: "Tocador para peluquería: flotante y con espejo | Magilus",
+    description:
+      "Tocador para peluquería flotante o con espejo, para tu salón o barbería. Fabricantes en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Tocador para peluquería y camerino",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de tocadores para peluquerías, barberías y salones de belleza. Un buen tocador para peluquería es el centro de cada puesto de trabajo: ahí tu cliente se mira mientras la atiendes y tú tienes a la mano los productos y las herramientas. Además, le da a tu salón una imagen ordenada y profesional.",
+      ],
+      [
+        "Hay varios estilos: el tocador flotante, que va fijo a la pared y deja libre el piso para limpiar y mover la silla; el tocador con espejo grande, que hace ver el salón más amplio; y el tocador camerino, pensado para maquillaje y peinados. Si buscas un tocador Hollywood con luces, escríbenos y te contamos qué modelos tenemos hoy. Cada tocador se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+      ],
+      [
+        "Para armar el puesto completo, combínalo con una ",
+        { text: "silla hidráulica", href: "/sillas-hidraulicas" },
+        " o una ",
+        { text: "silla de barbería", href: "/sillas-de-barberia" },
+        ", y con un ",
+        { text: "carrito auxiliar", href: "/auxiliares-de-peluqueria" },
+        " para tener todo ordenado. Escríbenos por WhatsApp y te asesoramos en el modelo, la medida y el color.",
+      ],
+    ],
+    altSuffix: "tocador para peluquería con espejo",
+    faq: [
+      {
+        question: "¿El tocador trae espejo?",
+        answer: "Depende del modelo. Pregúntale a la asesora por WhatsApp cuáles traen espejo y sus medidas.",
+      },
+      {
+        question: "¿Se puede instalar en la pared?",
+        answer: "El tocador flotante va fijo a la pared. Pregúntale a la asesora cómo se instala el modelo que te interesa.",
+      },
+      {
+        question: "¿Qué garantía tiene?",
+        answer: "1 año de garantía. Cada tocador se fabrica en nuestros talleres de Cali y Bogotá.",
+      },
+    ],
+  },
+  "sillas-de-barberia": {
+    title: "Silla de barbería y silla de barbero de fábrica | Magilus",
+    description:
+      "Silla de barbería hidráulica, con base firme y tapizado cómodo. Fabricantes en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    h1: "Silla de barbería: la silla de barbero de fábrica",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de sillas de barbería para barberías, peluquerías y salones de belleza. Una buena silla de barbero le da a tu cliente comodidad durante el corte y el arreglo de barba, y a ti te deja trabajar a la altura correcta sin forzar la espalda. Es lo primero que se ve al entrar, por eso le da a tu barbería una imagen seria y profesional.",
+      ],
+      [
+        "La silla de barbería hidráulica sube, baja y gira, así acomodas a cada cliente sin que se levante. Los modelos reclinables bajan el espaldar para el afeitado y el arreglo de barba, y la base firme mantiene la silla estable mientras trabajas. El tapizado es cómodo y se escoge en el color que combine con tu local. Cada silla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+      ],
+      [
+        "Si buscas más opciones para tu salón, mira también nuestras ",
+        { text: "sillas hidráulicas", href: "/sillas-hidraulicas" },
+        " para peluquería. Para cambiar una base o una pieza, revisa ",
+        { text: "herrajes y partes", href: "/herrajes-y-partes" },
+        ", y completa el puesto con un ",
+        { text: "tocador para peluquería", href: "/tocadores-camerino" },
+        ". Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
+      ],
+    ],
+    altSuffix: "silla de barbería para barbero",
+    faq: [
+      {
+        question: "¿La silla de barbero es reclinable?",
+        answer: "Depende del modelo. Pregúntale a la asesora por WhatsApp cuáles se reclinan.",
+      },
+      {
+        question: "¿Puedo escoger el color del tapizado?",
+        answer: "Sí. Pregúntale a la asesora los colores disponibles para el modelo que te interesa.",
+      },
+      {
+        question: "¿Qué garantía tiene?",
+        answer: "1 año de garantía. Cada silla se fabrica en nuestros talleres de Cali y Bogotá.",
+      },
+    ],
+  },
 };
 
 export function getCategorySeoContent(slug: string | null | undefined): CategorySeoContent | null {
