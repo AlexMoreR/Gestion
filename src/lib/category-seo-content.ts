@@ -141,13 +141,13 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoContent> = {
     h1: "Combo de camilla para spa, camilla y silla",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de camillas y armamos cada combo camilla para spa para que montes tu cabina de masaje, estética o pestañas de una sola vez. Si buscas un combo de camillas para estética o un combo camilla pestañas para tu estudio de lashista, aquí encuentras las piezas que usas todos los días, del mismo color y acabado, para que tu espacio se vea ordenado y profesional desde el primer día.",
+        "En Magilus somos fabricantes de camillas y armamos cada combo camilla para spa para que montes tu cabina de masaje, estética o pestañas de una sola vez. Si buscas un combo de camillas para estética o un combo camilla pestañas para tu cabina, aquí encuentras las piezas que usas todos los días, del mismo color y acabado, para que tu espacio se vea ordenado y profesional desde el primer día.",
       ],
       [
         "Tenemos varios modelos. El Combo Camilla Diván trae camilla fija, silla auxiliar giratoria, escalerilla de dos pasos y carrito auxiliar de tres niveles. El Combo Camilla Tres Cuerpos suma camilla de tres cuerpos, silla auxiliar, escalera de un paso y carrito auxiliar. El combo de camilla 3 cuerpos + silla + carrito + escalera es la camilla con silla y carrito más completa para empezar a trabajar. El Combo Camilla Premium lleva camilla de tres cuerpos, silla flor con base araña, carrito auxiliar y escalera de dos pasos. Y el Combo Camilla Lashista, pensado como camilla lashista para extensiones de pestañas, trae camilla, silla auxiliar y carrito.",
       ],
       [
-        "Comprar el combo completo te ahorra buscar cada pieza por separado y te asegura que la camilla, la silla y el carrito combinen entre sí. Con la silla auxiliar trabajas sentada a la altura de tu clienta, el carrito te deja a la mano cremas, toallas y herramientas, y la escalera le ayuda a tu clienta a subir a la camilla con comodidad. El color y el tapizado los eliges con la asesora al cotizar.",
+        "Cada combo se arma con piezas del mismo color y acabado, así la camilla, la silla, el carrito y la escalera se ven como un solo conjunto en tu cabina de spa, masaje, estética o pestañas. Escoge el modelo según las piezas que trae: el Diván con camilla fija y escalerilla de dos pasos, el Tres Cuerpos con escalera de un paso, el Premium con silla flor con base araña, o el Lashista con camilla, silla auxiliar y carrito. El color y el tapizado los eliges con la asesora al cotizar.",
       ],
       [
         "Todos se fabrican en Cali y Bogotá. Si solo necesitas la camilla, mira nuestras ",
