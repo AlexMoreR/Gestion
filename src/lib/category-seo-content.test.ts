@@ -151,8 +151,9 @@ describe("textos SEO de /camilla", () => {
     ]) {
       expect(body).toContain(word);
     }
-    // "camilla para pestañas" solo como enlace a la colección, no como texto suelto junto a la CAV14.
-    expect(body).not.toContain("camilla para pestañas");
+    // "camilla para pestañas" solo una vez: el enlace "camilla para pestañas curva" a la colección.
+    expect(body.split("camilla para pestañas").length - 1).toBe(1);
+    expect(seo.paragraphs.flat()).toContainEqual({ text: "camilla para pestañas curva", href: "/camilla-para-pestanas" });
     // CAV16 es la camilla hidráulica de 3 cuerpos (ver product-seo-content.ts): es la ficha de "tres cuerpos".
     expect(hrefs).toEqual([
       "/camilla/camilla-fija-de-madera-con-cajones-cav11",
@@ -225,7 +226,8 @@ describe("textos SEO de /combo-de-camillas", () => {
     for (const word of ["combo camilla diván", "tres cuerpos", "premium", "lashista", "camilla con silla y carrito"]) {
       expect(body.toLowerCase()).toContain(word);
     }
-    expect(hrefs).toEqual(["/camilla"]);
+    expect(hrefs).toEqual(["/camilla", "/camilla-para-pestanas"]);
+    expect(seo.paragraphs.flat()).toContainEqual({ text: "camilla para pestañas curva", href: "/camilla-para-pestanas" });
     expect(seo.altSuffix).toBe("combo de camilla para spa");
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
@@ -380,6 +382,11 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
       const noPrice = fillCategorySeoPrice(page, null);
       expect(`${noPrice.title} ${noPrice.description}`).not.toMatch(/\{desde\}|desde \$/);
       expect(page.faq).toHaveLength(3);
+    }
+    // /camilla-para-pestanas: "pestañas" y "curva" en el título con y sin precio.
+    for (const title of [LASH_CAMILLAS_SEO.title, fillCategorySeoPrice(LASH_CAMILLAS_SEO, price).title]) {
+      expect(title).toContain("pestañas");
+      expect(title).toContain("curva");
     }
   });
 });

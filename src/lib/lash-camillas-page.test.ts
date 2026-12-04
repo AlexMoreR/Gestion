@@ -40,4 +40,32 @@ describe("página camilla para pestañas", () => {
       { text: "combo de camillas", href: "/combo-de-camillas" },
     ]);
   });
+
+  it("descripción, H1 y primer párrafo con las búsquedas del mapa v2", () => {
+    const { description, descriptionWithPrice, h1, paragraphs } = LASH_CAMILLAS_SEO;
+    expect(descriptionWithPrice!.replace("{desde}", "$1.234.000").length).toBeLessThanOrEqual(155);
+    const both = `${description} ${descriptionWithPrice}`;
+    for (const word of ["camilla pestañas curva", "camilla curva lashista", "silla camilla para pestañas", "cama lashista curva"]) {
+      expect(both.toLowerCase()).toContain(word);
+    }
+    expect(h1.toLowerCase()).toContain("camilla curva para pestañas");
+    const p1 = categorySeoParagraphText(paragraphs[0]);
+    expect(p1).toContain("camilla lashista");
+    expect(p1).toContain("silla camilla");
+  });
+
+  it("texto de 150 a 250 palabras, en singular y plural, y 3 preguntas: medidas, acabados y garantía", () => {
+    const body = LASH_CAMILLAS_SEO.paragraphs.map(categorySeoParagraphText).join(" ");
+    const words = body.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThanOrEqual(150);
+    expect(words).toBeLessThanOrEqual(250);
+    expect(body).toContain("camillas para pestañas");
+    const faq = LASH_CAMILLAS_SEO.faq!;
+    expect(faq).toHaveLength(3);
+    expect(faq[0].question).toContain("medidas");
+    expect(faq[0].answer).toContain("ficha");
+    expect(faq[1].question).toContain("acabados");
+    expect(faq[1].answer).toContain("asesora");
+    expect(faq[2].answer).toContain("1 año");
+  });
 });

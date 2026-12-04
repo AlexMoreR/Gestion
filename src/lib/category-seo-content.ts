@@ -3,7 +3,7 @@
 // que se escriba en /admin/categorias: para editarlo hay que cambiar este archivo.
 
 import { GUIA_CAMILLA_SPA_LINK_TEXT, GUIA_CAMILLA_SPA_PATH } from "./guia-camilla-spa";
-import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "./lash-camillas-page";
+import { LASH_CAMILLAS_PATH } from "./lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
 import type { ProductFaqItem } from "./product-landing";
 
@@ -119,8 +119,8 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       [
         "Si buscas una camilla curva, la ",
         { text: "camilla curva lashista", href: "/camilla/camilla-curva-lashista-cav14" },
-        " es la que usan las lashistas para extensiones de pestañas. Mira también todas nuestras ",
-        { text: LASH_CAMILLAS_LINK_TEXT, href: LASH_CAMILLAS_PATH },
+        " es la que usan las lashistas para extensiones de pestañas. Mira todos los modelos en ",
+        { text: "camilla para pestañas curva", href: LASH_CAMILLAS_PATH },
         ".",
       ],
       [
@@ -167,6 +167,8 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       [
         "Todos se fabrican en Cali y Bogotá. Si solo necesitas la camilla, mira nuestras ",
         { text: "camillas sueltas", href: "/camilla" },
+        "; si trabajas pestañas, mira la ",
+        { text: "camilla para pestañas curva", href: LASH_CAMILLAS_PATH },
         ". Escríbenos por WhatsApp y te asesoramos.",
       ],
     ],
