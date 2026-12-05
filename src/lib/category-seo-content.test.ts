@@ -459,7 +459,7 @@ describe("textos SEO de /auxiliares-de-peluqueria", () => {
     for (const word of ["auxiliar de barbería", "auxiliar de peluquería", "carrito auxiliar", "escalerilla"]) {
       expect(body.toLowerCase()).toContain(word);
     }
-    expect(body).toContain("Enviamos gratis a ciudades principales");
+    expect(body.toLowerCase()).toContain("envío gratis a ciudades principales");
     expect(hrefs).toEqual(["/cobertura", "/sillas-de-barberia", "/tocadores-camerino", "/camilla", "/combo-de-camillas"]);
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });

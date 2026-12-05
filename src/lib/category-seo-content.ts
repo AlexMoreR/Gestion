@@ -313,10 +313,10 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de muebles auxiliares para salones de belleza, barberías y spas. Un auxiliar de peluquería es el mueble que pones junto a tu puesto para tener a la mano las tijeras, las máquinas, los cepillos, los peines y los productos mientras atiendes. Así no te levantas a buscar nada y tu espacio se ve ordenado y profesional.",
       ],
       [
-        "Si buscas un auxiliar de barbería, mira nuestros modelos de carrito auxiliar para organizar las máquinas de corte y los productos de barba junto a la silla. También tenemos escalerilla y escaleras de uno o dos pasos para que tu clienta suba cómoda a la camilla. Los materiales, los cajones, las ruedas y las medidas cambian según el modelo: míralos en cada ficha antes de escoger. Cada mueble se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Si buscas un auxiliar de barbería, mira nuestros modelos de carrito auxiliar para organizar las máquinas de corte y los productos de barba junto a la silla. También tenemos escalerilla y escaleras de uno o dos pasos para que tu clienta suba cómoda a la camilla. Antes de escoger, mira en cada ficha los materiales y las medidas de cada modelo. Cada mueble se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
       ],
       [
-        "Enviamos gratis a ciudades principales; para otras ciudades consulta la página de ",
+        "Envío gratis a ciudades principales; para otras ciudades consulta la página de ",
         { text: "cobertura", href: "/cobertura" },
         ". Para completar tu barbería, mira también las ",
         { text: "sillas de barbería", href: "/sillas-de-barberia" },
