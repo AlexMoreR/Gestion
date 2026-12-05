@@ -110,6 +110,49 @@ describe("textos SEO de /lavacabezas-fibra-de-vidrio", () => {
   });
 });
 
+describe("textos SEO de /lavacabezas-en-porcelana", () => {
+  const seo = seoConMeta("lavacabezas-en-porcelana");
+  const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
+  const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
+
+  it("título de máximo 60 caracteres que termina en la marca", () => {
+    expect(seo.title).toBe("Lavacabezas para peluquería en porcelana | Magilus");
+    expect(seo.title.length).toBeLessThanOrEqual(60);
+    expect(seo.title.endsWith("| Magilus")).toBe(true);
+  });
+
+  it("descripción de máximo 155 caracteres con las búsquedas y las sedes", () => {
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    for (const word of ["lavacabezas", "porcelana", "peluquería", "Cali y Bogotá"]) {
+      expect(seo.description.toLowerCase()).toContain(word.toLowerCase());
+    }
+  });
+
+  it("texto de 150 a 250 palabras con las búsquedas, el enlace cruzado y el cierre", () => {
+    const words = body.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThanOrEqual(150);
+    expect(words).toBeLessThanOrEqual(250);
+    for (const word of ["lavacabezas para peluquería", "lavacabezas en porcelana", "fibra de vidrio", "poceta"]) {
+      expect(body.toLowerCase()).toContain(word);
+    }
+    expect(hrefs).toEqual(["/lavacabezas-fibra-de-vidrio"]);
+    expect(seo.h1).toBe("Lavacabezas para peluquería en porcelana");
+    expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
+  });
+
+  it("la página de fibra sigue enlazando de vuelta a porcelana", () => {
+    const fibra = seoConMeta("lavacabezas-fibra-de-vidrio");
+    expect(fibra.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]))).toContain(
+      "/lavacabezas-en-porcelana",
+    );
+  });
+
+  it("sin precios, envío gratis, garantías ni descuentos", () => {
+    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
+    expect(all).not.toMatch(/\$|precio|gratis|garantía|descuento/);
+  });
+});
+
 describe("textos SEO de /camilla", () => {
   const seo = seoConMeta("camilla");
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");

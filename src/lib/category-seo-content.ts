@@ -91,6 +91,27 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     ],
     altSuffix: "lavacabezas para peluquería",
   },
+  "lavacabezas-en-porcelana": {
+    // Tarjeta t9oao72x: "lavacabezas peluqueria" en el autocompletar de Google Colombia (2-dic-2026).
+    title: "Lavacabezas para peluquería en porcelana | Magilus",
+    description:
+      "Lavacabezas para peluquería en porcelana, con poceta brillante y silla apoltronada. Fabricantes de mobiliario para salones en Cali y Bogotá.",
+    h1: "Lavacabezas para peluquería en porcelana",
+    paragraphs: [
+      [
+        "En Magilus somos fabricantes de lavacabezas en porcelana para peluquerías, barberías y salones de belleza. Un lavacabezas para peluquería es el puesto donde tu clienta descansa mientras le lavas el cabello, le aplicas un tratamiento o le retiras el tinte, así que tiene que ser cómodo para ella y práctico para ti. Lo pensamos para salones que atienden todo el día y quieren un puesto de lavado elegante.",
+      ],
+      [
+        "¿Porcelana o fibra? La poceta de porcelana es más pesada, brillante y fácil de limpiar: el agua y los productos se retiran con un paño y la superficie conserva su brillo con el uso diario. La silla apoltronada sostiene la espalda y el cuello de tu clienta para que se relaje durante el lavado. Cada lavacabezas en porcelana se fabrica en nuestros talleres de Cali y Bogotá, y te ayudamos a escoger el color del tapizado que combine con tu salón.",
+      ],
+      [
+        "Si buscas algo más liviano y fácil de mover, mira también nuestros ",
+        { text: "lavacabezas en fibra de vidrio", href: "/lavacabezas-fibra-de-vidrio" },
+        ". Cuéntanos cómo es tu espacio y cuántos puestos de lavado necesitas. Escríbenos por WhatsApp y te asesoramos.",
+      ],
+    ],
+    altSuffix: "lavacabezas para peluquería en porcelana",
+  },
   camilla: {
     // Tarjeta ecjeg264 (mapa SEO v2): camilla curva, camillas de madera para spa, con cajones y 3 cuerpos.
     title: "Camillas de madera para spa y masajes | fábrica | Magilus",
