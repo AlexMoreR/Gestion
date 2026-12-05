@@ -100,6 +100,10 @@ describe("paymentMethodLabel", () => {
     expect(paymentMethodLabel({ accountName: " Bancolombia ", paymentMethod: "TRANSFER" })).toBe("Bancolombia");
   });
 
+  it("tras «Cambiar cuenta» manda la cuenta actual, no el medio guardado (SAL-105)", () => {
+    expect(paymentMethodLabel({ accountName: "1-Bancolombia Alex", paymentMethod: "3-Caja" })).toBe("1-Bancolombia Alex");
+  });
+
   it("sin cuenta cae al medio guardado", () => {
     expect(paymentMethodLabel({ isWithholding: false, accountName: "  ", paymentMethod: "Efectivo" })).toBe("Efectivo");
   });

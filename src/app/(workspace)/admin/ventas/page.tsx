@@ -274,12 +274,13 @@ export default async function AdminVentasPage({ searchParams }: PageProps) {
             ? (sale as SaleWithDiscountFields).salePayments!.map((payment) => ({
                 id: typeof payment.id === "string" ? payment.id : "",
                 amount: Number(payment.amount ?? 0),
-                // Retencion en la fuente: se muestra como tal, con su certificado.
-                paymentMethod: payment.isWithholding
-                  ? paymentMethodLabel({ isWithholding: true, withholdingCertificate: payment.withholdingCertificate })
-                  : typeof payment.paymentMethod === "string"
-                    ? payment.paymentMethod
-                    : "",
+                // La cuenta actual manda (el medio guardado es la cuenta original y no cambia con «Cambiar cuenta»).
+                paymentMethod: paymentMethodLabel({
+                  isWithholding: payment.isWithholding,
+                  withholdingCertificate: payment.withholdingCertificate,
+                  accountName: payment.account?.name ?? null,
+                  paymentMethod: typeof payment.paymentMethod === "string" ? payment.paymentMethod : null,
+                }),
                 note: typeof payment.note === "string" && payment.note.trim() ? payment.note.trim() : null,
                 receiptUrl: typeof payment.receiptUrl === "string" && payment.receiptUrl.trim() ? payment.receiptUrl.trim() : null,
                 receiptName: typeof payment.receiptName === "string" && payment.receiptName.trim() ? payment.receiptName.trim() : null,

@@ -54,6 +54,7 @@ type SaleWithDiscountFields = {
     createdAt?: unknown;
     isWithholding?: boolean | null;
     withholdingCertificate?: string | null;
+    account?: { name: string } | null;
   }>;
   paymentReceipts?: unknown;
   quote: {
@@ -121,12 +122,13 @@ function extractSaleReceipts(sale: SaleWithDiscountFields): SaleReceiptSummary[]
     return sale.salePayments
       .map((item) => {
         const amount = Number(item.amount ?? 0);
-        // Retencion en la fuente: se muestra como tal, con su certificado.
-        const paymentMethod = item.isWithholding
-          ? paymentMethodLabel({ isWithholding: true, withholdingCertificate: item.withholdingCertificate })
-          : typeof item.paymentMethod === "string"
-            ? item.paymentMethod
-            : "";
+        // La cuenta actual manda (el medio guardado es la cuenta original y no cambia con «Cambiar cuenta»).
+        const paymentMethod = paymentMethodLabel({
+          isWithholding: item.isWithholding,
+          withholdingCertificate: item.withholdingCertificate,
+          accountName: item.account?.name ?? null,
+          paymentMethod: typeof item.paymentMethod === "string" ? item.paymentMethod : null,
+        });
         const note = typeof item.note === "string" && item.note.trim() ? item.note.trim() : null;
         const receiptUrl = typeof item.receiptUrl === "string" && item.receiptUrl.trim() ? item.receiptUrl.trim() : null;
         const receiptName = typeof item.receiptName === "string" && item.receiptName.trim() ? item.receiptName.trim() : null;
@@ -223,6 +225,7 @@ export default async function SalePublicPage({ params, searchParams }: PageProps
         },
         salePayments: {
           orderBy: { sortOrder: "asc" },
+          include: { account: { select: { name: true } } },
         },
       },
     }),
