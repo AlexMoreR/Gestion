@@ -11,4 +11,10 @@ describe("sitemap", () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls.some((url) => url.endsWith("/guias/como-elegir-camilla-para-spa"))).toBe(true);
   });
+
+  it("lista la guía de medidas de tarima para pedicure", async () => {
+    const { default: sitemap } = await import("./sitemap");
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls.some((url) => url.endsWith("/guias/medidas-de-tarima-para-pedicure"))).toBe(true);
+  });
 });

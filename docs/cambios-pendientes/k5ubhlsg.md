@@ -1,0 +1,3 @@
+## Pantallas
+
+- `guia_medidas_de_tarima_para_pedicure`: página pública `/guias/medidas-de-tarima-para-pedicure` (SEO "tarima pedicure medidas"): título, H1, texto y preguntas frecuentes fijos en `src/lib/guia-tarima-pedicure.ts`, sin cifras ni promesas (las medidas están en la imagen de ficha técnica de cada tarima, no en un campo de texto, así que la guía remite a cada ficha). La lista de fichas TPV visibles sale de la base en cada visita (caché de 5 min de la tienda) con su slug real (`tarimaFichaLinks`). Canonical propio, JSON-LD Article + BreadcrumbList y en el sitemap (sin lastmod). Enlaza a `/tarimas-pedicure` y `/butacos-mani-y-pedy`; `/tarimas-pedicure` la enlaza de vuelta. Para cambiar el texto hay que cambiar el código.

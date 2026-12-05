@@ -3,6 +3,7 @@
 // que se escriba en /admin/categorias: para editarlo hay que cambiar este archivo.
 
 import { GUIA_CAMILLA_SPA_LINK_TEXT, GUIA_CAMILLA_SPA_PATH } from "./guia-camilla-spa";
+import { GUIA_TARIMA_PEDICURE_LINK_TEXT, GUIA_TARIMA_PEDICURE_PATH } from "./guia-tarima-pedicure";
 import { LASH_CAMILLAS_PATH } from "./lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
 import type { ProductFaqItem } from "./product-landing";
@@ -223,7 +224,9 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de tarimas para pedicure para salones de uñas, spas y manicuristas independientes. Una buena tarima de pedicure pone a tu clienta a una altura cómoda, deja sus pies al alcance de tus manos y te permite trabajar sin forzar la espalda.",
       ],
       [
-        "Cada tarima pedicura se hace en nuestros talleres de Cali y Bogotá, así que te ayudamos a escoger el modelo y el color que combinen con tu salón. Antes de comprar, revisa las medidas de cada tarima para pedicura en su ficha y compáralas con el espacio que tienes; si una medida no aparece, pídesela a la asesora. El precio de cada modelo está en su ficha.",
+        "Cada tarima pedicura se hace en nuestros talleres de Cali y Bogotá, así que te ayudamos a escoger el modelo y el color que combinen con tu salón. Antes de comprar, revisa las medidas de cada tarima para pedicura en su ficha y compáralas con el espacio que tienes; si una medida no aparece, pídesela a la asesora. El precio de cada modelo está en su ficha. Para saber qué mirar, lee la guía de ",
+        { text: GUIA_TARIMA_PEDICURE_LINK_TEXT, href: GUIA_TARIMA_PEDICURE_PATH },
+        ".",
       ],
       [
         "Enviamos gratis a ciudades principales y cada tarima tiene garantía de 1 año. Para completar el puesto, mira también nuestras ",
