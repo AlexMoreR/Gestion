@@ -229,3 +229,21 @@ Líneas del error:
 ```
 Subió a main (commit f95eca8772) pero el CI falló: ✓ Pruebas con base real (caminos con plata)
 ```
+
+### 2026-12-04 08:25 · t9oao72x SEO: texto propio en /lavacabezas-en-porcelana con "lavacabezas para peluquería"
+<!-- incidente:t9oao72x:2026-12-04 08:25 -->
+
+- Repo: gestion
+- Qué falló: otra
+- Causa: otra: El código se construyó, pasó las pruebas y la rama se subió bien; la falla fue después, cuando el coordinador intentó avisar al CRM y la conexión falló (fetch failed), probablemente por un cort…
+- Qué cambia: se corrige leyendo el log completo del intento anterior (su ruta y las últimas 30 líneas), no solo la primera línea
+- Por qué es distinto: se prueba la estrategia arreglo, que no se había usado con esta causa
+- Qué se intentó: intento 1 de 3 (otra; otra: se repara el mismo trabajo, solo el error exacto (1 de 3))
+- Cómo se resolvió: la tarjeta vuelve a la fila para repararla (estrategia arreglo)
+- Regla: Leer los registros completos del servidor y anotar la causa cuando se sepa.
+
+Líneas del error:
+
+```
+No se pudo hablar con el CRM (fetch failed).
+```
