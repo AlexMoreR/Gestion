@@ -303,23 +303,30 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     ],
   },
   "auxiliares-de-peluqueria": {
-    title: "Auxiliar de peluquería y barbería: carritos | Magilus",
+    title: "Auxiliar de peluquería y barbería | Envío gratis | Magilus",
     description:
-      "Auxiliar de peluquería y barbería: carritos auxiliares y escalerillas. Fabricantes en Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
-    h1: "Auxiliar de barbería y peluquería",
+      "Auxiliar de peluquería y auxiliar de barbería: carritos auxiliares y escalerillas de fábrica en Cali y Bogotá. Envío gratis a ciudades principales.",
+    h1: "Auxiliar de peluquería y barbería",
+    // Sin materiales, cajones, ruedas ni medidas: no se pudieron confirmar en las fichas (tarjeta lkmqvtb7).
     paragraphs: [
       [
-        "En Magilus somos fabricantes de muebles auxiliares para salones de belleza, barberías y spas. Un buen auxiliar de peluquería te deja tener a la mano las tijeras, las máquinas, los cepillos y los productos, y le da a tu puesto de trabajo una imagen ordenada y profesional.",
+        "En Magilus somos fabricantes de muebles auxiliares para salones de belleza, barberías y spas. Un auxiliar de peluquería es el mueble que pones junto a tu puesto para tener a la mano las tijeras, las máquinas, los cepillos, los peines y los productos mientras atiendes. Así no te levantas a buscar nada y tu espacio se ve ordenado y profesional.",
       ],
       [
-        "Si buscas un auxiliar de barbería, mira nuestros modelos de carrito auxiliar para tener todo ordenado junto a tu puesto. También tenemos escalerilla y escaleras de uno o dos pasos para que tu clienta suba cómoda a la camilla. Cada mueble se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Si buscas un auxiliar de barbería, mira nuestros modelos de carrito auxiliar para organizar las máquinas de corte y los productos de barba junto a la silla. También tenemos escalerilla y escaleras de uno o dos pasos para que tu clienta suba cómoda a la camilla. Los materiales, los cajones, las ruedas y las medidas cambian según el modelo: míralos en cada ficha antes de escoger. Cada mueble se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
       ],
       [
-        "Para completar tu espacio, mira también nuestras ",
+        "Enviamos gratis a ciudades principales; para otras ciudades consulta la página de ",
+        { text: "cobertura", href: "/cobertura" },
+        ". Para completar tu barbería, mira también las ",
+        { text: "sillas de barbería", href: "/sillas-de-barberia" },
+        " y los ",
+        { text: "tocadores para peluquería", href: "/tocadores-camerino" },
+        ". Si tienes cabina de estética, revisa nuestras ",
         { text: "camillas", href: "/camilla" },
         " y los ",
         { text: "combos de camillas", href: "/combo-de-camillas" },
-        ", que ya traen carrito y escalera. Escríbenos por WhatsApp y te asesoramos.",
+        ", que ya traen carrito auxiliar. Escríbenos por WhatsApp y te asesoramos.",
       ],
     ],
     altSuffix: "carrito auxiliar para peluquería y barbería",

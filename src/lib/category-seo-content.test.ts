@@ -439,33 +439,34 @@ describe("textos SEO de /auxiliares-de-peluqueria", () => {
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
-  it("existe el texto fijo", () => {
-    expect(seo).not.toBeNull();
-  });
-
-  it("título y descripción dentro del largo de Google", () => {
+  it("título exacto con envío gratis, dentro del largo de Google", () => {
+    expect(seo.title).toBe("Auxiliar de peluquería y barbería | Envío gratis | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
-    expect(seo.title).toMatch(/^Auxiliar de (peluquería|barbería)/);
-    expect(seo.title.endsWith("| Magilus")).toBe(true);
-    expect(seo.description.length).toBeLessThanOrEqual(155);
-    expect(seo.description).toContain("Cali y Bogotá");
+    expect(seo.h1).toBe("Auxiliar de peluquería y barbería");
   });
 
-  it("texto de 120 a 200 palabras con las búsquedas, los enlaces y el cierre", () => {
+  it("descripción de máximo 155 caracteres con las dos búsquedas y el envío gratis", () => {
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    for (const word of ["auxiliar de barbería", "auxiliar de peluquería", "envío gratis", "cali y bogotá"]) {
+      expect(seo.description.toLowerCase()).toContain(word);
+    }
+  });
+
+  it("texto de al menos 150 palabras con las búsquedas, los enlaces y el cierre", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
-    expect(words).toBeGreaterThanOrEqual(120);
-    expect(words).toBeLessThanOrEqual(200);
+    expect(words).toBeGreaterThanOrEqual(150);
+    expect(words).toBeLessThanOrEqual(250);
     for (const word of ["auxiliar de barbería", "auxiliar de peluquería", "carrito auxiliar", "escalerilla"]) {
       expect(body.toLowerCase()).toContain(word);
     }
-    expect(hrefs).toEqual(["/camilla", "/combo-de-camillas"]);
-    expect(seo.h1).toBe("Auxiliar de barbería y peluquería");
+    expect(body).toContain("Enviamos gratis a ciudades principales");
+    expect(hrefs).toEqual(["/cobertura", "/sillas-de-barberia", "/tocadores-camerino", "/camilla", "/combo-de-camillas"]);
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
-  it("sin precios, envío gratis ni descuentos", () => {
+  it("sin precios ni descuentos (solo se permite «gratis» del envío)", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
-    expect(all).not.toMatch(/\$|precio|gratis|descuento/);
+    expect(all).not.toMatch(/\$|precio|descuento/);
   });
 });
 
