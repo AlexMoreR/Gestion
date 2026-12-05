@@ -489,10 +489,12 @@ function SaleReceiptsSheet({
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
                           <p className="text-sm font-semibold text-foreground">Abono #{index + 1}</p>
-                          <p className="text-xs text-muted-foreground">{getPaymentMethodLabel(receipt.paymentMethod)}</p>
+                          {/* Una sola cuenta: el método guardado es el nombre de la cuenta original y no cambia con «Cambiar cuenta». */}
                           {receipt.id && !receipt.isWithholding ? (
                             <p className="text-xs text-muted-foreground">Cuenta: {receipt.accountName ?? "Sin cuenta"}</p>
-                          ) : null}
+                          ) : (
+                            <p className="text-xs text-muted-foreground">{getPaymentMethodLabel(receipt.paymentMethod)}</p>
+                          )}
                           {receipt.paidAt ? (
                             <p className="text-xs text-muted-foreground">{receipt.paidAt}</p>
                           ) : null}
@@ -1089,9 +1091,11 @@ function AddSalePaymentSheet({
                   <div className="flex items-start justify-between gap-2">
                     <p className="min-w-0 font-medium text-foreground">
                       {formatMoney(payment.amount, currency)}
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
-                        {getPaymentMethodLabel(payment.paymentMethod)}
-                      </span>
+                      {payment.isWithholding ? (
+                        <span className="ml-2 text-xs font-normal text-muted-foreground">
+                          {getPaymentMethodLabel(payment.paymentMethod)}
+                        </span>
+                      ) : null}
                     </p>
                     {payment.id && sale.id ? (
                       <ReciboBadge paymentId={payment.id} estado={payment.reciboCajaEstado} amountLabel={formatMoney(payment.amount, currency)} />
