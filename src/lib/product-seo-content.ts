@@ -68,15 +68,18 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       " en un solo lugar. Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
   },
+  // Tarjeta 14wn7yep: suma "mesa manicurista", "mesa para manicure" y el enlace a /tarimas-pedicure.
   "mesa-manicura-mmv10": {
-    title: "Mesa de manicura con doble esmaltero de fábrica",
+    title: "Mesa manicurista: mesa de manicura doble esmaltero",
     description:
-      "Mesa de manicura con doble esmaltero, hecha por Magilus en Cali y Bogotá para salones de uñas. Mira fotos, medidas y precio y cotiza por WhatsApp.",
+      "Mesa para manicure con doble esmaltero, hecha por Magilus en Cali y Bogotá: tu mesa manicurista. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     paragraph: [
-      "La mesa de manicura con doble esmaltero de Magilus está pensada para salones de uñas, spas y manicuristas que quieren trabajar con todo a la mano. Sus dos esmalteros dejan los esmaltes a la vista y ordenados por color, así tu clienta escoge rápido y tú no pierdes tiempo buscando entre cajas. Es una mesa manicura de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu salón. Si buscas una mesa para uñas que se vea profesional desde el primer día, este modelo sirve tanto para montar tu primer puesto como para renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
+      "La mesa de manicura con doble esmaltero de Magilus está pensada para salones de uñas, spas y manicuristas que quieren trabajar con todo a la mano. Sus dos esmalteros dejan los esmaltes a la vista y ordenados por color, así tu clienta escoge rápido y tú no pierdes tiempo buscando entre cajas. Es una mesa manicura de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu salón. Si buscas una mesa manicurista o una mesa para manicure que se vea profesional desde el primer día, esta mesa para uñas sirve tanto para montar tu primer puesto como para renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
       { text: "mesas de manicura", href: "/mesa-manicura" },
       ". Si quieres más espacio para tu colección de colores, combínala con uno de nuestros ",
       { text: "esmalteros", href: "/esmalteros" },
+      ". Si también ofreces pedicure, mira nuestras ",
+      { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
       ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
   },

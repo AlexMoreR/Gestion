@@ -45,24 +45,37 @@ describe("getProductSeoContent — mesa MMV10", () => {
   const text = categorySeoParagraphText(seo.paragraph);
 
   it("trae el título y la descripción fijos y deja el H1 de siempre", () => {
-    expect(seo.title).toBe("Mesa de manicura con doble esmaltero de fábrica");
+    expect(seo.title).toBe("Mesa manicurista: mesa de manicura doble esmaltero");
+    expect(seo.title.length).toBeLessThanOrEqual(50);
     expect(`${seo.title} | Magilus`.length).toBeLessThanOrEqual(60);
+    for (const phrase of ["mesa manicurista", "mesa de manicura"]) {
+      expect(seo.title.toLowerCase()).toContain(phrase);
+    }
     expect(seo.description).toBe(
-      "Mesa de manicura con doble esmaltero, hecha por Magilus en Cali y Bogotá para salones de uñas. Mira fotos, medidas y precio y cotiza por WhatsApp.",
+      "Mesa para manicure con doble esmaltero, hecha por Magilus en Cali y Bogotá: tu mesa manicurista. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     );
     expect(seo.description.length).toBeLessThanOrEqual(155);
+    for (const phrase of ["mesa para manicure", "mesa manicurista"]) {
+      expect(seo.description.toLowerCase()).toContain(phrase);
+    }
     expect(seo.h1).toBeUndefined();
   });
 
-  it("párrafo de 120 a 200 palabras con las 3 frases y enlaces a /mesa-manicura y /esmalteros", () => {
+  it("párrafo de 120 a 200 palabras con las frases y enlaces a /mesa-manicura, /esmalteros y /tarimas-pedicure", () => {
     const words = text.trim().split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(200);
-    for (const phrase of ["mesa manicura", "mesa de manicura", "mesa para uñas"]) {
+    for (const phrase of [
+      "mesa manicura",
+      "mesa de manicura",
+      "mesa para uñas",
+      "mesa manicurista",
+      "mesa para manicure",
+    ]) {
       expect(text.toLowerCase()).toContain(phrase);
     }
     const links = seo.paragraph.filter((s) => typeof s !== "string").map((s) => s.href);
-    expect(links).toEqual(["/mesa-manicura", "/esmalteros"]);
+    expect(links).toEqual(["/mesa-manicura", "/esmalteros", "/tarimas-pedicure"]);
   });
 
   it("sin precios, cifras, envío gratis, descuentos ni garantías", () => {
@@ -91,7 +104,7 @@ describe("getProductSeoContent — mesa MMV03", () => {
     expect(seo.h1).toBe("Mesa de manicura sencilla");
   });
 
-  it("párrafo de 120 a 200 palabras con las 3 frases y enlaces a /mesa-manicura y /esmalteros", () => {
+  it("párrafo de 120 a 200 palabras con las frases y enlaces a /mesa-manicura, /esmalteros y /tarimas-pedicure", () => {
     const words = text.trim().split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(200);
@@ -122,7 +135,7 @@ describe("getProductSeoContent — mesa MMV004", () => {
     expect(seo.h1).toBe("Mesa de manicura con tres cajones y esmaltera");
   });
 
-  it("párrafo de 120 a 200 palabras con las 3 frases y enlaces a /mesa-manicura y /esmalteros", () => {
+  it("párrafo de 120 a 200 palabras con las frases y enlaces a /mesa-manicura, /esmalteros y /tarimas-pedicure", () => {
     const words = text.trim().split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(200);
