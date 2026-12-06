@@ -90,7 +90,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Vista previa liviana (JPEG 1200x630) si la foto es de /uploads; si no, la de siempre sin medidas.
   const ogPath = ogImageUrl(product.thumbnailUrl, siteConfig.domain);
   const imageUrl = ogPath ? getSiteUrl(ogPath) : getPublicAssetUrl(product.thumbnailUrl);
-  const imageAlt = fixedSeo?.h1 ?? productDisplayName(product.name, product.category?.name);
+  const imageAlt = fixedSeo?.imageAlt ?? fixedSeo?.h1 ?? productDisplayName(product.name, product.category?.name);
   // Si hay seoTitle se respeta (el layout le agrega "| Marca"). Si no:
   // "<Nombre> | $<precio vigente> | Marca" (mismo precio que muestra la ficha).
   const seoTitle = fixedSeo?.title ?? product.seoTitle?.trim();
