@@ -104,7 +104,7 @@ describe("getProductSeoContent — mesa MMV03", () => {
     expect(seo.h1).toBe("Mesa de manicura sencilla");
   });
 
-  it("párrafo de 120 a 200 palabras con las frases y enlaces a /mesa-manicura, /esmalteros y /tarimas-pedicure", () => {
+  it("párrafo de 120 a 200 palabras con las 3 frases y enlaces a /mesa-manicura y /esmalteros", () => {
     const words = text.trim().split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(200);
@@ -135,7 +135,7 @@ describe("getProductSeoContent — mesa MMV004", () => {
     expect(seo.h1).toBe("Mesa de manicura con tres cajones y esmaltera");
   });
 
-  it("párrafo de 120 a 200 palabras con las frases y enlaces a /mesa-manicura, /esmalteros y /tarimas-pedicure", () => {
+  it("párrafo de 120 a 200 palabras con las 3 frases y enlaces a /mesa-manicura y /esmalteros", () => {
     const words = text.trim().split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(200);
