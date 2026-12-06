@@ -218,35 +218,54 @@ describe("getProductSeoContent — camilla curva CAV14", () => {
   const seo = getProductSeoContent("camilla-curva-lashista-cav14")!;
   const text = categorySeoParagraphText(seo.paragraph);
 
-  it("título 'camilla curva lashista' sin 'para pestañas' (eso es de la colección) y H1 de siempre", () => {
-    expect(seo.title).toBe("Camilla curva lashista CAV14 de fábrica");
+  it("título con 'camilla curva lashista' y 'para pestañas', sin la marca y dentro del largo de Google", () => {
+    expect(seo.title).toBe("Camilla curva lashista para pestañas CAV14");
     expect(`${seo.title} | Magilus`.length).toBeLessThanOrEqual(60);
-    expect(seo.title.toLowerCase()).not.toContain("para pestañas");
-    expect(seo.h1).toBeUndefined();
-  });
-
-  it("descripción de 155 caracteres o menos con 'camilla curva lashista' y extensiones de pestañas", () => {
-    expect(seo.description).toBe(
-      "Camilla curva lashista CAV14 para extensiones de pestañas, hecha en Cali y Bogotá. Mira fotos, medidas y precio y cotiza por WhatsApp.",
-    );
-    expect(seo.description.length).toBeLessThanOrEqual(155);
-  });
-
-  it("párrafo de 120 a 200 palabras con las frases y enlaces a /camilla y a la página de pestañas", () => {
-    const words = text.trim().split(/\s+/).length;
-    expect(words).toBeGreaterThanOrEqual(120);
-    expect(words).toBeLessThanOrEqual(200);
-    for (const phrase of ["camilla curva", "camilla curva para pestañas", "camilla lashista"]) {
-      expect(text.toLowerCase()).toContain(phrase);
-    }
-    const links = seo.paragraph.filter((s) => typeof s !== "string").map((s) => s.href);
-    expect(links).toEqual(["/camilla", "/camilla-para-pestanas"]);
-  });
-
-  it("sin precios, envío gratis, descuentos ni garantías; título sin la marca", () => {
-    const all = `${seo.title} ${seo.description} ${text}`.toLowerCase();
-    for (const banned of ["$", "gratis", "descuento", "garantía"]) expect(all).not.toContain(banned);
     expect(seo.title).not.toContain("Magilus");
+  });
+
+  it("H1 propio con 'camilla curva', distinto al de /camilla-para-pestanas", () => {
+    expect(seo.h1).toBe("Camilla curva lashista");
+    expect(seo.h1!.toLowerCase()).toContain("camilla curva");
+    expect(seo.h1!.toLowerCase()).not.toContain("para pestañas");
+  });
+
+  it("descripción de 155 caracteres o menos con Cali y Bogotá, fotos, medidas y precio y WhatsApp", () => {
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    for (const phrase of ["Cali y Bogotá", "fotos, medidas y precio", "cotiza por WhatsApp"]) {
+      expect(seo.description).toContain(phrase);
+    }
+  });
+
+  it("las 3 frases buscadas aparecen entre título, H1, descripción y párrafo", () => {
+    const all = `${seo.title} ${seo.h1} ${seo.description} ${text}`.toLowerCase();
+    for (const phrase of ["camilla curva", "camilla lashista", "camilla curva para pestañas"]) {
+      expect(all).toContain(phrase);
+    }
+  });
+
+  it("párrafo de 150 a 200 palabras con enlaces a /camilla, pestañas y combos", () => {
+    const words = text.trim().split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(150);
+    expect(words).toBeLessThanOrEqual(200);
+    const links = seo.paragraph.filter((s) => typeof s !== "string").map((s) => s.href);
+    expect(links).toEqual([
+      "/camilla",
+      "/camilla-para-pestanas",
+      "/combo-de-camillas",
+      "/camilla/camilla-curva-silla-neumatica-cmb02",
+    ]);
+    expect(getProductSeoContent("camilla-curva-silla-neumatica-cmb02")).not.toBeNull();
+  });
+
+  it("ALT de las fotos con 'camilla curva'; las demás fichas no traen ALT propio", () => {
+    expect(seo.imageAlt!.toLowerCase()).toContain("camilla curva");
+    expect(getProductSeoContent("camilla-para-spa-en-madera-cav12")!.imageAlt).toBeUndefined();
+  });
+
+  it("sin precios, envío gratis, descuentos ni garantías", () => {
+    const all = `${seo.title} ${seo.description} ${seo.h1} ${seo.imageAlt} ${text}`.toLowerCase();
+    for (const banned of ["$", "gratis", "descuento", "garantía"]) expect(all).not.toContain(banned);
   });
 });
 

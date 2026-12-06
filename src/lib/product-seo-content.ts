@@ -14,6 +14,8 @@ export type ProductSeoContent = {
   h1?: string;
   /** Párrafo de arriba de "Medidas y detalles"; un segmento con href es un enlace interno. */
   paragraph: CategorySeoSegment[];
+  /** ALT propio de las fotos de la galería; sin él, el nombre del producto. */
+  imageAlt?: string;
 };
 
 const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
@@ -56,16 +58,24 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
     ],
   },
   // Tarjeta x9f4xy1n: la ficha apunta a "camilla curva"; "camilla para pestañas" es de la página /camilla-para-pestanas.
+  // Tarjeta y8n62fr0: CTR 0 % en "camilla curva", "camilla lashista" y "camilla curva para pestañas"; H1 distinto
+  // al de /camilla-para-pestanas para que no compitan.
   "camilla-curva-lashista-cav14": {
-    title: "Camilla curva lashista CAV14 de fábrica",
+    title: "Camilla curva lashista para pestañas CAV14",
     description:
-      "Camilla curva lashista CAV14 para extensiones de pestañas, hecha en Cali y Bogotá. Mira fotos, medidas y precio y cotiza por WhatsApp.",
+      "Camilla curva para pestañas: la camilla lashista CAV14, hecha en Cali y Bogotá. Mira fotos, medidas y precio y cotiza por WhatsApp.",
+    h1: "Camilla curva lashista",
+    imageAlt: "Camilla curva lashista para pestañas CAV14",
     paragraph: [
       "La camilla curva de Magilus está pensada para lashistas y cabinas de extensiones de pestañas, lifting y diseño de cejas. Su forma curva acompaña el cuerpo de tu clienta, que se queda recostada y relajada durante toda la sesión, mientras tú trabajas cómoda desde la cabecera, cerca de sus ojos y sin forzar la espalda. Es una camilla curva para pestañas de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Como camilla lashista, le da a tu espacio una imagen profesional desde el primer día, tanto si estás montando tu primer puesto como si quieres renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con las demás ",
       { text: "camillas para spa y masaje", href: "/camilla" },
       ", o mira todas nuestras ",
       { text: LASH_CAMILLAS_LINK_TEXT, href: LASH_CAMILLAS_PATH },
-      " en un solo lugar. Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
+      " en un solo lugar. Si quieres montar tu cabina completa, revisa los ",
+      { text: "combos de camillas", href: "/combo-de-camillas" },
+      " o el ",
+      { text: "combo de camilla curva y silla neumática", href: "/camilla/camilla-curva-silla-neumatica-cmb02" },
+      ", pensado para lashistas. Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
   },
   // Tarjeta 14wn7yep: suma "mesa manicurista", "mesa para manicure" y el enlace a /tarimas-pedicure.

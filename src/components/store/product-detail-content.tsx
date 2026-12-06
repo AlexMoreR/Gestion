@@ -290,7 +290,7 @@ export async function ProductDetailContent({
 
       {/* 1. Galeria + bloque de compra */}
       <div className="grid grid-cols-1 gap-5 pb-2 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-        <ProductGallery name={landing.displayName} images={gallery} />
+        <ProductGallery name={fixedSeo?.imageAlt ?? landing.displayName} images={gallery} />
 
         <div className="min-w-0 lg:sticky lg:top-20">
           {categoryName ? (
