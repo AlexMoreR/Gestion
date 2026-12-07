@@ -544,6 +544,15 @@ export function EditProductForm({
                           >
                             <X className="h-4 w-4" />
                           </Button>
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="absolute bottom-2 right-2 inline-flex h-7 items-center gap-1 rounded-full bg-white/90 px-2.5 text-xs font-medium text-slate-600 shadow-sm hover:bg-white hover:text-slate-800"
+                            aria-label="Agregar mas fotos"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            Foto
+                          </button>
                         </div>
                       ) : (
                         <Button
@@ -574,14 +583,6 @@ export function EditProductForm({
                             <img src={url} alt="" className="h-full w-full object-contain" />
                           </button>
                         ))}
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-[var(--line)] bg-slate-50 text-slate-500 hover:bg-slate-100"
-                          aria-label="Agregar mas fotos"
-                        >
-                          <Plus className="h-5 w-5" />
-                        </button>
                       </div>
                     ) : null}
                   </div>
