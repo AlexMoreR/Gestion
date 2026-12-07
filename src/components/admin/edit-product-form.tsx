@@ -12,6 +12,8 @@ import {
   ImagePlus,
   Package,
   Pencil,
+  ChevronLeft,
+  ChevronRight,
   Plus,
   Tag,
   TrendingUp,
@@ -461,7 +463,7 @@ export function EditProductForm({
             <div data-paso="1" className={currentStep === 1 ? "space-y-4" : "hidden"}>
               <div className="space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <div className="block shrink-0 space-y-2">
+                  <div className="block w-full shrink-0 space-y-2 sm:w-64">
                     <div
                       className={`flex flex-wrap items-start gap-2 rounded-xl p-1 transition ${
                         dragActive ? "bg-slate-100/80 ring-2 ring-[var(--primary)]/30" : ""
@@ -504,32 +506,43 @@ export function EditProductForm({
                         }}
                       />
                       {allImageUrls.length > 0 ? (
-                        <div className="group relative h-32 w-32 shrink-0 overflow-hidden rounded-lg border border-[var(--line)] bg-slate-100">
+                        // Foto grande completa con flechas y miniaturas debajo, como una galería.
+                        <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[var(--line)] bg-white">
                           <img
                             src={allImageUrls[safePhotoIndex]}
                             alt={`Foto ${safePhotoIndex + 1}`}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-contain"
                           />
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100"
-                            aria-label="Agregar mas fotos"
-                          >
-                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow">
-                              <Plus className="h-5 w-5" />
-                            </span>
-                          </button>
+                          {allImageUrls.length > 1 ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setPhotoIndex((safePhotoIndex - 1 + allImageUrls.length) % allImageUrls.length)}
+                                className="absolute left-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow hover:bg-white"
+                                aria-label="Foto anterior"
+                              >
+                                <ChevronLeft className="h-5 w-5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPhotoIndex((safePhotoIndex + 1) % allImageUrls.length)}
+                                className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow hover:bg-white"
+                                aria-label="Foto siguiente"
+                              >
+                                <ChevronRight className="h-5 w-5" />
+                              </button>
+                            </>
+                          ) : null}
                           <Button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               removeImageAt(safePhotoIndex);
                             }}
-                            className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-black"
+                            className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-black"
                             aria-label="Eliminar foto"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-4 w-4" />
                           </Button>
                         </div>
                       ) : (
@@ -545,19 +558,30 @@ export function EditProductForm({
                         </Button>
                       )}
                     </div>
-                    {allImageUrls.length > 1 ? (
-                      <div className="flex w-32 items-center justify-center gap-1.5">
-                        {allImageUrls.map((_, i) => (
+                    {allImageUrls.length > 0 ? (
+                      <div className="grid grid-cols-4 gap-2">
+                        {allImageUrls.map((url, i) => (
                           <button
-                            key={i}
+                            key={`${url}-${i}`}
                             type="button"
                             onClick={() => setPhotoIndex(i)}
-                            className={`h-1.5 rounded-full transition-all ${
-                              i === safePhotoIndex ? "w-4 bg-slate-800" : "w-1.5 bg-slate-300 hover:bg-slate-400"
+                            className={`aspect-square overflow-hidden rounded-lg border bg-white transition ${
+                              i === safePhotoIndex ? "border-2 border-slate-800" : "border-[var(--line)] hover:border-slate-400"
                             }`}
                             aria-label={`Ver foto ${i + 1}`}
-                          />
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={url} alt="" className="h-full w-full object-contain" />
+                          </button>
                         ))}
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-[var(--line)] bg-slate-50 text-slate-500 hover:bg-slate-100"
+                          aria-label="Agregar mas fotos"
+                        >
+                          <Plus className="h-5 w-5" />
+                        </button>
                       </div>
                     ) : null}
                   </div>
