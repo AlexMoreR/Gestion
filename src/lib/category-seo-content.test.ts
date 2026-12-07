@@ -80,33 +80,48 @@ describe("textos SEO de /lavacabezas-fibra-de-vidrio", () => {
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
-  it("título de máximo 60 caracteres que termina en la marca", () => {
+  it("título que empieza por la búsqueda, dice envío gratis y termina en la marca", () => {
+    expect(seo.title.startsWith("Lavacabezas de fibra de vidrio")).toBe(true);
+    expect(seo.title).toContain("Envío gratis");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
   });
 
-  it("descripción de máximo 155 caracteres con las búsquedas y las sedes", () => {
+  it("descripción de máximo 155 caracteres con material, color y las sedes", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    for (const word of ["lavacabezas", "fibra de vidrio", "peluquería", "Cali y Bogotá"]) {
-      expect(seo.description.toLowerCase()).toContain(word.toLowerCase());
+    for (const word of ["fibra de vidrio", "color", "Cali y Bogotá", "ciudades principales"]) {
+      expect(seo.description).toContain(word);
     }
   });
 
-  it("texto de 150 a 250 palabras con las búsquedas, el enlace y el cierre", () => {
+  it("texto de 150 a 250 palabras con las búsquedas, los enlaces y el cierre", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(150);
     expect(words).toBeLessThanOrEqual(250);
-    for (const word of ["lavacabezas", "lavacabezas para peluquería", "lavacabezas en fibra de vidrio", "lavacabezas cali"]) {
+    for (const word of [
+      "lavacabezas para peluquería",
+      "lavacabezas capitonado",
+      "lavacabezas para barbería",
+      "lavacabezas en fibra de vidrio",
+    ]) {
       expect(body.toLowerCase()).toContain(word);
     }
-    expect(hrefs).toEqual(["/lavacabezas-en-porcelana"]);
-    expect(seo.h1).toBe("Lavacabezas en fibra de vidrio para peluquería");
+    expect(body.toLowerCase()).not.toContain("capitoneado");
+    expect(hrefs).toEqual(["/sillas-de-barberia", "/cobertura", "/lavacabezas-en-porcelana"]);
+    expect(seo.h1).toBe("Lavacabezas de fibra de vidrio para peluquería");
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
-  it("sin precios, envío gratis, garantías ni descuentos", () => {
+  it("sin precios ni descuentos; el envío gratis solo a ciudades principales", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
-    expect(all).not.toMatch(/\$|precio|gratis|garantía|descuento/);
+    expect(all).not.toMatch(/\$|precio|descuento|toda colombia/);
+    for (const text of [seo.description, body]) {
+      const frase = "envío gratis a ciudades principales";
+      for (const m of text.matchAll(/envío gratis/gi)) {
+        expect(text.slice(m.index, m.index + frase.length).toLowerCase()).toBe(frase);
+      }
+    }
+    expect(seo.altSuffix).toBe("lavacabezas de fibra de vidrio para peluquería");
   });
 });
 
