@@ -46,6 +46,40 @@ export default async function AdminProductosPage({ searchParams }: PageProps) {
 
   // Productos que parecen combo (CMB, "combo" o "kit") y no tienen sus piezas: se completan uno por uno.
   const combosSinPiezas = products.filter(faltanPiezasCombo);
+  // Van en el menú de los 3 puntos (al lado de "Nuevo producto") para no ocupar la pantalla.
+  const menuOptions = [
+    ...(combosSinPiezas.length > 0
+      ? [
+          {
+            label: `Combos sin piezas (${combosSinPiezas.length})`,
+            content: (
+              <div className="text-sm">
+                <p className="text-xs text-slate-600">
+                  Márcalos como combo y agrega sus piezas (mínimo 2). Mientras tanto no se pueden guardar cambios en ellos.
+                </p>
+                <ul className="mt-2 divide-y divide-[var(--line)]">
+                  {combosSinPiezas.map((product) => (
+                    <li key={product.id} className="flex items-center justify-between gap-3 py-2">
+                      <span className="min-w-0 truncate">
+                        <span className="font-mono text-xs text-slate-500">{product.code ?? "sin código"}</span>{" "}
+                        <span className="text-slate-800">{product.name}</span>
+                      </span>
+                      <Link
+                        href={`/admin/productos/${product.id}`}
+                        className="shrink-0 font-medium text-[var(--primary)] underline-offset-2 hover:underline"
+                      >
+                        Completar
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ),
+          },
+        ]
+      : []),
+    { label: "Traer fotos de Drive (varios productos)", content: <DriveImportByCodes /> },
+  ];
 
   return (
     <section className="w-full space-y-4 overflow-x-hidden">
@@ -56,35 +90,6 @@ export default async function AdminProductosPage({ searchParams }: PageProps) {
         errorTitle="Error en productos"
       />
 
-      {combosSinPiezas.length > 0 ? (
-        <details open className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
-          <summary className="cursor-pointer font-medium text-amber-700 dark:text-amber-400">
-            Combos sin piezas ({combosSinPiezas.length})
-          </summary>
-          <p className="mt-2 text-xs text-slate-600">
-            Márcalos como combo y agrega sus piezas (mínimo 2). Mientras tanto no se pueden guardar cambios en ellos.
-          </p>
-          <ul className="mt-2 divide-y divide-amber-500/20">
-            {combosSinPiezas.map((product) => (
-              <li key={product.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="min-w-0 truncate">
-                  <span className="font-mono text-xs text-slate-500">{product.code ?? "sin código"}</span>{" "}
-                  <span className="text-slate-800">{product.name}</span>
-                </span>
-                <Link
-                  href={`/admin/productos/${product.id}`}
-                  className="shrink-0 font-medium text-[var(--primary)] underline-offset-2 hover:underline"
-                >
-                  Completar
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-
-      <DriveImportByCodes />
-
       <ProductsWorkspace
         currency={systemCurrency}
         minRetailMarginPct={minRetailMarginPct}
@@ -93,6 +98,7 @@ export default async function AdminProductosPage({ searchParams }: PageProps) {
         categories={categories}
         suppliers={suppliers}
         products={products}
+        menuOptions={menuOptions}
       />
     </section>
   );

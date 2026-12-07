@@ -65,9 +65,8 @@ export function DriveImportByCodes() {
   const [state, setState] = useState<DriveImportActionState | null>(null);
 
   return (
-    <details className="rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm">
-      <summary className="cursor-pointer font-medium text-slate-800">Traer fotos de Drive (varios productos)</summary>
-      <div className="mt-3 space-y-2">
+    <div className="text-sm">
+      <div className="space-y-2">
         <p className="text-xs text-slate-600">
           Codigos separados por coma o salto de linea (max. 10 por tanda). Se agregan al final de cada galeria, hasta 8
           fotos; la portada no cambia.
@@ -94,6 +93,6 @@ export function DriveImportByCodes() {
         </Button>
         {state ? <ResultLines state={state} /> : null}
       </div>
-    </details>
+    </div>
   );
 }

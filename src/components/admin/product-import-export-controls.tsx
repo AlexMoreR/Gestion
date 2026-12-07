@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download, FileSpreadsheet, MoreHorizontal, Upload } from "lucide-react";
 import { adminImportProductsCsvAction } from "@/app/actions/product-actions";
 import {
@@ -12,8 +12,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
 
-export function ProductImportExportControls() {
-  const [openModal, setOpenModal] = useState<"import" | "export" | null>(null);
+// Opción extra del menú de los 3 puntos: abre su contenido en una ventana.
+export type ProductMenuOption = { label: string; content: ReactNode };
+
+export function ProductImportExportControls({ extraOptions = [] }: { extraOptions?: ProductMenuOption[] }) {
+  const [openModal, setOpenModal] = useState<"import" | "export" | number | null>(null);
+  const extraOption = typeof openModal === "number" ? extraOptions[openModal] : null;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -36,7 +40,7 @@ export function ProductImportExportControls() {
           <Button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-white text-slate-700 transition hover:bg-slate-50"
-            aria-label="Opciones de importacion y exportacion"
+            aria-label="Mas opciones"
           >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -50,6 +54,11 @@ export function ProductImportExportControls() {
             <Download className="h-3.5 w-3.5" />
             Exportar CSV
           </DropdownMenuItem>
+          {extraOptions.map((option, index) => (
+            <DropdownMenuItem key={option.label} onSelect={() => setOpenModal(index)}>
+              {option.label}
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -153,6 +162,32 @@ export function ProductImportExportControls() {
               <Download className="h-4 w-4" />
               Exportar CSV
             </Link>
+          </div>
+        </div>
+      )}
+      {extraOption && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#11182752] px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={extraOption.label}
+          onClick={() => setOpenModal(null)}
+        >
+          <div
+            className="saas-card flex max-h-[85vh] w-full max-w-md flex-col rounded-xl p-5"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-4 flex shrink-0 items-start justify-between gap-3">
+              <h2 className="text-lg font-semibold text-slate-900">{extraOption.label}</h2>
+              <Button
+                type="button"
+                onClick={() => setOpenModal(null)}
+                className="rounded-lg border border-[var(--line)] px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Cerrar
+              </Button>
+            </div>
+            <div className="min-h-0 overflow-y-auto">{extraOption.content}</div>
           </div>
         </div>
       )}

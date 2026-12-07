@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Package, Plus } from "lucide-react";
 import { NEW_PRODUCT_DRAFT_KEY, NewProductForm } from "@/components/admin/new-product-form";
 import { ProductEditModal } from "@/components/admin/product-edit-modal";
-import { ProductImportExportControls } from "@/components/admin/product-import-export-controls";
+import { ProductImportExportControls, type ProductMenuOption } from "@/components/admin/product-import-export-controls";
 import { ProductsDataTable } from "@/components/admin/products-data-table";
 import type { BundleProductOption } from "@/components/admin/product-bundle-field";
 import type { ProductWorkspaceRow } from "@/lib/admin-product-workspace";
@@ -31,6 +31,7 @@ type ProductsWorkspaceProps = {
   minRetailMarginPct?: number;
   minWholesaleMarginPct?: number;
   okMessage?: string;
+  menuOptions?: ProductMenuOption[];
 };
 
 export function ProductsWorkspace({
@@ -41,6 +42,7 @@ export function ProductsWorkspace({
   minRetailMarginPct,
   minWholesaleMarginPct,
   okMessage,
+  menuOptions,
 }: ProductsWorkspaceProps) {
   const [modal, setModal] = useState<"edit" | "new" | null>(null);
   const [activeProductId, setActiveProductId] = useState<string | null>(null);
@@ -85,7 +87,7 @@ export function ProductsWorkspace({
         onOpenProduct={openEditModal}
         toolbarActions={
           <>
-            <ProductImportExportControls />
+            <ProductImportExportControls extraOptions={menuOptions} />
             <button
               type="button"
               onClick={() => setModal("new")}
