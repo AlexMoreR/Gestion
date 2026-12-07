@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GUIA_SALON_UNAS_PATH } from "@/lib/guia-salon-unas";
 
 // Categorías de uñas que se enlazan entre sí (SEO). Una categoría nueva de uñas se suma solo aquí.
 export const NAIL_SALON_LINKS = [
@@ -39,6 +40,16 @@ export function NailSalonLinks({ currentSlug, className }: { currentSlug?: strin
           </li>
         ))}
       </ul>
+      <p className="mt-3 text-sm text-muted-foreground md:text-base">
+        Si estás empezando, mira{" "}
+        <Link
+          href={GUIA_SALON_UNAS_PATH}
+          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+        >
+          cómo montar un salón de uñas
+        </Link>
+        .
+      </p>
     </nav>
   );
 }

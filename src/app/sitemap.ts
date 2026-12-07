@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { FACTORY_POINTS } from "@/lib/factory-points";
 import { GUIA_CAMILLA_SPA_PATH } from "@/lib/guia-camilla-spa";
+import { GUIA_SALON_UNAS_PATH } from "@/lib/guia-salon-unas";
 import { GUIA_TARIMA_PEDICURE_PATH } from "@/lib/guia-tarima-pedicure";
 import { LASH_CAMILLAS_PATH, pickLashCamillas } from "@/lib/lash-camillas-page";
 import { prisma } from "@/lib/prisma";
@@ -103,6 +104,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: getSiteUrl(GUIA_TARIMA_PEDICURE_PATH),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: getSiteUrl(GUIA_SALON_UNAS_PATH),
       changeFrequency: "monthly",
       priority: 0.6,
     },
