@@ -398,11 +398,19 @@ export function NewProductForm({ categories, suppliers, currency, bundleProducts
           onValueChange={(value) => goToStep(Number(value))}
           className="shrink-0 px-6 pt-5"
         >
-          <TabsList className="w-fit">
+          {/* En el celular las pestañas no activas van solo con su icono para que quepan todas. */}
+          <TabsList className="w-full max-w-full justify-start sm:w-fit">
             {steps.map((step) => (
-              <TabsTrigger key={step.id} value={String(step.id)} disabled={!canGoToStep(step.id)}>
+              <TabsTrigger
+                key={step.id}
+                value={String(step.id)}
+                disabled={!canGoToStep(step.id)}
+                aria-label={step.label}
+                title={step.label}
+                className="group min-w-0"
+              >
                 <step.icon className="h-4 w-4" />
-                {step.label}
+                <span className="hidden truncate group-data-[state=active]:inline sm:inline">{step.label}</span>
               </TabsTrigger>
             ))}
           </TabsList>
