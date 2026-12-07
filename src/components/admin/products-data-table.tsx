@@ -447,7 +447,7 @@ export function ProductsDataTable({
                   <ProductThumb
                     src={product.thumbnailUrl}
                     alt={product.name}
-                    className="w-14 shrink-0 self-stretch bg-slate-50 object-cover"
+                    className="ml-2 h-14 w-14 shrink-0 self-center rounded-md bg-slate-50 object-contain"
                   />
                   <div className="flex min-w-0 flex-1 flex-col justify-center p-3">
                     <p className="line-clamp-2 text-sm font-semibold text-slate-900">{product.name}</p>

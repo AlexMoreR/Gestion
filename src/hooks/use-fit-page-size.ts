@@ -27,6 +27,7 @@ export type FitPageSize = {
 
 const MAX_STRETCH = 1.5;
 const SAFETY_PX = 4;
+const PHONE_MAX_WIDTH = 640; // mismo corte que `sm:` de Tailwind
 
 function isVisible(element: Element): element is HTMLElement {
   return element instanceof HTMLElement && element.offsetParent !== null;
@@ -60,8 +61,9 @@ export function useFitPageSize(
   footerRef: React.RefObject<HTMLElement | null>,
   options: { defaultPageSize: number; recomputeKey: string },
 ): FitPageSize {
+  const defaultPageSize = options.defaultPageSize;
   const [state, setState] = React.useState<FitPageSize>({
-    pageSize: options.defaultPageSize,
+    pageSize: defaultPageSize,
     columns: 1,
     rowHeight: null,
   });
@@ -103,13 +105,17 @@ export function useFitPageSize(
       rowHeight = stretched > fixedRow && stretched <= fixedRow * MAX_STRETCH ? stretched : fixedRow;
     }
 
-    const next = { pageSize: columns * rows, columns, rowHeight };
+    // En el celular la página se desliza: medir la pantalla daba 1 producto por página.
+    const next =
+      window.innerWidth < PHONE_MAX_WIDTH
+        ? { pageSize: defaultPageSize, columns, rowHeight: null }
+        : { pageSize: columns * rows, columns, rowHeight };
     setState((current) =>
       current.pageSize === next.pageSize && current.columns === next.columns && current.rowHeight === next.rowHeight
         ? current
         : next,
     );
-  }, [areaRef, footerRef]);
+  }, [areaRef, footerRef, defaultPageSize]);
 
   // Ventana y ancho de la lista. Se calcula enseguida y otra vez al terminar de
   // cambiar el tamano: un cambio brusco (maximizar, girar el celular) puede
