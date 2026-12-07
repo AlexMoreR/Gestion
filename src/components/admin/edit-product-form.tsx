@@ -506,8 +506,8 @@ export function EditProductForm({
                         }}
                       />
                       {allImageUrls.length > 0 ? (
-                        // Foto grande completa con flechas y miniaturas debajo, como una galería.
-                        <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[var(--line)] bg-white">
+                        // Foto completa con flechas (en el celular hasta un tercio de la pantalla) y miniaturas en una fila que se desliza.
+                        <div className="relative h-[35vh] w-full overflow-hidden rounded-xl border border-[var(--line)] bg-white sm:h-auto sm:aspect-square">
                           <img
                             src={allImageUrls[safePhotoIndex]}
                             alt={`Foto ${safePhotoIndex + 1}`}
@@ -559,13 +559,13 @@ export function EditProductForm({
                       )}
                     </div>
                     {allImageUrls.length > 0 ? (
-                      <div className="grid grid-cols-4 gap-2">
+                      <div className="flex gap-2 overflow-x-auto pb-1">
                         {allImageUrls.map((url, i) => (
                           <button
                             key={`${url}-${i}`}
                             type="button"
                             onClick={() => setPhotoIndex(i)}
-                            className={`aspect-square overflow-hidden rounded-lg border bg-white transition ${
+                            className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border bg-white transition ${
                               i === safePhotoIndex ? "border-2 border-slate-800" : "border-[var(--line)] hover:border-slate-400"
                             }`}
                             aria-label={`Ver foto ${i + 1}`}
@@ -577,7 +577,7 @@ export function EditProductForm({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-[var(--line)] bg-slate-50 text-slate-500 hover:bg-slate-100"
+                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-[var(--line)] bg-slate-50 text-slate-500 hover:bg-slate-100"
                           aria-label="Agregar mas fotos"
                         >
                           <Plus className="h-5 w-5" />
