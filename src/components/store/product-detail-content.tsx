@@ -3,6 +3,7 @@ import { ChevronRight, CreditCard, Factory, Palette, ShieldCheck, Star, Truck } 
 import { adminDeleteProductReviewAction } from "@/app/actions/product-review-actions";
 import { FichasAdmin, SoloAdmin } from "@/components/store/product-admin-tools";
 import { ProductFaq } from "@/components/store/product-faq";
+import { NAIL_SALON_PRODUCT_SLUGS, NailSalonLinks } from "@/components/store/nail-salon-links";
 import { ProductFichaTecnica } from "@/components/store/product-ficha-tecnica";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { ProductReviewForm } from "@/components/store/product-review-form";
@@ -651,6 +652,11 @@ export async function ProductDetailContent({
             })}
           </div>
         </div>
+      ) : null}
+
+      {/* Enlaces a las otras categorías de uñas (solo en las fichas de mesa de manicura) */}
+      {NAIL_SALON_PRODUCT_SLUGS.includes(product.slug) ? (
+        <NailSalonLinks currentSlug="mesa-manicura" className="border-t border-[var(--line)] py-7" />
       ) : null}
 
       {/* 7. Cierre */}

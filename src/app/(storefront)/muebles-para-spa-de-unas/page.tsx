@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ShoppingCart } from "lucide-react";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
 import { ProductFaq } from "@/components/store/product-faq";
+import { NailSalonLinks } from "@/components/store/nail-salon-links";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { Card } from "@/components/ui/card";
 import { formatMoney } from "@/lib/currency";
@@ -239,6 +240,8 @@ export default async function MueblesParaSpaDeUnasPage() {
           <ProductFaq items={seo.faq} />
         </div>
       ) : null}
+
+      <NailSalonLinks />
 
       {/* Igual que en una categoría: la burbuja dice de dónde viene el cliente; globals.css esconde la general. */}
       <div data-category-whatsapp="" className="contents">
