@@ -10,6 +10,7 @@ import { GuaranteeBadge } from "@/components/store/guarantee-badge";
 import { FeaturedProductsCarousel } from "@/components/store/featured-products-carousel";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
 import { ProductFaq } from "@/components/store/product-faq";
+import { NAIL_SALON_CATEGORY_SLUGS, NailSalonLinks } from "@/components/store/nail-salon-links";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { Card } from "@/components/ui/card";
 import { formatMoney } from "@/lib/currency";
@@ -877,6 +878,9 @@ export async function StorefrontCatalog({
               </h2>
               <ProductFaq items={fixedSeo.faq} />
             </div>
+          ) : null}
+          {!normalizedQuery && category && NAIL_SALON_CATEGORY_SLUGS.includes(category.slug) ? (
+            <NailSalonLinks currentSlug={category.slug} />
           ) : null}
           {category || normalizedQuery ? categoriesSection() : null}
           {!normalizedQuery && category && !fixedSeo ? (
