@@ -92,6 +92,7 @@ const CONFIRM_ITEM_ERRORS: Record<Extract<ConfirmOrderItemSupplierResult, { ok: 
   orden_cancelada: encodeURIComponent(ORDER_CANCELLED_BLOCK),
   orden_cerrada: "La+orden+no+admite+cambios",
   proveedor_no_pertenece: "El+proveedor+no+pertenece+al+producto",
+  costo_requerido: "Escribe+el+precio+de+proveedora+(mayor+que+0)",
 };
 
 // Fecha de entrega de fabricación (obligatoria al confirmar una compra de fabricación en una venta).

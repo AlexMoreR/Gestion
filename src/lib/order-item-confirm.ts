@@ -21,7 +21,10 @@ export type ConfirmOrderItemSupplierInput = {
 
 export type ConfirmOrderItemSupplierResult =
   | { ok: true; orderId: string }
-  | { ok: false; motivo: "item_no_encontrado" | "orden_cancelada" | "orden_cerrada" | "proveedor_no_pertenece" };
+  | {
+      ok: false;
+      motivo: "item_no_encontrado" | "orden_cancelada" | "orden_cerrada" | "proveedor_no_pertenece" | "costo_requerido";
+    };
 
 // Debe correr dentro de una transaccion (tx): si devuelve ok:false no escribio nada.
 export async function confirmOrderItemSupplier(
@@ -48,10 +51,26 @@ export async function confirmOrderItemSupplier(
     return { ok: false, motivo: "orden_cerrada" };
   }
 
-  const supplierAllowed =
-    input.omitirChequeoProveedor === true ||
-    orderItem.product.suppliers.some((entry) => entry.supplierId === input.supplierId);
-  if (!supplierAllowed) {
+  // Sin proveedora en el catálogo (p. ej. un combo, decisión del dueño 8-dic-2026): se elige a
+  // mano cualquier proveedora activa de fábrica y se escribe un solo precio, que no puede ser 0.
+  const eleccionManual = input.omitirChequeoProveedor !== true && orderItem.product.suppliers.length === 0;
+  let proveedoraManual: string | null = null;
+  if (eleccionManual) {
+    const supplier = await tx.supplier.findFirst({
+      where: { id: input.supplierId, isActive: true, type: "MANUFACTURER" },
+      select: { name: true },
+    });
+    if (!supplier) {
+      return { ok: false, motivo: "proveedor_no_pertenece" };
+    }
+    if (!(Number(input.unitCost) > 0)) {
+      return { ok: false, motivo: "costo_requerido" };
+    }
+    proveedoraManual = supplier.name;
+  } else if (
+    input.omitirChequeoProveedor !== true &&
+    !orderItem.product.suppliers.some((entry) => entry.supplierId === input.supplierId)
+  ) {
     return { ok: false, motivo: "proveedor_no_pertenece" };
   }
 
@@ -74,6 +93,17 @@ export async function confirmOrderItemSupplier(
       ...(shouldCharge ? { supplierPaymentStatus: "PENDING" } : {}),
     },
   });
+
+  if (proveedoraManual) {
+    // Queda en las notas de la orden con quién lo hizo (createdById).
+    await tx.orderNote.create({
+      data: {
+        orderId: orderItem.order.id,
+        text: `Proveedora y costo elegidos a mano (sin proveedora en catálogo): ${proveedoraManual}, $${Number(input.unitCost).toLocaleString("es-CO")} por unidad.`,
+        createdById: input.actorId,
+      },
+    });
+  }
 
   if (shouldCharge) {
     await tx.supplierLedgerEntry.create({

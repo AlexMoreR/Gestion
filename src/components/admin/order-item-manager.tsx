@@ -104,8 +104,10 @@ export type OrderItemManagerData = {
   stockCostSource: string | null;
   hasProductionJob: boolean;
   suppliers: SupplierOption[];
+  /** Sin proveedora en el catálogo: se elige a mano (todas las de fábrica) y el precio se escribe. */
+  eleccionManual: boolean;
   defaultSupplierId: string;
-  /** Proveedora que usa "Confirmar N" (la primera propia del producto, como el servidor); null = se omite. */
+  /** Proveedora que usa "Confirmar N" (la primera propia del producto, como el servidor); null = se confirma uno por uno. */
   loteSupplier: SupplierOption | null;
   defaultCost: number;
   confirmedSupplierName: string | null;
@@ -300,6 +302,8 @@ export function OrderItemManager({
   const [confirmSupplierId, setConfirmSupplierId] = useState(item.defaultSupplierId);
   const [fechaFabricacion, setFechaFabricacion] = useState(() => fechaDeOf(item.defaultSupplierId));
   const faltaFecha = pideFechaFabricacion && !fechaFabricacionValida(fechaFabricacion);
+  // Elegida a mano: falta la proveedora o el precio (mayor que 0).
+  const faltaManual = item.eleccionManual && (!confirmSupplierId || !(Number(purchaseCost) > 0));
   // Total a pagar al proveedor = costo unitario (digitos crudos) x cantidad.
   const confirmTotal = (Number(purchaseCost) || 0) * item.quantity;
   const hasSuppliers = item.suppliers.length > 0;
@@ -590,7 +594,13 @@ export function OrderItemManager({
                           if (dia) setFechaFabricacion(dia);
                         }}
                         className="field-select"
+                        required
                       >
+                        {item.eleccionManual ? (
+                          <option value="" disabled>
+                            Elige proveedora
+                          </option>
+                        ) : null}
                         {item.suppliers.map((supplier) => (
                           <option key={supplier.id} value={supplier.id}>
                             {supplier.name}
@@ -608,6 +618,13 @@ export function OrderItemManager({
                       />
                     </label>
                   </div>
+
+                  {item.eleccionManual ? (
+                    <p className="text-xs text-muted-foreground">
+                      Este producto no tiene proveedora en el catálogo: elige la proveedora y escribe su precio por
+                      unidad.
+                    </p>
+                  ) : null}
 
                   {pideFechaFabricacion ? (
                     <div className="rounded-xl border border-border bg-muted/40 p-3">
@@ -634,14 +651,14 @@ export function OrderItemManager({
                     <Button type="button" variant="outline" size="lg" onClick={() => setOpen(false)}>
                       Cancelar
                     </Button>
-                    <Button type="submit" size="lg" disabled={faltaFecha}>
+                    <Button type="submit" size="lg" disabled={faltaFecha || faltaManual}>
                       Confirmar compra
                     </Button>
                   </div>
                 </form>
               ) : (
                 <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
-                  El producto no tiene proveedores. Agregalos en el catalogo para confirmar.
+                  No hay proveedoras de fábrica activas. Créala en Proveedores para confirmar.
                 </p>
               )
             ) : null}
