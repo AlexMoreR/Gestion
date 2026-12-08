@@ -350,9 +350,21 @@ describe("textos SEO de /tarimas-pedicure", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título y descripción dentro del largo de Google", () => {
-    expect(seo.title).toBe("Tarima para pedicure de fábrica en Cali y Bogotá | Magilus");
+    expect(seo.title).toBe("Tarima para pedicure en madera, envío gratis | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it("título y descripción dicen envío gratis a secas (decisión del dueño, 2-dic-2026)", () => {
+    expect(seo.title.startsWith("Tarima para pedicure")).toBe(true);
+    expect(seo.title).toContain("envío gratis");
+    for (const word of ["madera", "Medidas", "envío gratis"]) expect(seo.description).toContain(word);
+    for (const text of [seo.titleWithPrice!, seo.descriptionWithPrice!]) {
+      expect(text).toContain("envío gratis");
+      expect(text).toContain("{desde}");
+    }
+    const metas = [seo.title, seo.description, seo.titleWithPrice, seo.descriptionWithPrice].join(" ");
+    expect(metas).not.toMatch(/zonas de cobertura|\*/);
   });
 
   it("texto de 120 a 180 palabras con las búsquedas, los enlaces y el cierre", () => {
