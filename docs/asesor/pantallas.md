@@ -504,10 +504,10 @@ Dudas del catálogo: preguntas sobre productos que responden las asesoras en `ma
 
 ## /admin/equipo
 Ficha de cada trabajador (solo dueño/admin, permiso de Equipo).
-**Qué se ve:** filtros **Activos**, **Retirados** y **Todos** (con su número), buscador "Buscar por nombre", **Toda forma de pago** y **Filtrar**; una tarjeta por persona (cargo, vinculación, forma de pago, ingreso, salida). Enlace a **Nómina**.
+**Qué se ve:** filtros **Activos**, **Retirados** y **Todos** (con su número), buscador "Buscar por nombre", **Toda forma de pago** y **Filtrar**; una tabla con una fila por persona (Nombre, Cargo, Forma de pago, Ingreso, Celular, Estado; en el celular solo nombre, cargo y estado). Al tocar la fila se abren sus datos (cédula, nacimiento, correo, dirección, contacto de emergencia, vinculación, usuario, salida, notas) y sus botones.
 **Botones y acciones:**
 - **Agregar trabajador** (abajo): Datos personales (Nombre completo, Cédula, Fecha de nacimiento, Celular, Correo, Dirección, contacto de emergencia), Trabajo (Cargo, Tipo de vinculación, Forma de pago, Usuario en Gestión, Es el dueño), Fechas (Fecha de ingreso, Fecha de salida, Motivo de salida) y Notas → **Crear ficha**.
-- En cada tarjeta: **Editar ficha** → **Guardar ficha**; **Dar de baja** (Último día trabajado y Motivo → **Dar de baja**); si ya tiene salida: **Reactivar (volvió)** o **Quitar fecha de salida**.
+- Al abrir una fila: **Editar ficha** → **Guardar ficha**; **Dar de baja** (Último día trabajado y Motivo → **Dar de baja**); si ya tiene salida: **Reactivar (volvió)** o **Quitar fecha de salida**.
 
 ## /admin/inventario
 Stock por producto y movimientos de inventario.

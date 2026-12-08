@@ -7,7 +7,7 @@ import { hasAdminModuleAccess } from "@/lib/admin-module-access";
 import { getTeamBoardUseCase } from "@/modules/equipo/application/use-cases";
 import { TEAM_PAY_TYPES, todayInBogota, type TeamFilter, type TeamPayType } from "@/modules/equipo/domain/team-member";
 import { createPrismaTeamRepository } from "@/modules/equipo/infrastructure/prisma-team-repository";
-import { TeamMemberCard, TeamMemberForm } from "@/modules/equipo/presentation/team-member-form";
+import { TeamMemberForm, TeamMemberRow, TeamTableHeader } from "@/modules/equipo/presentation/team-member-form";
 
 // Equipo (solo dueno/admin): ficha de cada trabajador con contacto, forma de pago, ingreso y
 // salida. El estado Activo/Retirado sale de la fecha de salida.
@@ -57,19 +57,6 @@ export default async function AdminEquipoPage({ searchParams }: PageProps) {
     <section className="w-full space-y-4">
       <QueryFeedbackToast okMessage={okMessage} errorMessage={errorMessage} okTitle="Equipo" errorTitle="Equipo" />
 
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">Equipo</h1>
-        <p className="max-w-2xl text-xs text-muted-foreground">
-          Ficha de cada trabajador. Quien tenga fecha de salida ya pasada queda Retirado/a: no aparece en la nómina después de
-          su mes de salida (salvo que tenga comisión o pagos pendientes) ni en las listas para asignar, pero su historial se
-          conserva. Lo que se paga sale de{" "}
-          <Link href="/admin/comisiones/nomina" className="underline">
-            Nómina
-          </Link>
-          .
-        </p>
-      </div>
-
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex gap-1.5">
           {ESTADOS.map((item) => (
@@ -84,13 +71,13 @@ export default async function AdminEquipoPage({ searchParams }: PageProps) {
             </Link>
           ))}
         </div>
-        <form action="/admin/equipo" className="flex flex-wrap items-end gap-1.5">
+        <form action="/admin/equipo" className="flex w-full flex-wrap items-end gap-1.5 sm:w-auto">
           <input type="hidden" name="estado" value={filter.estado} />
           <input
             name="q"
             defaultValue={filter.q}
             placeholder="Buscar por nombre"
-            className="h-8 w-48 rounded-md border border-border bg-card px-2 text-sm"
+            className="h-8 min-w-0 flex-1 rounded-md border border-border bg-card px-2 text-sm sm:w-48 sm:flex-none"
           />
           <select name="pago" defaultValue={filter.pago} className="h-8 rounded-md border border-border bg-card px-2 text-sm" aria-label="Forma de pago">
             <option value="">Toda forma de pago</option>
@@ -111,9 +98,10 @@ export default async function AdminEquipoPage({ searchParams }: PageProps) {
           No hay trabajadores con este filtro.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <TeamTableHeader />
           {board.members.map((member) => (
-            <TeamMemberCard key={member.id} member={member} staffUsers={board.staffUsers} estado={filter.estado} today={today} />
+            <TeamMemberRow key={member.id} member={member} staffUsers={board.staffUsers} estado={filter.estado} today={today} />
           ))}
         </div>
       )}

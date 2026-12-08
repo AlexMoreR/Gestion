@@ -1,3 +1,5 @@
+import { ChevronRight } from "lucide-react";
+
 import { saveTeamMemberAction, setTeamExitAction } from "@/app/actions/team-actions";
 import type { TeamBoardMember } from "../application/use-cases";
 import {
@@ -20,14 +22,45 @@ const primaryButtonClass = "h-8 rounded-md bg-primary px-3 text-sm font-medium t
 
 function Detail({ label, value }: { label: string; value: string | null }) {
   return (
-    <div className="rounded-md bg-muted/40 px-2.5 py-1.5">
+    <div className="min-w-0">
       <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className={`text-sm ${value ? "text-foreground" : "text-muted-foreground"}`}>{value || "Sin dato"}</p>
+      <p className={`break-words text-sm ${value ? "text-foreground" : "text-muted-foreground"}`}>{value || "Sin dato"}</p>
     </div>
   );
 }
 
-export function TeamMemberCard({
+// Columnas de la tabla en pantalla ancha; en el celular cada fila muestra solo nombre, cargo y estado.
+const ROW_GRID = "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_6rem_1rem] sm:items-center sm:gap-3";
+
+export function TeamTableHeader() {
+  return (
+    <div className={`hidden px-4 py-2 text-xs font-medium text-muted-foreground ${ROW_GRID}`}>
+      <span>Nombre</span>
+      <span>Cargo</span>
+      <span>Forma de pago</span>
+      <span>Ingreso</span>
+      <span>Celular</span>
+      <span>Estado</span>
+      <span />
+    </div>
+  );
+}
+
+function StatusBadge({ member }: { member: TeamBoardMember }) {
+  const retired = member.status === "RETIRADO";
+  return (
+    <span
+      className={`w-fit rounded-full px-2 py-0.5 text-[11px] ${
+        retired ? "bg-muted text-muted-foreground" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
+      }`}
+    >
+      {TEAM_STATUS_LABELS[member.status]}
+    </span>
+  );
+}
+
+/** Una fila de la tabla de Equipo: al tocarla se abren los datos y los botones. Sin JS (details/summary). */
+export function TeamMemberRow({
   member,
   staffUsers,
   estado,
@@ -40,95 +73,83 @@ export function TeamMemberCard({
 }) {
   const retired = member.status === "RETIRADO";
   const emergency = [member.emergencyName, member.emergencyPhone].filter(Boolean).join(" · ") || null;
+  const cargo = member.isOwner ? "Dueño" : member.jobTitle || null;
+  const pago = member.payType ? TEAM_PAY_LABELS[member.payType] : null;
   return (
-    <div className={`space-y-3 rounded-xl border p-4 ${retired ? "border-border bg-muted/20" : "border-border bg-card"}`}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">
-            {member.fullName}
-            <span
-              className={`ml-1.5 rounded-full px-2 py-0.5 text-[11px] font-normal ${
-                retired ? "bg-muted text-muted-foreground" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
-              }`}
-            >
-              {TEAM_STATUS_LABELS[member.status]}
-            </span>
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {[
-              member.isOwner ? "Dueño" : member.jobTitle,
-              TEAM_EMPLOYMENT_LABELS[member.employmentType],
-              member.payType ? TEAM_PAY_LABELS[member.payType] : "Forma de pago sin definir",
-              member.userLabel ? `Usuario: ${member.userLabel}` : "Sin usuario en Gestión",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
+    <details className={`group ${retired ? "bg-muted/20" : ""}`}>
+      <summary className={`flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-muted/40 [&::-webkit-details-marker]:hidden ${ROW_GRID}`}>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-foreground">{member.fullName}</p>
+          <p className="truncate text-xs text-muted-foreground sm:hidden">{[cargo, pago].filter(Boolean).join(" · ") || "Sin cargo"}</p>
         </div>
-        <p className="text-right text-xs text-muted-foreground">
-          Ingreso: {member.startDate ?? "sin dato"}
+        <span className="hidden truncate text-sm text-muted-foreground sm:block">{cargo ?? "—"}</span>
+        <span className="hidden truncate text-sm text-muted-foreground sm:block">{pago ?? "—"}</span>
+        <span className="hidden text-sm text-muted-foreground sm:block">{member.startDate ?? "—"}</span>
+        <span className="hidden truncate text-sm text-muted-foreground sm:block">{member.phone ?? "—"}</span>
+        <StatusBadge member={member} />
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+      </summary>
+
+      <div className="space-y-4 border-t border-border bg-muted/20 px-4 py-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-4">
+          <Detail label="Cédula" value={member.document} />
+          <Detail
+            label="Nacimiento"
+            value={member.birthDate ? `${member.birthDate}${member.age !== null ? ` (${member.age} años)` : ""}` : null}
+          />
+          <Detail label="Celular" value={member.phone} />
+          <Detail label="Correo" value={member.email} />
+          <Detail label="Dirección" value={member.address} />
+          <Detail label="Contacto de emergencia" value={emergency} />
+          <Detail label="Vinculación" value={TEAM_EMPLOYMENT_LABELS[member.employmentType]} />
+          <Detail label="Usuario en Gestión" value={member.userLabel} />
+          <Detail label="Ingreso" value={member.startDate} />
           {member.endDate ? (
-            <>
-              <br />
-              Salida: {member.endDate}
-              {member.exitReason ? ` · ${member.exitReason}` : " · motivo sin escribir"}
-            </>
+            <Detail label="Salida" value={`${member.endDate} · ${member.exitReason || "motivo sin escribir"}`} />
           ) : null}
-        </p>
-      </div>
+          {member.notes ? <Detail label="Notas" value={member.notes} /> : null}
+        </div>
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        <Detail label="Cédula" value={member.document} />
-        <Detail
-          label="Nacimiento"
-          value={member.birthDate ? `${member.birthDate}${member.age !== null ? ` (${member.age} años)` : ""}` : null}
-        />
-        <Detail label="Celular" value={member.phone} />
-        <Detail label="Correo" value={member.email} />
-        <Detail label="Dirección" value={member.address} />
-        <Detail label="Contacto de emergencia" value={emergency} />
-        {member.notes ? <Detail label="Notas" value={member.notes} /> : null}
-      </div>
+        <div className="flex flex-wrap items-start gap-2">
+          <details className="w-full rounded-lg border border-border bg-card p-3 md:w-auto md:min-w-[520px]">
+            <summary className="cursor-pointer text-sm font-medium text-primary">Editar ficha</summary>
+            <TeamMemberForm member={member} staffUsers={staffUsers} estado={estado} />
+          </details>
 
-      <div className="flex flex-wrap gap-2">
-        <details className="w-full rounded-lg border border-border p-3 open:bg-muted/20 md:w-auto md:min-w-[520px]">
-          <summary className="cursor-pointer text-sm font-medium text-primary">Editar ficha</summary>
-          <TeamMemberForm member={member} staffUsers={staffUsers} estado={estado} />
-        </details>
-
-        {member.endDate ? (
-          <form action={setTeamExitAction} className="flex items-center">
-            <input type="hidden" name="memberId" value={member.id} />
-            <input type="hidden" name="estado" value={estado} />
-            <input type="hidden" name="reactivar" value="1" />
-            <button type="submit" className={buttonClass}>
-              {retired ? "Reactivar (volvió)" : "Quitar fecha de salida"}
-            </button>
-          </form>
-        ) : (
-          <details className="w-full rounded-lg border border-border p-3 open:bg-muted/20 md:w-auto md:min-w-[360px]">
-            <summary className="cursor-pointer text-sm font-medium text-destructive">Dar de baja</summary>
-            <form action={setTeamExitAction} className="mt-3 grid gap-2 sm:grid-cols-2">
+          {member.endDate ? (
+            <form action={setTeamExitAction}>
               <input type="hidden" name="memberId" value={member.id} />
               <input type="hidden" name="estado" value={estado} />
-              <label className="space-y-1 text-xs text-muted-foreground">
-                Último día trabajado
-                <input type="date" name="endDate" required defaultValue={today} className={inputClass} />
-              </label>
-              <label className="space-y-1 text-xs text-muted-foreground">
-                Motivo
-                <input name="exitReason" maxLength={300} className={inputClass} />
-              </label>
-              <div className="sm:col-span-2">
-                <button type="submit" className={primaryButtonClass}>
-                  Dar de baja
-                </button>
-              </div>
+              <input type="hidden" name="reactivar" value="1" />
+              <button type="submit" className={buttonClass}>
+                {retired ? "Reactivar (volvió)" : "Quitar fecha de salida"}
+              </button>
             </form>
-          </details>
-        )}
+          ) : (
+            <details className="w-full rounded-lg border border-border bg-card p-3 md:w-auto md:min-w-[360px]">
+              <summary className="cursor-pointer text-sm font-medium text-destructive">Dar de baja</summary>
+              <form action={setTeamExitAction} className="mt-3 grid gap-2 sm:grid-cols-2">
+                <input type="hidden" name="memberId" value={member.id} />
+                <input type="hidden" name="estado" value={estado} />
+                <label className="space-y-1 text-xs text-muted-foreground">
+                  Último día trabajado
+                  <input type="date" name="endDate" required defaultValue={today} className={inputClass} />
+                </label>
+                <label className="space-y-1 text-xs text-muted-foreground">
+                  Motivo
+                  <input name="exitReason" maxLength={300} className={inputClass} />
+                </label>
+                <div className="sm:col-span-2">
+                  <button type="submit" className={primaryButtonClass}>
+                    Dar de baja
+                  </button>
+                </div>
+              </form>
+            </details>
+          )}
+        </div>
       </div>
-    </div>
+    </details>
   );
 }
 
