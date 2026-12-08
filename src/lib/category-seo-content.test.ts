@@ -100,7 +100,7 @@ describe("textos SEO de /esmalteros", () => {
     }
   });
 
-  it("solo /esmalteros trae secciones", () => {
+  it("las categorías sin secciones no las traen", () => {
     for (const slug of ["lavacabezas-fibra-de-vidrio", "mesa-manicura", "tarimas-pedicure", "camilla"]) {
       expect(getCategorySeoContent(slug)?.secciones).toBeUndefined();
     }
@@ -532,8 +532,30 @@ describe("textos SEO de /auxiliares-de-peluqueria", () => {
   });
 
   it("sin precios ni descuentos (solo se permite «gratis» del envío)", () => {
-    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
+    const secciones = (seo.secciones ?? []).flatMap((x) => [x.titulo, ...x.parrafos.map(categorySeoParagraphText)]);
+    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix, ...secciones].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|precio|descuento/);
+  });
+
+  it("H2 de «auxiliar de barbería» con párrafo propio de 80 a 120 palabras y «carro auxiliar para barbería»", () => {
+    expect(seo.title).toBe("Auxiliar de peluquería y barbería | Envío gratis | Magilus");
+    expect(seo.description.toLowerCase()).toContain("carro auxiliar para barbería");
+    const [seccion, ...resto] = seo.secciones ?? [];
+    expect(resto).toHaveLength(0);
+    expect(seccion.titulo.toLowerCase()).toContain("auxiliar de barbería");
+    expect(seccion.parrafos).toHaveLength(1);
+    const texto = categorySeoParagraphText(seccion.parrafos[0]);
+    const words = texto.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThanOrEqual(80);
+    expect(words).toBeLessThanOrEqual(120);
+    expect(texto.toLowerCase()).toContain("carro auxiliar para barbería");
+    expect(texto.toLowerCase()).toContain("auxiliar de barbería");
+    expect(texto).not.toMatch(/\d/);
+  });
+
+  it("/sillas-de-barberia enlaza con el texto exacto «Auxiliar de barbería»", () => {
+    const enlaces = seoConMeta("sillas-de-barberia").paragraphs.flat().filter((s) => typeof s !== "string");
+    expect(enlaces).toContainEqual({ text: "Auxiliar de barbería", href: "/auxiliares-de-peluqueria" });
   });
 });
 
@@ -586,7 +608,7 @@ describe("textos SEO de /tocadores-camerino y /sillas-de-barberia", () => {
       slug: "sillas-de-barberia",
       enTituloYH1: [],
       enTexto: ["hidráulica", "reclinable", "base"],
-      hrefs: ["/sillas-hidraulicas", "/herrajes-y-partes", "/tocadores-camerino"],
+      hrefs: ["/sillas-hidraulicas", "/herrajes-y-partes", "/tocadores-camerino", "/auxiliares-de-peluqueria"],
     },
   ];
 

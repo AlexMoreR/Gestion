@@ -358,7 +358,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
   "auxiliares-de-peluqueria": {
     title: "Auxiliar de peluquería y barbería | Envío gratis | Magilus",
     description:
-      "Auxiliar de peluquería y auxiliar de barbería: carritos auxiliares y escalerillas de fábrica en Cali y Bogotá. Envío gratis a ciudades principales.",
+      "Auxiliar de peluquería y auxiliar de barbería: carro auxiliar para barbería y escalerillas hechos en Cali y Bogotá. Envío gratis a ciudades principales.",
     h1: "Auxiliar de peluquería y barbería",
     // Sin materiales, cajones, ruedas ni medidas: no se pudieron confirmar en las fichas (tarjeta lkmqvtb7).
     paragraphs: [
@@ -383,6 +383,19 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       ],
     ],
     altSuffix: "carrito auxiliar para peluquería y barbería",
+    // Tarjeta v3netmat (Search Console 28 d hasta 5-dic-2026): "auxiliar de barberia" pos. 8,8 y CTR 0 %.
+    secciones: [
+      {
+        titulo: "Auxiliar de barbería: carro auxiliar para tu barbería",
+        parrafos: [
+          [
+            "Un auxiliar de barbería es el carro que va al lado de la silla para que el barbero trabaje sin levantarse. En el carro auxiliar para barbería organizas las máquinas de corte, las tijeras, los peines y los productos de barba, cada cosa en su lugar y a la mano durante el corte y el arreglo de barba. Así el puesto se ve limpio, tu cliente nota el orden y tú ahorras tiempo entre un servicio y otro. Escoge el modelo que combine con tus ",
+            { text: "sillas de barbería", href: "/sillas-de-barberia" },
+            "; cada uno se fabrica en nuestros talleres de Cali y Bogotá.",
+          ],
+        ],
+      },
+    ],
   },
   "sillas-hidraulicas": {
     title: "Silla hidráulica para peluquería y barbería | Magilus",
@@ -467,7 +480,9 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         { text: "herrajes y partes", href: "/herrajes-y-partes" },
         ", y completa el puesto con un ",
         { text: "tocador para peluquería", href: "/tocadores-camerino" },
-        ". Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
+        ". ",
+        { text: "Auxiliar de barbería", href: "/auxiliares-de-peluqueria" },
+        ": el carrito para tener las máquinas y los productos a la mano junto a la silla. Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
       ],
     ],
     altSuffix: "silla de barbería para barbero",
