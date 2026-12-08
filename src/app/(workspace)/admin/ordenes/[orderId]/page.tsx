@@ -162,19 +162,6 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
                   include: { supplier: true },
                   orderBy: { isPreferred: "desc" },
                 },
-                // Un combo no tiene proveedor propio: se toman de sus componentes.
-                bundleComponents: {
-                  include: {
-                    child: {
-                      include: {
-                        suppliers: {
-                          include: { supplier: true },
-                          orderBy: { isPreferred: "desc" },
-                        },
-                      },
-                    },
-                  },
-                },
               },
             },
             confirmedSupplier: true,
@@ -245,7 +232,7 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
     getSystemCurrency(),
     prisma.supplier.findMany({
       where: { isActive: true },
-      select: { id: true, name: true, displayName: true, dispatchWarning: true },
+      select: { id: true, name: true, displayName: true, dispatchWarning: true, type: true },
       orderBy: { name: "asc" },
     }),
     prisma.account.findMany({
@@ -643,21 +630,16 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
       )
     : {};
 
+  // Proveedoras de fábrica activas: para elegir a mano en un producto sin proveedora propia.
+  const fabricantes = carriers
+    .filter((supplier) => supplier.type === "MANUFACTURER")
+    .map((supplier) => ({ id: supplier.id, name: supplier.name }));
   const orderItemsData = order.items.map((item) => {
     const itemDispatch = dispatchByItemId.get(item.id);
-    // Proveedores efectivos: los del producto o, si es un combo (sin proveedor
-    // propio), la union de los proveedores de sus componentes (sin repetir).
-    const componentSuppliers = item.product.bundleComponents.flatMap((component) => component.child.suppliers);
-    const rawSuppliers = item.product.suppliers.length > 0 ? item.product.suppliers : componentSuppliers;
-    const seenSupplierIds = new Set<string>();
-    const effectiveSuppliers = rawSuppliers.filter((entry) => {
-      if (seenSupplierIds.has(entry.supplierId)) {
-        return false;
-      }
-      seenSupplierIds.add(entry.supplierId);
-      return true;
-    });
-    const preferred = effectiveSuppliers[0];
+    // Sin proveedora en el catálogo (p. ej. un combo): se elige a mano entre las de fábrica activas, con su
+    // precio escrito a mano (decisión del dueño, 8-dic-2026: no se usan las de las piezas).
+    const eleccionManual = item.product.suppliers.length === 0;
+    const preferred = item.product.suppliers[0];
     const meta = parseQuoteItemMeta(item.notes);
     const observations = [meta.description, meta.color ? `Color: ${meta.color}` : ""]
       .filter(Boolean)
@@ -698,22 +680,18 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
         ? (comprasStock[item.productId]?.find((c) => c.code === item.stockCostSource)?.corto ?? stripCodeZeros(item.stockCostSource))
         : null,
       hasProductionJob: item.productionJobs.length > 0,
-      suppliers: effectiveSuppliers.map((entry) => ({
-        id: entry.supplierId,
-        name: entry.supplier.name,
-      })),
+      suppliers: eleccionManual
+        ? fabricantes
+        : item.product.suppliers.map((entry) => ({ id: entry.supplierId, name: entry.supplier.name })),
+      eleccionManual,
       defaultSupplierId: item.confirmedSupplierId ?? preferred?.supplierId ?? "",
       // "Confirmar N" usa la primera proveedora propia (no la de las piezas de un combo).
       loteSupplier: item.product.suppliers[0]
         ? { id: item.product.suppliers[0].supplierId, name: item.product.suppliers[0].supplier.name }
         : null,
-      // Para un combo el costo por defecto es el costo base del combo, no el de un
-      // solo componente; para un producto normal, el costo de su proveedor.
+      // Elegida a mano: el precio va vacío (se escribe); si no, el costo de su proveedora.
       defaultCost: Number(
-        item.purchaseCost ??
-          (item.product.bundleComponents.length > 0
-            ? item.product.baseCost
-            : preferred?.supplierCost ?? item.product.baseCost),
+        item.purchaseCost ?? (eleccionManual ? 0 : preferred?.supplierCost ?? item.product.baseCost),
       ),
       confirmedSupplierName: item.confirmedSupplier?.name ?? null,
       purchaseCost: item.purchaseCost === null ? null : Number(item.purchaseCost),
