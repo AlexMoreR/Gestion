@@ -356,7 +356,7 @@ export function OrderItemsTable({
             ) : null}
             {omitidosLote.length > 0 ? (
               <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-xs text-amber-700 dark:text-amber-400">
-                Sin proveedora propia, se omite: {omitidosLote.join(", ")}
+                Confirma estos productos uno por uno (elige proveedora y precio): {omitidosLote.join(", ")}
               </p>
             ) : null}
             <BulkSubmitButton
