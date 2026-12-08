@@ -350,9 +350,18 @@ describe("textos SEO de /tarimas-pedicure", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título y descripción dentro del largo de Google", () => {
-    expect(seo.title).toBe("Tarima para pedicure de fábrica en Cali y Bogotá | Magilus");
+    expect(seo.title).toBe("Tarima para pedicure: envío gratis a toda Colombia | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
+    expect(seo.description.startsWith("Tarima para pedicure y tarimas de pedicure fabricadas por Magilus")).toBe(true);
     expect(seo.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it("sin versión con precio: con o sin precio sale el mismo título", () => {
+    expect(seo.titleWithPrice).toBeUndefined();
+    expect(seo.descriptionWithPrice).toBeUndefined();
+    const conPrecio = fillCategorySeoPrice(seo, "$1.234.000");
+    expect(conPrecio).toEqual(fillCategorySeoPrice(seo, null));
+    expect(conPrecio.title).toBe("Tarima para pedicure: envío gratis a toda Colombia | Magilus");
   });
 
   it("texto de 120 a 180 palabras con las búsquedas, los enlaces y el cierre", () => {
@@ -374,9 +383,10 @@ describe("textos SEO de /tarimas-pedicure", () => {
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
-  it("sin precios escritos a mano, sin descuentos y sin prometer envío a toda Colombia", () => {
+  it("sin precios escritos a mano y sin descuentos", () => {
+    // "envío gratis a toda Colombia" en título y descripción: decisión del dueño (2-dic-2026).
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
-    expect(all).not.toMatch(/\$|descuento|toda colombia/);
+    expect(all).not.toMatch(/\$|descuento/);
     expect(body).toContain("Enviamos gratis a ciudades principales");
   });
 
@@ -476,9 +486,9 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
     expect(fillCategorySeoPrice(sinPrecio, price)).toEqual({ title: sinPrecio.title, description: sinPrecio.description });
   });
 
-  it("las 5 páginas: con precio caben en Google y no queda la marca; sin precio no hay 'desde'", () => {
+  it("las 4 páginas: con precio caben en Google y no queda la marca; sin precio no hay 'desde'", () => {
     const pages = [
-      ...["tarimas-pedicure", "esmalteros", "mesa-manicura", "camilla"].map((slug) => seoConMeta(slug)),
+      ...["esmalteros", "mesa-manicura", "camilla"].map((slug) => seoConMeta(slug)),
       LASH_CAMILLAS_SEO,
     ];
     for (const page of pages) {

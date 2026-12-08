@@ -261,12 +261,10 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     ],
   },
   "tarimas-pedicure": {
-    title: "Tarima para pedicure de fábrica en Cali y Bogotá | Magilus",
-    titleWithPrice: "Tarima para pedicure de fábrica desde {desde} | Magilus",
+    // Sin versión con precio: así Google muestra la frase exacta "tarima para pedicure" (T-vaqgjfmc).
+    title: "Tarima para pedicure: envío gratis a toda Colombia | Magilus",
     description:
-      "Tarima para pedicure de fábrica, hecha en Cali y Bogotá. Garantía de 1 año y envío gratis a ciudades principales. Cotiza por WhatsApp.",
-    descriptionWithPrice:
-      "Tarima para pedicure de fábrica desde {desde}, hecha en Cali y Bogotá. Garantía de 1 año y envío a Colombia. Cotiza por WhatsApp.",
+      "Tarima para pedicure y tarimas de pedicure fabricadas por Magilus en Cali y Bogotá. Garantía de 1 año y envío gratis a toda Colombia. Cotiza por WhatsApp.",
     h1: "Tarimas para pedicure de fábrica",
     paragraphs: [
       [
