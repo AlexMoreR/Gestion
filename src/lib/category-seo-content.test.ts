@@ -350,10 +350,33 @@ describe("textos SEO de /tarimas-pedicure", () => {
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
   it("título y descripción dentro del largo de Google", () => {
-    expect(seo.title).toBe("Tarima para pedicure: envío gratis a toda Colombia | Magilus");
+    expect(seo.title).toBe("Tarima para pedicure en madera, envío gratis | Magilus");
+    expect(seo.title.startsWith("Tarima para pedicure")).toBe(true);
+    expect(seo.title.toLowerCase()).toContain("envío gratis");
     expect(seo.title.length).toBeLessThanOrEqual(60);
-    expect(seo.description.startsWith("Tarima para pedicure y tarimas de pedicure fabricadas por Magilus")).toBe(true);
+    expect(seo.description.startsWith("Tarima para pedicure de madera")).toBe(true);
+    for (const word of ["madera", "Medidas", "envío gratis"]) expect(seo.description).toContain(word);
     expect(seo.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it("con precio: '{desde}' y envío gratis, dentro del largo de Google", () => {
+    expect(seo.titleWithPrice).toContain("{desde}");
+    expect(seo.descriptionWithPrice).toContain("{desde}");
+    const withPrice = fillCategorySeoPrice(seo, "$1.234.000");
+    expect(withPrice.title).toBe("Tarima para pedicure $1.234.000, envío gratis | Magilus");
+    expect(withPrice.title.length).toBeLessThanOrEqual(60);
+    expect(withPrice.description).toContain("desde $1.234.000");
+    expect(withPrice.description.length).toBeLessThanOrEqual(155);
+    for (const text of [seo.titleWithPrice!, seo.descriptionWithPrice!, withPrice.title, withPrice.description]) {
+      expect(text.toLowerCase()).toContain("envío gratis");
+    }
+    expect(fillCategorySeoPrice(seo, null)).toEqual({ title: seo.title, description: seo.description });
+  });
+
+  it("'envío gratis' a secas: sin 'zonas de cobertura' ni asterisco", () => {
+    const meta = [seo.title, seo.titleWithPrice, seo.description, seo.descriptionWithPrice].join(" ");
+    expect(meta.toLowerCase()).not.toContain("zonas de cobertura");
+    expect(meta).not.toContain("*");
   });
 
   it("texto de 120 a 180 palabras con las búsquedas, los enlaces y el cierre", () => {
@@ -375,12 +398,10 @@ describe("textos SEO de /tarimas-pedicure", () => {
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
-  it("sin precios escritos a mano ni descuentos; sin 'desde' aunque haya precio", () => {
+  it("sin precios escritos a mano ni descuentos", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|descuento/);
-    // "envío gratis a toda Colombia" lo autorizó el dueño (2-dic-2026) solo en título y descripción.
-    expect(body.toLowerCase()).not.toContain("toda colombia");
-    expect(fillCategorySeoPrice(seo, "$1.234.000")).toEqual({ title: seo.title, description: seo.description });
+    expect(all).not.toContain("toda colombia");
     expect(body).toContain("Enviamos gratis a ciudades principales");
   });
 
