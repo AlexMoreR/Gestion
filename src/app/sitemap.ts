@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { buildProductPath } from "@/lib/product-slugs";
 import { SPA_UNAS_PATH } from "@/lib/spa-unas-page";
 import { BARBERIA_PATH } from "@/lib/barberia-page";
+import { SPA_MASAJES_PATH } from "@/lib/spa-masajes-page";
 import { sitemapCategories, sitemapProducts } from "@/lib/seo-metadata";
 import { getPublicAssetUrl, getSiteUrl } from "@/lib/site";
 
@@ -94,6 +95,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // /muebles-para-barberia: igual que la de uñas.
     {
       url: getSiteUrl(BARBERIA_PATH),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    // /muebles-para-spa: igual que la de uñas.
+    {
+      url: getSiteUrl(SPA_MASAJES_PATH),
       changeFrequency: "weekly",
       priority: 0.7,
     },
