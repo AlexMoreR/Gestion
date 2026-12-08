@@ -86,6 +86,7 @@ módulos y para qué sirven:
   Páginas SEO fijas en código (no son categorías de la base): `/camilla-para-pestanas` (`lash-camillas-page.ts`) y
   `/muebles-para-spa-de-unas` (`spa-unas-page.ts`: un bloque por categoría de uñas; combos de mesa y sillas por nombre).
   `/muebles-para-barberia` (`barberia-page.ts`: un bloque por categoría de barbería; lavacabezas de fibra y porcelana juntos).
+  `/muebles-para-spa` (`spa-masajes-page.ts`: bloques de camillas, combos de camillas y auxiliares de estética; salas de espera y recepciones solo como enlaces).
 - Rutas públicas independientes (fuera de los grupos): `/cobertura` (envío gratis por ubicación),
   `/distribuidor` (precios al por mayor), `/informe` (informe mensual con token),
   `/cotizaciones/[token]`, `/sales/[token]`, `/proveedores/[token]`, `/login`, `/register`,
