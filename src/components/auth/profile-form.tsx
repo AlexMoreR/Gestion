@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
-import { Check, ImagePlus, KeyRound, Pencil, ShieldCheck, UserPen, X } from "lucide-react";
+import { KeyRound, ShieldCheck, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { changePasswordAction, updateProfileAction } from "@/app/actions/auth-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -30,7 +30,7 @@ export function ProfileForm({
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [editingFields, setEditingFields] = useState(false);
+  const [removedImage, setRemovedImage] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -80,36 +80,41 @@ export function ProfileForm({
 
   const initials = (defaultName?.trim()?.charAt(0) || email.charAt(0) || "U").toUpperCase();
 
+  const imageSrc = previewUrl ?? (removedImage ? "" : defaultImage);
+
   return (
     <div>
       <div className="space-y-4">
-        <Card className="space-y-4 p-5">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <UserPen className="h-4 w-4 text-slate-500" />
-            Información personal
+        <Card className="p-5 sm:p-6">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">Perfil</h2>
+            <p className="mt-0.5 text-sm text-slate-500">Así te ven los demás dentro de Gestión.</p>
           </div>
-          <form action={profileAction} className="grid gap-3">
-            {/* En el celular la foto va arriba y los datos debajo, a todo el ancho. */}
-            <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-stretch">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                aria-label="Cambiar foto"
-                title="Cambiar foto"
-                className="group relative h-24 w-24 shrink-0 rounded-xl sm:h-auto sm:w-28 sm:self-stretch"
-              >
-                <Avatar className="h-full w-full rounded-xl border border-[var(--line)]">
-                  <AvatarImage src={previewUrl ?? defaultImage} alt={defaultName || email} />
-                  <AvatarFallback className="rounded-xl bg-slate-800 text-xl">{initials}</AvatarFallback>
+          <form action={profileAction}>
+            <SettingsRow label="Foto" description="Una imagen de hasta 5 MB. Se ve en el menú.">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-14 w-14 border border-[var(--line)]">
+                  {imageSrc ? <AvatarImage src={imageSrc} alt={defaultName || email} /> : null}
+                  <AvatarFallback className="bg-slate-800 text-lg text-white">{initials}</AvatarFallback>
                 </Avatar>
-                <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                  <ImagePlus className="h-6 w-6" />
-                </span>
-                {/* En el celular no hay "hover": el icono queda a la vista. */}
-                <span className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-card text-slate-600 shadow-sm sm:hidden">
-                  <ImagePlus className="h-3.5 w-3.5" />
-                </span>
-              </button>
+                <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                  Cambiar
+                </Button>
+                {imageSrc ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      if (previewUrl) URL.revokeObjectURL(previewUrl);
+                      setPreviewUrl(null);
+                      setRemovedImage(true);
+                      if (fileInputRef.current) fileInputRef.current.value = "";
+                    }}
+                  >
+                    Quitar
+                  </Button>
+                ) : null}
+              </div>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -122,57 +127,25 @@ export function ProfileForm({
                   setPreviewUrl(file ? URL.createObjectURL(file) : null);
                 }}
               />
-              <div className="flex w-full min-w-0 flex-1 flex-col gap-2">
-                <div className="flex items-start gap-1.5">
-                  <div className="flex min-w-0 flex-1 flex-col sm:w-fit sm:flex-none">
-                    <Input
-                      name="name"
-                      defaultValue={defaultName}
-                      placeholder="Nombre completo"
-                      required
-                      readOnly={!editingFields}
-                      size={Math.max((defaultName || "Nombre completo").length, 8)}
-                      className={`h-auto w-full min-w-0 rounded-md sm:w-auto px-2 py-1 text-base font-medium dark:bg-transparent ${
-                        editingFields
-                          ? "border border-input bg-transparent"
-                          : "cursor-default border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-                      }`}
-                    />
-                    <Input
-                      type="email"
-                      name="email"
-                      defaultValue={email}
-                      placeholder="correo@empresa.com"
-                      required
-                      readOnly={!editingFields}
-                      size={Math.max((email || "correo@empresa.com").length, 12)}
-                      className={`h-auto w-full min-w-0 rounded-md sm:w-auto px-2 py-1 text-sm text-slate-600 dark:bg-transparent ${
-                        editingFields
-                          ? "border border-input bg-transparent"
-                          : "cursor-default border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-                      }`}
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 shrink-0 text-slate-500 hover:text-slate-900"
-                    onClick={() => setEditingFields((value) => !value)}
-                    aria-label={editingFields ? "Listo" : "Editar nombre y correo"}
-                    title={editingFields ? "Listo" : "Editar"}
-                  >
-                    {editingFields ? <Check className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
-                  </Button>
-                </div>
-                <div className="flex w-fit items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                  <ShieldCheck className="h-4 w-4 text-slate-500" />
-                  <span>Rol: {role}</span>
-                </div>
+              <input type="hidden" name="existingImage" value={removedImage ? "" : defaultImage} />
+            </SettingsRow>
+
+            <SettingsRow label="Nombre" description="Aparece en ventas, cotizaciones y la bitácora.">
+              <Input name="name" defaultValue={defaultName} placeholder="Nombre completo" required />
+            </SettingsRow>
+
+            <SettingsRow label="Correo" description="Con este correo entras a Gestión.">
+              <Input type="email" name="email" defaultValue={email} placeholder="correo@empresa.com" required />
+            </SettingsRow>
+
+            <SettingsRow label="Rol" description="Lo asigna el administrador.">
+              <div className="flex w-fit items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                <ShieldCheck className="h-4 w-4 text-slate-500" />
+                <span>{role}</span>
               </div>
-            </div>
-            <input type="hidden" name="existingImage" value={defaultImage} />
-            <div className="pt-1">
+            </SettingsRow>
+
+            <div className="flex justify-end border-t border-[var(--line)] pt-5">
               <Button type="submit" className="w-full sm:w-auto" disabled={profilePending}>
                 {profilePending ? "Guardando..." : "Guardar perfil"}
               </Button>
@@ -180,20 +153,16 @@ export function ProfileForm({
           </form>
         </Card>
 
-        <Card className="space-y-4 p-5">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <KeyRound className="h-4 w-4 text-slate-500" />
-            Seguridad
+        <Card className="p-5 sm:p-6">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">Seguridad</h2>
+            <p className="mt-0.5 text-sm text-slate-500">Protege el acceso a tu cuenta.</p>
           </div>
-          <div className="pt-1">
-            <Button
-              type="button"
-              className="w-full sm:w-auto"
-              onClick={() => setIsPasswordModalOpen(true)}
-            >
+          <SettingsRow label="Contraseña" description="Cámbiala si crees que alguien más la conoce." last>
+            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setIsPasswordModalOpen(true)}>
               Cambiar contraseña
             </Button>
-          </div>
+          </SettingsRow>
         </Card>
       </div>
 
@@ -262,6 +231,31 @@ export function ProfileForm({
           </Card>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Fila de ajustes: etiqueta y ayuda a la izquierda, el campo a la derecha (en el celular, uno debajo del otro). */
+function SettingsRow({
+  label,
+  description,
+  last,
+  children,
+}: {
+  label: string;
+  description: string;
+  last?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={`grid gap-3 border-t border-[var(--line)] py-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8 ${last ? "pb-0" : ""}`}
+    >
+      <div>
+        <div className="text-sm font-medium text-slate-900">{label}</div>
+        <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+      </div>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }
