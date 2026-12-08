@@ -85,7 +85,7 @@ beforeAll(async () => {
       slug: "combo-premium-prueba",
       thumbnailUrl: "/sin-foto.png",
       price: 1_600_000,
-      baseCost: 0,
+      baseCost: 1_000_000,
       isBundle: true,
     },
   });
