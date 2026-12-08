@@ -10,7 +10,7 @@ import { GuaranteeBadge } from "@/components/store/guarantee-badge";
 import { FeaturedProductsCarousel } from "@/components/store/featured-products-carousel";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
 import { ProductFaq } from "@/components/store/product-faq";
-import { NAIL_SALON_CATEGORY_SLUGS, NailSalonLinks } from "@/components/store/nail-salon-links";
+import { MesaManicuraLinea, NAIL_SALON_CATEGORY_SLUGS, NailSalonLinks } from "@/components/store/nail-salon-links";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { Card } from "@/components/ui/card";
 import { formatMoney } from "@/lib/currency";
@@ -547,6 +547,7 @@ export async function StorefrontCatalog({
         </h2>
       </div>
       <CategoriesCarousel categories={categoriesCarousel} eagerCount={eagerCount} />
+      {category?.slug !== "mesa-manicura" ? <MesaManicuraLinea /> : null}
     </div>
   );
 

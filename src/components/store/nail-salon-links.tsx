@@ -11,15 +11,34 @@ export const NAIL_SALON_LINKS = [
 
 export const NAIL_SALON_CATEGORY_SLUGS: readonly string[] = NAIL_SALON_LINKS.map((link) => link.slug);
 
-// Fichas que muestran el bloque (slug guardado, igual que en product-seo-content.ts); todas son mesas de manicura.
-export const NAIL_SALON_PRODUCT_SLUGS: readonly string[] = ["mesa-manicura-mmv10", "mesa-manicura-mmv004"];
-
 /** Enlaces del bloque sin la página actual (`currentSlug` = slug de la categoría en la que se está). */
 export function nailSalonLinksFor(currentSlug?: string) {
   return NAIL_SALON_LINKS.filter((link) => link.slug !== currentSlug);
 }
 
-export function NailSalonLinks({ currentSlug, className }: { currentSlug?: string; className?: string }) {
+/** Línea bajo «Busca tu categoría» (SEO, tarjeta fuywp84h): el carrusel muestra el nombre guardado de la categoría. */
+export function MesaManicuraLinea() {
+  return (
+    <p className="text-center text-sm text-muted-foreground md:text-base">
+      ¿Montas tu salón de uñas? Mira la{" "}
+      <Link href="/mesa-manicura" className="font-semibold text-[var(--primary-strong)] underline underline-offset-2">
+        Mesa de manicura
+      </Link>
+      .
+    </p>
+  );
+}
+
+/** `verTodasMesas`: solo en las fichas de mesa de manicura, enlace de vuelta a la categoría (SEO, tarjeta fuywp84h). */
+export function NailSalonLinks({
+  currentSlug,
+  className,
+  verTodasMesas = false,
+}: {
+  currentSlug?: string;
+  className?: string;
+  verTodasMesas?: boolean;
+}) {
   return (
     <nav aria-labelledby="completa-salon-unas" className={className}>
       <h2
@@ -28,6 +47,16 @@ export function NailSalonLinks({ currentSlug, className }: { currentSlug?: strin
       >
         Completa tu salón de uñas
       </h2>
+      {verTodasMesas ? (
+        <p className="mb-3 text-sm md:text-base">
+          <Link
+            href="/mesa-manicura"
+            className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+          >
+            Ver todas las mesas de manicura
+          </Link>
+        </p>
+      ) : null}
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm md:text-base">
         {nailSalonLinksFor(currentSlug).map((link) => (
           <li key={link.slug}>

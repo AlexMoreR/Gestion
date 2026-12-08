@@ -361,10 +361,19 @@ describe("textos SEO de /mesa-manicura", () => {
     expect(seo.title.startsWith("Mesa manicura")).toBe(true);
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    expect(seo.h1).toBe("Mesa manicura: mesa para manicure y mesa de uñas");
+    expect(seo.h1).toBe("Mesa de manicura: mesa manicura y mesa de uñas");
   });
 
-  it("las tres formas de búsqueda en el título o el H1, y en la descripción", () => {
+  it("'mesa de manicura', 'mesa manicura' y 'mesa de uñas' una sola vez en el H1 y una en la descripción", () => {
+    const veces = (text: string, word: string) => text.toLowerCase().split(word).length - 1;
+    for (const text of [seo.h1, seo.description, seo.descriptionWithPrice ?? ""]) {
+      for (const word of ["mesa de manicura", "mesa manicura", "mesa de uñas"]) {
+        expect(veces(text, word)).toBe(1);
+      }
+    }
+  });
+
+  it("las formas de búsqueda en el título o el H1, y en la descripción", () => {
     const head = `${seo.title} ${seo.h1}`.toLowerCase();
     for (const word of ["mesa manicura", "mesa para manicure", "mesa de uñas"]) {
       expect(head).toContain(word);
@@ -411,7 +420,7 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
     const meta = fillCategorySeoPrice(seo, price);
     expect(meta.title).toBe("Mesa manicura y para manicure desde $1.234.000 | Magilus");
     expect(meta.description).toBe(
-      "Mesa manicura, mesa para manicure y mesa de uñas de fábrica desde $1.234.000. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+      "Mesa de manicura, mesa manicura, mesa para manicure y mesa de uñas de fábrica desde $1.234.000. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
     );
   });
 

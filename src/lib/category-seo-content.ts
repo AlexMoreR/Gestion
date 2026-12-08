@@ -269,10 +269,11 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     title: "Mesa manicura, mesa para manicure y de uñas | Magilus",
     titleWithPrice: "Mesa manicura y para manicure desde {desde} | Magilus",
     description:
-      "Mesa manicura, mesa para manicure y mesa de uñas de fábrica, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+      "Mesa de manicura, mesa manicura, mesa para manicure y mesa de uñas de fábrica, con esmaltero. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
     descriptionWithPrice:
-      "Mesa manicura, mesa para manicure y mesa de uñas de fábrica desde {desde}. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
-    h1: "Mesa manicura: mesa para manicure y mesa de uñas",
+      "Mesa de manicura, mesa manicura, mesa para manicure y mesa de uñas de fábrica desde {desde}. Cali y Bogotá, garantía de 1 año. Cotiza por WhatsApp.",
+    // Tarjeta fuywp84h: «mesa de manicura», «mesa manicura» y «mesa de uñas» una vez cada una en el H1 y en la descripción.
+    h1: "Mesa de manicura: mesa manicura y mesa de uñas",
     paragraphs: [
       [
         "En Magilus somos fabricantes de mesas de manicura para salones de uñas, spas y manicuristas independientes. Si buscas una mesa manicura sencilla para empezar o una mesa para manicure en Cali o Bogotá que se vea profesional, aquí la encuentras de fábrica. Una buena mesa manicura te deja trabajar con todo a la mano, le da a tu clienta un lugar cómodo para apoyar las manos y le da a tu salón una imagen ordenada.",

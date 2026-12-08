@@ -25,6 +25,8 @@ const SOCIAL_LINKS = [
 const NAV_LINKS = [
   { label: "Inicio", href: "/" },
   { label: "Catálogo", href: "/catalogo" },
+  // SEO (tarjeta fuywp84h): enlace interno con la búsqueda exacta.
+  { label: "Mesa de manicura", href: "/mesa-manicura" },
   { label: "Cobertura de envío", href: "/cobertura" },
   { label: "Precios al por mayor", href: "/distribuidor" },
   ...FACTORY_POINTS.map((point) => ({ label: `Sede ${point.city}`, href: point.path })),
