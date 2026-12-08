@@ -82,15 +82,15 @@ async function requireAdminSession(): Promise<void> {
   }
 }
 
-const PROFILE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const PROFILE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 
 // Guarda la foto de perfil en local (public/uploads/avatars) y devuelve su ruta.
 async function saveProfileImage(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Solo se permiten archivos de imagen");
+  if (!["image/png", "image/jpeg", "image/gif"].includes(file.type)) {
+    throw new Error("Solo se permiten imagenes PNG, JPG o GIF");
   }
   if (file.size > PROFILE_IMAGE_MAX_BYTES) {
-    throw new Error("La imagen debe pesar maximo 5MB");
+    throw new Error("La imagen debe pesar maximo 2MB");
   }
 
   const uploadDir = path.join(process.cwd(), "public", "uploads", "avatars");

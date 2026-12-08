@@ -85,15 +85,11 @@ export function ProfileForm({
   return (
     <div>
       <div className="space-y-4">
-        <Card className="p-5 sm:p-6">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">Perfil</h2>
-            <p className="mt-0.5 text-sm text-slate-500">Así te ven los demás dentro de Gestión.</p>
-          </div>
-          <form action={profileAction}>
-            <SettingsRow label="Foto" description="Una imagen de hasta 5 MB. Se ve en el menú.">
+        <Card className="gap-0 px-4 py-1 sm:px-5">
+          <form action={profileAction} className="divide-y divide-[var(--line)]">
+            <SettingsRow label="Foto" description="PNG, JPG o GIF, hasta 2 MB.">
               <div className="flex items-center gap-3">
-                <Avatar className="h-14 w-14 border border-[var(--line)]">
+                <Avatar className="h-12 w-12 border border-[var(--line)]">
                   {imageSrc ? <AvatarImage src={imageSrc} alt={defaultName || email} /> : null}
                   <AvatarFallback className="bg-slate-800 text-lg text-white">{initials}</AvatarFallback>
                 </Avatar>
@@ -119,7 +115,7 @@ export function ProfileForm({
                 ref={fileInputRef}
                 type="file"
                 name="imageFile"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/gif"
                 className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
@@ -145,7 +141,7 @@ export function ProfileForm({
               </div>
             </SettingsRow>
 
-            <div className="flex justify-end border-t border-[var(--line)] pt-5">
+            <div className="flex justify-end py-3">
               <Button type="submit" className="w-full sm:w-auto" disabled={profilePending}>
                 {profilePending ? "Guardando..." : "Guardar perfil"}
               </Button>
@@ -153,12 +149,8 @@ export function ProfileForm({
           </form>
         </Card>
 
-        <Card className="p-5 sm:p-6">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">Seguridad</h2>
-            <p className="mt-0.5 text-sm text-slate-500">Protege el acceso a tu cuenta.</p>
-          </div>
-          <SettingsRow label="Contraseña" description="Cámbiala si crees que alguien más la conoce." last>
+        <Card className="gap-0 px-4 py-1 sm:px-5">
+          <SettingsRow label="Contraseña" description="Cámbiala si crees que alguien más la conoce.">
             <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setIsPasswordModalOpen(true)}>
               Cambiar contraseña
             </Button>
@@ -239,21 +231,17 @@ export function ProfileForm({
 function SettingsRow({
   label,
   description,
-  last,
   children,
 }: {
   label: string;
   description: string;
-  last?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div
-      className={`grid gap-3 border-t border-[var(--line)] py-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8 ${last ? "pb-0" : ""}`}
-    >
+    <div className="grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
       <div>
         <div className="text-sm font-medium text-slate-900">{label}</div>
-        <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+        <p className="text-sm leading-snug text-slate-500">{description}</p>
       </div>
       <div className="min-w-0">{children}</div>
     </div>
