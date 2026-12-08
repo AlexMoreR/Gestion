@@ -6,6 +6,7 @@ import { GUIA_CAMILLA_SPA_LINK_TEXT, GUIA_CAMILLA_SPA_PATH } from "./guia-camill
 import { GUIA_TARIMA_PEDICURE_LINK_TEXT, GUIA_TARIMA_PEDICURE_PATH } from "./guia-tarima-pedicure";
 import { LASH_CAMILLAS_PATH } from "./lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
+import { BARBERIA_LINK_TEXT, BARBERIA_PATH } from "./barberia-page";
 import type { ProductFaqItem } from "./product-landing";
 
 export type CategorySeoSegment = string | { text: string; href: string };
@@ -482,7 +483,9 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         { text: "tocador para peluquería", href: "/tocadores-camerino" },
         ". ",
         { text: "Auxiliar de barbería", href: "/auxiliares-de-peluqueria" },
-        ": el carrito para tener las máquinas y los productos a la mano junto a la silla. Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
+        ": el carrito para tener las máquinas y los productos a la mano junto a la silla. Mira todos los ",
+        { text: BARBERIA_LINK_TEXT, href: BARBERIA_PATH },
+        ": sillas, tocadores y lavacabezas en un solo lugar. Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
       ],
     ],
     altSuffix: "silla de barbería para barbero",
