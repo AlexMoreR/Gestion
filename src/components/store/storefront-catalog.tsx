@@ -872,6 +872,30 @@ export async function StorefrontCatalog({
             totalPages={totalPages}
             buildHref={buildPageHref}
           />
+          {fixedSeo?.secciones?.map((seccion) => (
+            <div key={seccion.titulo} className="space-y-2">
+              <h2 className="text-[22px] font-extrabold tracking-tight text-foreground lg:text-[26px]">
+                {seccion.titulo}
+              </h2>
+              {seccion.parrafos.map((paragraph, paragraphIndex) => (
+                <p key={paragraphIndex} className="text-[13px] leading-[1.45] text-slate-600 md:text-base md:leading-6">
+                  {paragraph.map((segment, segmentIndex) =>
+                    typeof segment === "string" ? (
+                      segment
+                    ) : (
+                      <Link
+                        key={segmentIndex}
+                        href={segment.href}
+                        className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+                      >
+                        {segment.text}
+                      </Link>
+                    ),
+                  )}
+                </p>
+              ))}
+            </div>
+          ))}
           {fixedSeo?.faq ? (
             <div>
               <h2 className="mb-3.5 text-[22px] font-extrabold tracking-tight text-foreground lg:text-[26px]">

@@ -26,6 +26,8 @@ export type CategorySeoContent = {
   altSuffix: string;
   /** Preguntas frecuentes visibles debajo de los productos (sin JSON-LD). */
   faq?: ProductFaqItem[];
+  /** Bloques con subtítulo H2 debajo de los productos, antes de las preguntas frecuentes. */
+  secciones?: { titulo: string; parrafos: CategorySeoSegment[][] }[];
 };
 
 /** Entrada del archivo: sin `title`/`description`, Google usa el título y la descripción automáticos de Gestión. */
@@ -36,10 +38,12 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
   esmalteros: {
     title: "Esmaltero de madera y de pared, de fábrica | Magilus",
     titleWithPrice: "Esmaltero de madera y de pared desde {desde} | Magilus",
+    // Tarjeta rde7raz5 (Search Console 28 d hasta 5-dic-2026): "esmalteros de madera", "esmalteros de pared"
+    // y "esmaltero de uñas" con CTR 0 %. Sin ficha de esmaltero confirmable en el repo: las secciones enlazan a /esmalteros.
     description:
-      "Esmaltero de madera de fábrica: esmaltero de pared, de pie o con cajones, tu esmaltero de uñas. Cali y Bogotá, garantía de 1 año.",
+      "Esmalteros de madera y esmalteros de pared de fábrica, de pie o con cajones: el esmaltero de uñas para tu salón. Cali y Bogotá, garantía de 1 año.",
     descriptionWithPrice:
-      "Esmaltero de madera desde {desde}: esmaltero de pared, de pie o con cajones, tu esmaltero de uñas. Cali y Bogotá, garantía de 1 año.",
+      "Esmalteros de madera y esmalteros de pared desde {desde}, de pie o con cajones: el esmaltero de uñas para tu salón. Cali y Bogotá, garantía de 1 año.",
     h1: "Esmaltero de madera: de pared, de pie y de uñas",
     paragraphs: [
       [
@@ -69,6 +73,44 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       {
         question: "¿El esmaltero de uñas tiene garantía y envío?",
         answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
+      },
+    ],
+    secciones: [
+      {
+        titulo: "Esmalteros de madera",
+        parrafos: [
+          [
+            "Nuestros esmalteros de madera se fabrican en los talleres de Magilus en Cali y Bogotá, igual que el resto del mobiliario para tu salón de uñas. La madera es firme, se limpia con un paño y le da al puesto de manicure un aspecto cálido y ordenado. Un esmaltero de madera sirve para tener los esmaltes a la vista y separados por color, para que tu clienta escoja rápido y tú no pierdas tiempo buscando entre cajas. Lo hacemos de pared, de pie o con cajones, según el espacio que tengas, y te ayudamos a escoger el color que combine con tu salón. Mira los ",
+            { text: "modelos de esmalteros", href: "/esmalteros" },
+            " y, si quieres el puesto completo, combínalo con una ",
+            { text: "mesa manicura", href: "/mesa-manicura" },
+            " del mismo estilo.",
+          ],
+        ],
+      },
+      {
+        titulo: "Esmalteros de pared",
+        parrafos: [
+          [
+            "Los esmalteros de pared son la opción para salones donde cada rincón cuenta: se cuelgan en el muro, junto al puesto de manicure, y dejan libres el piso y la mesa. Convierten una pared vacía en una vitrina de colores que tu clienta ve desde que se sienta, y funcionan como organizador de esmaltes de pared para tener todo en orden. Se instalan fijándolos al muro; si tienes dudas sobre tu tipo de pared o sobre dónde conviene colgarlo, pregúntale a la asesora antes de comprar. Las medidas de cada modelo están en su ficha. Revisa los ",
+            { text: "esmalteros disponibles", href: "/esmalteros" },
+            " y ubica el tuyo cerca de tu ",
+            { text: "mesa de manicura", href: "/mesa-manicura" },
+            " para trabajar con todo a la mano.",
+          ],
+        ],
+      },
+      {
+        titulo: "Esmaltero de uñas",
+        parrafos: [
+          [
+            "Un esmaltero de uñas es el mueble que organiza los esmaltes en tu puesto de trabajo, y en Magilus lo hacemos en varios formatos. El esmaltero de pie va en el piso al lado de la mesa y lo puedes mover donde lo necesites, sin instalar nada. El esmaltero con cajones, además de los esmaltes, guarda limas, removedor y herramientas, para que el puesto se vea despejado. El de pared se fija al muro y ahorra espacio. Sirve a manicuristas independientes que atienden en casa, a salones de uñas y a spas que quieren una imagen profesional. Escoge el tuyo entre nuestros ",
+            { text: "esmalteros de fábrica", href: "/esmalteros" },
+            ", ármalo junto a una ",
+            { text: "mesa manicura", href: "/mesa-manicura" },
+            " y escríbenos por WhatsApp: te asesoramos en el modelo, el tamaño y el color.",
+          ],
+        ],
       },
     ],
   },

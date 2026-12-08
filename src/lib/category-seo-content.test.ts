@@ -30,8 +30,8 @@ describe("textos SEO de /esmalteros", () => {
   it("descripción de máximo 155 caracteres con los tipos, las sedes y la garantía", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
     for (const word of [
-      "esmaltero de madera",
-      "esmaltero de pared",
+      "esmalteros de madera",
+      "esmalteros de pared",
       "esmaltero de uñas",
       "de pie",
       "con cajones",
@@ -67,6 +67,43 @@ describe("textos SEO de /esmalteros", () => {
     expect(all).not.toMatch(/\$|descuento|toda colombia/);
     expect(body).toContain("Enviamos gratis a ciudades principales");
     expect(seo.faq).toHaveLength(3);
+  });
+
+  it("descripción con precio: las tres búsquedas y cabe en Google", () => {
+    expect(seo.descriptionWithPrice!.length).toBeLessThanOrEqual(155);
+    for (const text of [seo.description, seo.descriptionWithPrice!]) {
+      for (const word of ["esmalteros de madera", "esmalteros de pared", "esmaltero de uñas"]) {
+        expect(text.toLowerCase()).toContain(word);
+      }
+    }
+  });
+
+  it("tres secciones H2 de 100 a 140 palabras, con enlace a /mesa-manicura y a /esmalteros, sin cifras", () => {
+    const secciones = seo.secciones ?? [];
+    expect(secciones.map((s) => s.titulo.toLowerCase())).toEqual([
+      "esmalteros de madera",
+      "esmalteros de pared",
+      "esmaltero de uñas",
+    ]);
+    for (const seccion of secciones) {
+      expect(seccion.parrafos.length).toBeGreaterThan(0);
+      for (const paragraph of seccion.parrafos) {
+        const words = categorySeoParagraphText(paragraph).split(/\s+/).filter(Boolean).length;
+        expect(words).toBeGreaterThanOrEqual(100);
+        expect(words).toBeLessThanOrEqual(140);
+      }
+      const links = seccion.parrafos.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
+      expect(links).toContain("/mesa-manicura");
+      expect(links.some((href) => href === "/esmalteros" || href.startsWith("/esmalteros/"))).toBe(true);
+      const text = seccion.parrafos.map(categorySeoParagraphText).join(" ").toLowerCase();
+      expect(text).not.toMatch(/\$|\d|descuento|toda colombia|gratis/);
+    }
+  });
+
+  it("solo /esmalteros trae secciones", () => {
+    for (const slug of ["lavacabezas-fibra-de-vidrio", "mesa-manicura", "tarimas-pedicure", "camilla"]) {
+      expect(getCategorySeoContent(slug)?.secciones).toBeUndefined();
+    }
   });
 
   it("otras categorías no tienen texto fijo", () => {
