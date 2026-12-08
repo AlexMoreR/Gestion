@@ -74,10 +74,12 @@ export const BARBERIA_SEO: CategorySeoContent = {
 export type BarberiaBlock<T> = { key: string; title: string; href: string; products: T[] };
 
 /** Arma los bloques en el orden fijo; un bloque sin productos visibles no sale. */
+// `blocks` opcional: /muebles-para-salon-de-belleza reutiliza esta función con su propia lista.
 export function buildBarberiaBlocks<T extends { name: string; category?: { slug: string } | null }>(
   products: T[],
+  blocks: { key: string; title: string; slugs: string[] }[] = BARBERIA_BLOCKS,
 ): BarberiaBlock<T>[] {
-  return BARBERIA_BLOCKS.flatMap((block) => {
+  return blocks.flatMap((block) => {
     const matches = products
       .filter((product) => product.category && block.slugs.includes(product.category.slug))
       .sort((left, right) => left.name.localeCompare(right.name, "es"));
