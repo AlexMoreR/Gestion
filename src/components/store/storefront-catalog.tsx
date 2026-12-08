@@ -873,7 +873,7 @@ export async function StorefrontCatalog({
             buildHref={buildPageHref}
           />
           {fixedSeo?.secciones?.map((seccion) => (
-            <div key={seccion.titulo} className="space-y-2">
+            <div key={seccion.titulo} className="max-w-3xl space-y-2">
               <h2 className="text-[22px] font-extrabold tracking-tight text-foreground lg:text-[26px]">
                 {seccion.titulo}
               </h2>
