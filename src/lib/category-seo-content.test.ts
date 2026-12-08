@@ -608,7 +608,7 @@ describe("textos SEO de /tocadores-camerino y /sillas-de-barberia", () => {
       slug: "sillas-de-barberia",
       enTituloYH1: [],
       enTexto: ["hidráulica", "reclinable", "base"],
-      hrefs: ["/sillas-hidraulicas", "/herrajes-y-partes", "/tocadores-camerino", "/auxiliares-de-peluqueria"],
+      hrefs: ["/sillas-hidraulicas", "/herrajes-y-partes", "/tocadores-camerino", "/auxiliares-de-peluqueria", "/muebles-para-barberia"],
     },
   ];
 

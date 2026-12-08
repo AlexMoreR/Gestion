@@ -4,6 +4,7 @@ import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
 import { fillCategorySeoPrice, getCategorySeoContent, hasFixedSeoMeta } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "@/lib/spa-unas-page";
+import { BARBERIA_LINK_TEXT, BARBERIA_PATH } from "@/lib/barberia-page";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
@@ -621,6 +622,18 @@ export async function StorefrontCatalog({
                           className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
                         >
                           mesas de manicura
+                        </Link>
+                        .
+                      </p>
+                    ) : null}
+                    {!category ? (
+                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
+                        ¿Tienes barbería? Mira nuestros{" "}
+                        <Link
+                          href={BARBERIA_PATH}
+                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+                        >
+                          {BARBERIA_LINK_TEXT}
                         </Link>
                         .
                       </p>
