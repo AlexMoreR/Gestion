@@ -321,20 +321,20 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     h1: "Mesa de manicura: mesa manicura y mesa de uñas",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de mesas de manicura para salones de uñas, spas y manicuristas independientes. Si buscas una mesa manicura sencilla para empezar o una mesa para manicure en Cali o Bogotá que se vea profesional, aquí la encuentras de fábrica. Una buena mesa manicura te deja trabajar con todo a la mano, le da a tu clienta un lugar cómodo para apoyar las manos y le da a tu salón una imagen ordenada.",
+        "En Magilus somos fabricantes de mesas para uñas para salones, spas y manicuristas independientes. Si buscas una mesa manicura sencilla para empezar o una mesa para manicure en Cali o Bogotá que se vea profesional, aquí la encuentras de fábrica. Una buena mesa de manicura te deja trabajar con todo a la mano, le da a tu clienta un lugar cómodo para apoyar las manos y le da a tu salón una imagen ordenada.",
       ],
       [
-        "Tenemos varios modelos de mesa para uñas, algunos con esmaltero para tener los colores a la vista. Si buscas una mesa manicurista que se vea profesional desde el primer día, mira la ",
+        "Tenemos varios modelos de mesa para uñas, algunos con esmaltero para tener los colores a la vista. Si buscas una mesa para manicurista que se vea profesional desde el primer día, mira la ",
         { text: "mesa de manicura con doble esmaltero", href: "/mesa-manicura/mesa-manicura-mmv10" },
-        ". Al elegir tu mesa de uñas, fíjate en las medidas de la tabla (están en cada ficha), en cuánto espacio tienes y en si necesitas cajones para limas y herramientas. El precio de cada mesa de manicura está en su ficha.",
+        ". Al elegir tu mesa manicurista, fíjate en las medidas de la tabla (están en cada ficha), en cuánto espacio tienes y en si necesitas cajones para limas y herramientas. El precio de cada mesa de manicura está en su ficha.",
       ],
       [
         "Cada mesa se hace en nuestros talleres de Cali y Bogotá, con envío gratis a ciudades principales y garantía de 1 año. Para completar el puesto, mira también el ",
         { text: "esmaltero de madera", href: "/esmalteros" },
         ", las ",
         { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
-        " y los ",
-        { text: "butacos para mani y pedi", href: "/butacos-mani-y-pedy" },
+        " y las ",
+        { text: "sillas para pedicure y manicure", href: "/butacos-mani-y-pedy" },
         ", o todos los ",
         { text: SPA_UNAS_LINK_TEXT, href: SPA_UNAS_PATH },
         ". Escríbenos por WhatsApp y te asesoramos.",
@@ -651,17 +651,18 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     ],
   },
   "butacos-mani-y-pedy": {
-    h1: "Silla para manicurista y butaco para manicure",
+    // Tarjeta hebh2je2: «sillas para pedicure» y «sillas para manicure» en el H1 y el primer párrafo.
+    h1: "Sillas para pedicure y manicure: silla para manicurista y butaco para manicure",
     paragraphs: [
       [
-        "En Magilus somos fabricantes de butacos y sillas para manicure y pedicure. Una buena silla para manicurista te deja trabajar a la altura justa de las manos o los pies de tu clienta, moverte alrededor del puesto y terminar el día sin dolor de espalda.",
+        "En Magilus somos fabricantes de butacos, sillas para pedicure y sillas para manicure. Una buena silla para manicurista te deja trabajar a la altura justa de las manos o los pies de tu clienta, moverte alrededor del puesto y terminar el día sin dolor de espalda.",
       ],
       [
         "Aquí encuentras varios modelos: el butaco para manicure, para trabajar sentada junto a la mesa o frente a la poltrona, y la silla flor, que le da un toque distinto a tu salón de uñas. Te ayudamos a escoger el color del tapizado, y cada butaco se fabrica en nuestros talleres de Cali y Bogotá con garantía de 1 año.",
       ],
       [
-        "Para el puesto de manos, combínalo con una ",
-        { text: "mesa de manicura", href: "/mesa-manicura" },
+        "Para el puesto de manos, combínalo con una de nuestras ",
+        { text: "mesas para uñas", href: "/mesa-manicura" },
         " y un ",
         { text: "esmaltero", href: "/esmalteros" },
         ". Para el puesto de pies, mira las ",

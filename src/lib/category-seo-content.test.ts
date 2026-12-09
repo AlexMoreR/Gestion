@@ -466,6 +466,15 @@ describe("textos SEO de /mesa-manicura", () => {
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
+  it("tarjeta hebh2je2: 'mesas para uñas', 'mesa para manicurista' y 'mesa de manicura', máximo 2 veces por párrafo", () => {
+    const frases = ["mesas para uñas", "mesa para manicurista", "mesa de manicura"];
+    for (const frase of frases) expect(body.toLowerCase()).toContain(frase);
+    for (const parrafo of seo.paragraphs) {
+      const text = categorySeoParagraphText(parrafo).toLowerCase();
+      for (const frase of frases) expect(text.split(frase).length - 1).toBeLessThanOrEqual(2);
+    }
+  });
+
   it("sin precios escritos a mano, sin descuentos y sin prometer envío a toda Colombia", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|descuento|toda colombia/);
@@ -749,6 +758,19 @@ describe("textos SEO de /poltronas-tipo-spa y /butacos-mani-y-pedy (tarjeta fm0o
       for (const frase of caso.frases) expect(body.toLowerCase()).toContain(frase);
       expect(seo.faq).toHaveLength(3);
     });
+
+    if (caso.slug === "butacos-mani-y-pedy") {
+      it("butacos: 'sillas para pedicure' en el H1 y 'sillas para manicure' en el primer párrafo (tarjeta hebh2je2)", () => {
+        expect(seo.h1.toLowerCase()).toContain("sillas para pedicure");
+        expect(categorySeoParagraphText(seo.paragraphs[0]).toLowerCase()).toContain("sillas para manicure");
+        for (const parrafo of seo.paragraphs) {
+          const text = categorySeoParagraphText(parrafo).toLowerCase();
+          for (const frase of ["sillas para pedicure", "sillas para manicure"]) {
+            expect(text.split(frase).length - 1).toBeLessThanOrEqual(2);
+          }
+        }
+      });
+    }
 
     it(`${caso.slug}: enlaces cruzados`, () => {
       expect([...hrefs].sort()).toEqual([...caso.hrefs].sort());
