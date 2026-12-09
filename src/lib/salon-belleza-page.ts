@@ -53,7 +53,9 @@ export const SALON_BELLEZA_SEO: CategorySeoContent = {
       { text: "recepciones", href: "/recepciones" },
       " y ",
       { text: "salas de espera", href: "/salas-de-espera" },
-      " que combinen con el resto de tus muebles para peluquería. Te ayudamos a escoger el modelo, el color y el tapizado. Antes de comprar, revisa las medidas en la ficha de cada producto; el precio también está ahí.",
+      " que combinen con el resto de tus ",
+      { text: "muebles para peluquería", href: "/muebles-para-peluqueria" },
+      ". Te ayudamos a escoger el modelo, el color y el tapizado. Antes de comprar, revisa las medidas en la ficha de cada producto; el precio también está ahí.",
     ],
     [
       "¿Tu negocio es más de una línea? Mira también los ",

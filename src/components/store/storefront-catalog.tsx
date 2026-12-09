@@ -7,6 +7,7 @@ import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "@/lib/spa-unas-page";
 import { BARBERIA_LINK_TEXT, BARBERIA_PATH } from "@/lib/barberia-page";
 import { SPA_MASAJES_LINK_TEXT, SPA_MASAJES_PATH } from "@/lib/spa-masajes-page";
 import { SALON_BELLEZA_LINK_TEXT, SALON_BELLEZA_PATH } from "@/lib/salon-belleza-page";
+import { PELUQUERIA_LINK_TEXT, PELUQUERIA_PATH } from "@/lib/peluqueria-page";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
@@ -660,6 +661,18 @@ export async function StorefrontCatalog({
                           className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
                         >
                           {SALON_BELLEZA_LINK_TEXT}
+                        </Link>
+                        .
+                      </p>
+                    ) : null}
+                    {!category ? (
+                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
+                        ¿Tienes peluquería? Mira nuestros{" "}
+                        <Link
+                          href={PELUQUERIA_PATH}
+                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
+                        >
+                          {PELUQUERIA_LINK_TEXT}
                         </Link>
                         .
                       </p>

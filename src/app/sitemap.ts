@@ -10,6 +10,7 @@ import { SPA_UNAS_PATH } from "@/lib/spa-unas-page";
 import { BARBERIA_PATH } from "@/lib/barberia-page";
 import { SPA_MASAJES_PATH } from "@/lib/spa-masajes-page";
 import { SALON_BELLEZA_PATH } from "@/lib/salon-belleza-page";
+import { PELUQUERIA_PATH } from "@/lib/peluqueria-page";
 import { sitemapCategories, sitemapProducts } from "@/lib/seo-metadata";
 import { getPublicAssetUrl, getSiteUrl } from "@/lib/site";
 
@@ -108,6 +109,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // /muebles-para-salon-de-belleza: igual que la de uñas.
     {
       url: getSiteUrl(SALON_BELLEZA_PATH),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    // /muebles-para-peluqueria: igual que la de uñas.
+    {
+      url: getSiteUrl(PELUQUERIA_PATH),
       changeFrequency: "weekly",
       priority: 0.7,
     },
