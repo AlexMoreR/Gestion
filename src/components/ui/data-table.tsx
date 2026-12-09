@@ -13,6 +13,8 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { pickMobileCardColumns, type MobileCardConfig } from "@/lib/data-table-mobile-card";
 import { stripCodeZeros } from "@/lib/code-display";
 import { cn } from "@/lib/utils";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
@@ -56,6 +58,11 @@ export type DataTableProps<TData> = {
   minWidth?: string;
   /** Si se entrega, en movil se ocultan las filas y se renderiza esta tarjeta por fila. */
   renderMobileCard?: (row: TData) => React.ReactNode;
+  /**
+   * Sin renderMobileCard, en movil cada fila sale como tarjeta automatica: esto elige sus
+   * columnas (titulo, etiqueta, datos y menu). Sin esto, las primeras columnas visibles.
+   */
+  mobileCard?: MobileCardConfig;
   initialSorting?: SortingState;
   /** Muestra una fila de totales (usa el `footer` definido en cada columna). */
   showFooter?: boolean;
@@ -100,6 +107,7 @@ export function DataTable<TData>({
   getRowClassName,
   minWidth = "min-w-[760px]",
   renderMobileCard,
+  mobileCard,
   initialSorting = [],
   showFooter = false,
   getRowDate,
@@ -172,6 +180,17 @@ export function DataTable<TData>({
   const hasDateFilter = Boolean(getRowDate);
   const hasHeaderBar = Boolean(title) || searchable || Boolean(toolbar) || hasDateFilter;
 
+  // Tarjeta automática del celular: qué columnas van en cada parte.
+  const visibleColumns = table.getVisibleLeafColumns();
+  const cardColumns = pickMobileCardColumns(
+    visibleColumns.map((column) => column.id),
+    mobileCard,
+  );
+  const columnLabel = (id: string) => {
+    const header = visibleColumns.find((column) => column.id === id)?.columnDef.header;
+    return typeof header === "string" ? header : "";
+  };
+
   const resetDateRange = () => {
     setDateFrom("");
     setDateTo("");
@@ -224,7 +243,7 @@ export function DataTable<TData>({
             ) : null}
             {searchFirst ? toolbar : null}
             {hasDateFilter ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex w-full items-center gap-1.5 sm:w-auto">
                 <DateRangePicker
                   from={dateFrom}
                   to={dateTo}
@@ -234,7 +253,7 @@ export function DataTable<TData>({
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                   aria-label="Rango de fechas"
-                  className="sm:w-64"
+                  className="w-full min-w-0 flex-1 sm:w-64 sm:flex-none"
                   placeholder="Rango de fechas"
                 />
                 {dateFrom || dateTo ? (
@@ -255,11 +274,8 @@ export function DataTable<TData>({
         </div>
       ) : null}
 
-      <div
-        className={`overflow-hidden rounded-xl border border-border bg-card${
-          renderMobileCard ? " hidden md:block" : ""
-        }`}
-      >
+      {/* Computador (md+): la tabla de siempre. En el celular van tarjetas. */}
+      <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
         <Table className={minWidth}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -330,19 +346,70 @@ export function DataTable<TData>({
         </Table>
       </div>
 
-      {renderMobileCard ? (
-        <div className="space-y-2 md:hidden">
-          {rows.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card px-3 py-6 text-center text-sm text-muted-foreground">
-              {emptyMessage}
-            </div>
-          ) : (
-            rows.map((row) => (
-              <React.Fragment key={row.id}>{renderMobileCard(row.original)}</React.Fragment>
-            ))
-          )}
-        </div>
-      ) : null}
+      <div className="space-y-2 md:hidden">
+        {rows.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card px-3 py-6 text-center text-sm text-muted-foreground">
+            {emptyMessage}
+          </div>
+        ) : renderMobileCard ? (
+          rows.map((row) => <React.Fragment key={row.id}>{renderMobileCard(row.original)}</React.Fragment>)
+        ) : (
+          rows.map((row) => {
+            const cellOf = (id: string | null) => {
+              const cell = id ? row.getVisibleCells().find((item) => item.column.id === id) : undefined;
+              return cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null;
+            };
+            return (
+              <Card
+                key={row.id}
+                size="sm"
+                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                className={cn(onRowClick && "cursor-pointer", getRowClassName?.(row.original))}
+              >
+                <CardContent className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 break-words font-medium">{cellOf(cardColumns.title)}</div>
+                    {cardColumns.badge ? <div className="shrink-0">{cellOf(cardColumns.badge)}</div> : null}
+                  </div>
+                  {cardColumns.fields.length > 0 ? (
+                    <dl className="grid gap-1.5">
+                      {cardColumns.fields.map((id) => (
+                        <div key={id} className="flex min-w-0 items-baseline justify-between gap-3">
+                          <dt className="shrink-0 text-xs text-muted-foreground">{columnLabel(id)}</dt>
+                          <dd className="min-w-0 break-words text-right">{cellOf(id)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                  {cardColumns.menu ? (
+                    // El menú no abre la fila al tocarlo.
+                    <div className="flex justify-end" onClick={(event) => event.stopPropagation()}>
+                      {cellOf(cardColumns.menu)}
+                    </div>
+                  ) : null}
+                </CardContent>
+              </Card>
+            );
+          })
+        )}
+        {showFooter && rows.length > 0 && !renderMobileCard ? (
+          <Card size="sm" className="bg-muted/50">
+            <CardContent className="space-y-1.5">
+              <p className="font-semibold">Totales</p>
+              {table.getFooterGroups()[0]?.headers
+                .filter((header) => !header.isPlaceholder && header.column.columnDef.footer)
+                .map((header) => (
+                  <div key={header.id} className="flex min-w-0 items-baseline justify-between gap-3">
+                    <span className="shrink-0 text-xs text-muted-foreground">{columnLabel(header.column.id)}</span>
+                    <span className="min-w-0 break-words text-right font-semibold">
+                      {flexRender(header.column.columnDef.footer, header.getContext())}
+                    </span>
+                  </div>
+                ))}
+            </CardContent>
+          </Card>
+        ) : null}
+      </div>
 
       {paginate ? (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

@@ -64,6 +64,9 @@ type PurchaseDirectDialogProps = {
   currency: SupportedCurrencyCode;
   // Si viene, el dialogo abre en modo EDICION prellenado con esta compra.
   editOrder?: EditOrderData;
+  // Si viene, quien lo usa pone su propio boton de apertura (no sale el «Nuevo»).
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export type EditOrderData = {
@@ -121,11 +124,15 @@ export function PurchaseDirectDialog({
   comboComponents,
   currency,
   editOrder,
+  open: openProp,
+  onOpenChange,
 }: PurchaseDirectDialogProps) {
   const router = useRouter();
   const isEditing = Boolean(editOrder);
   // En modo edicion el dialogo arranca abierto y con las lineas de la compra.
-  const [open, setOpen] = React.useState(isEditing);
+  const [openState, setOpenState] = React.useState(isEditing);
+  const open = openProp ?? openState;
+  const setOpen = (value: boolean) => (onOpenChange ? onOpenChange(value) : setOpenState(value));
   const [lines, setLines] = React.useState<PurchaseLine[]>(editOrder?.lines ?? []);
   // Edicion: motivo (obligatorio) y descuento/recargo sobre el total.
   const [reason, setReason] = React.useState("");
@@ -461,7 +468,7 @@ export function PurchaseDirectDialog({
 
   return (
     <>
-      {!isEditing && (
+      {!isEditing && openProp === undefined && (
         <Button type="button" size="sm" onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4" />
           Nuevo

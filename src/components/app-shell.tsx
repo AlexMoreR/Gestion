@@ -190,7 +190,7 @@ export function AppShell({ children, initialUser, brandName, adminModuleAccess }
           adminModuleAccess={adminModuleAccess}
           className="admin-print-sidebar"
         />
-        {/* min-w-0: el contenido nunca hace el layout mas ancho que la pantalla (celular). */}
+        {/* min-w-0 + overflow-x-hidden: el contenido nunca hace el layout mas ancho que la pantalla (celular). */}
         <SidebarInset className="admin-print-inset min-w-0">
           <header className="admin-print-header flex h-12 shrink-0 items-center justify-between border-b border-[var(--line)] bg-background">
             <div className="flex min-w-0 items-center gap-2 overflow-hidden px-4">
@@ -221,7 +221,7 @@ export function AppShell({ children, initialUser, brandName, adminModuleAccess }
               <ModeToggle />
             </div>
           </header>
-          <main className="admin-print-main flex min-w-0 flex-1 flex-col p-3 md:p-4">
+          <main className="admin-print-main flex min-w-0 flex-1 flex-col overflow-x-hidden p-3 text-sm md:p-4">
             {children}
           </main>
         </SidebarInset>

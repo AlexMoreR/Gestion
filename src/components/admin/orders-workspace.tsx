@@ -4,8 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, ArrowUpRight, CalendarClock, Factory, MessageSquareText, MoreHorizontal, PackageCheck, Pencil, ShoppingCart, Undo2, X } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { AlertTriangle, ArrowUpRight, CalendarClock, Factory, MessageSquareText, MoreHorizontal, PackageCheck, Pencil, Plus, ShoppingCart, Undo2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BottomActionBar } from "@/components/ui/bottom-action-bar";
+import { PageHeader } from "@/components/ui/page-header";
 import { DataTable } from "@/components/ui/data-table";
 import { StatList } from "@/components/ui/stat-list";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
@@ -294,6 +296,8 @@ export function OrdersWorkspace({
     const contar = (v: VistaOrdenes) => orders.filter((order) => coincideVista(order, v)).length;
     return { ATRASADAS: contar("ATRASADAS"), LISTAS: contar("LISTAS"), VENCEN: contar("VENCEN"), PRODUCCION: contar("PRODUCCION") };
   }, [orders]);
+  // «Nueva compra»: el botón del encabezado (computador) y el de la barra de abajo (celular) abren el mismo formulario.
+  const [compraAbierta, setCompraAbierta] = React.useState(false);
   const elegir = (v: VistaOrdenes) => setVista((actual) => (actual === v ? null : v));
 
   const dateFilter = (
@@ -325,7 +329,7 @@ export function OrdersWorkspace({
             setToDate(range.to);
           }}
           aria-label="Rango de fechas"
-          className="sm:w-64"
+          className="w-full min-w-0 flex-1 sm:w-64 sm:flex-none"
           placeholder="Rango de fechas"
         />
       )}
@@ -344,15 +348,6 @@ export function OrdersWorkspace({
           <X className="h-3.5 w-3.5" />
         </Button>
       ) : null}
-      <div className="ml-auto">
-        <PurchaseDirectDialog
-          products={purchaseProducts}
-          suppliersByProduct={purchaseSuppliersByProduct}
-          comboComponents={purchaseComboComponents}
-          suppliers={purchaseSuppliers}
-          currency={currency}
-        />
-      </div>
     </div>
   );
 
@@ -435,17 +430,26 @@ export function OrdersWorkspace({
 
   return (
     <section className="space-y-4">
-      <div className="flex items-end justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <OperationsTabs />
-        </div>
-        <div className="-mb-px flex shrink-0 items-center gap-1.5 pb-1.5">
-          <Link href="/admin/ordenes/devoluciones?abiertas=1" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            <Undo2 className="h-4 w-4" />
-            Devueltas ({returnedCount})
-          </Link>
-        </div>
-      </div>
+      <OperationsTabs />
+
+      <PageHeader
+        title="Órdenes"
+        description="Ventas y compras a proveedor"
+        action={
+          <Button type="button" className="hidden md:inline-flex" onClick={() => setCompraAbierta(true)}>
+            <Plus className="h-4 w-4" />
+            Nueva compra
+          </Button>
+        }
+        menu={
+          <DropdownMenuItem asChild>
+            <Link href="/admin/ordenes/devoluciones?abiertas=1">
+              <Undo2 className="mr-2 h-4 w-4" />
+              Devueltas ({returnedCount})
+            </Link>
+          </DropdownMenuItem>
+        }
+      />
 
       <div className="space-y-1.5">
         <StatList
@@ -482,6 +486,23 @@ export function OrdersWorkspace({
         renderMobileCard={renderMobileCard}
         onRowClick={abrir}
       />
+
+      <PurchaseDirectDialog
+        products={purchaseProducts}
+        suppliersByProduct={purchaseSuppliersByProduct}
+        comboComponents={purchaseComboComponents}
+        suppliers={purchaseSuppliers}
+        currency={currency}
+        open={compraAbierta}
+        onOpenChange={setCompraAbierta}
+      />
+
+      <BottomActionBar>
+        <Button type="button" onClick={() => setCompraAbierta(true)}>
+          <Plus className="h-4 w-4" />
+          Nueva compra
+        </Button>
+      </BottomActionBar>
     </section>
   );
 }
