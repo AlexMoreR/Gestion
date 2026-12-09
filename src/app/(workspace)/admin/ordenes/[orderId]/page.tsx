@@ -16,6 +16,7 @@ import { OrderClientCard } from "@/components/admin/order-client-card";
 import { OrderHistoryTabs } from "@/components/admin/order-history-tabs";
 import { EmbalajeFotosCard, gruposEmbalaje } from "@/components/admin/embalaje-fotos-card";
 import { OrderNotesCard } from "@/components/admin/order-notes-card";
+import { SeccionPlegable } from "@/components/admin/seccion-plegable";
 import { CancelledSaleCard } from "@/components/admin/cancelled-sale-card";
 import { ventaAnuladaVista } from "@/lib/cancelled-sale.server";
 import { DispatchEstimateCard, type CambioFechaView } from "@/components/admin/dispatch-estimate-card";
@@ -36,6 +37,7 @@ import {
   type DispatchStatusKey,
 } from "@/lib/order-return";
 import { OrderItemsTable } from "@/components/admin/order-items-table";
+import { itemPrincipal } from "@/lib/order-item-stage";
 import type { OfDeProveedora } from "@/components/admin/order-item-manager";
 import { OrderStepper } from "@/components/admin/order-stepper";
 import { Badge } from "@/components/ui/badge";
@@ -1052,6 +1054,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
     </>
   );
 
+  // Fotos del embalaje: solo los productos que tienen fotos (la tarjeta muestra esos mismos).
+  const embalaje = gruposEmbalaje(
+    order.items.flatMap((item) =>
+      item.embalajeFotos.map((foto) => ({ ...foto, orderItemId: item.id, producto: item.product.name })),
+    ),
+  );
+  const embalajeConFotos = embalaje.filter((grupo) => grupo.fotos.length > 0 || grupo.llegada.length > 0).length;
+
   return (
     <section className="w-full space-y-5">
       <QueryFeedbackToast
@@ -1161,35 +1171,11 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
 
       <StatList items={headerStats} />
 
-      <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
-        <div className="space-y-3">
-          {/* Solo lo pendiente (Fabricar / Recoger / Despachar); ya despachado no muestra etiqueta. */}
-          {pendingFabricar > 0 || pendingRecoger > 0 || pendingDespachar > 0 ? (
-            <div className="flex items-center justify-end gap-2">
-              <Badge variant="outline" className="border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                {itemsTitle}
-              </Badge>
-            </div>
-          ) : null}
-          <OrderItemsTable
-            key={confirmationKey(orderItemsData)}
-            orderId={order.id}
-            items={orderItemsData}
-            currency={currency}
-            returnTo={returnTo}
-            accounts={accounts}
-            carriers={carriers}
-            defaultAddress={order.client?.address ?? ""}
-            shipmentDefaults={shipmentDefaults}
-            ofsPorProveedora={ofsPorProveedora}
-            pideFechaFabricacion={!isPurchase}
-            locked={isCancelled}
-          />
-          <ProductosCancelados lineas={canceladas} currency={currency} />
-        </div>
-
-        <div className="space-y-4">
-          {isCancelled ? null : (
+      {/* Celular: pasos, productos y lo demás, en ese orden. Computador (xl): productos a la izquierda;
+          pasos y lo demás a la derecha (grid-rows: la fila de los pasos no se estira). */}
+      <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr] xl:grid-rows-[auto_1fr] xl:items-start">
+        {isCancelled ? null : (
+          <div className="min-w-0 xl:col-start-2 xl:row-start-1">
             <OrderStepper
               step1Done={step1Done}
               step2Done={step2Done}
@@ -1223,7 +1209,37 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
                 },
               }}
             />
-          )}
+          </div>
+        )}
+
+        {/* El espacio de la barra de abajo (BottomActionBar) va al final de la página, no tras los productos. */}
+        <div className="min-w-0 space-y-3 xl:col-start-1 xl:row-span-2 xl:row-start-1 [&>[aria-hidden]]:hidden">
+          {/* Solo lo pendiente (Fabricar / Recoger / Despachar); ya despachado no muestra etiqueta. */}
+          {pendingFabricar > 0 || pendingRecoger > 0 || pendingDespachar > 0 ? (
+            <div className="flex items-center justify-end gap-2">
+              <Badge variant="outline" className="border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                {itemsTitle}
+              </Badge>
+            </div>
+          ) : null}
+          <OrderItemsTable
+            key={confirmationKey(orderItemsData)}
+            orderId={order.id}
+            items={orderItemsData}
+            currency={currency}
+            returnTo={returnTo}
+            accounts={accounts}
+            carriers={carriers}
+            defaultAddress={order.client?.address ?? ""}
+            shipmentDefaults={shipmentDefaults}
+            ofsPorProveedora={ofsPorProveedora}
+            pideFechaFabricacion={!isPurchase}
+            locked={isCancelled}
+          />
+          <ProductosCancelados lineas={canceladas} currency={currency} />
+        </div>
+
+        <div className="min-w-0 space-y-4 xl:col-start-2 xl:row-start-2">
 
           {shippingLegCards.length > 0 ? (
             <Card className="border-border bg-card/95">
@@ -1357,6 +1373,7 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
             />
           ) : null}
 
+          <SeccionPlegable titulo="Notas" cantidad={order.noteEntries.length}>
           <OrderNotesCard
             orderId={order.id}
             notes={order.noteEntries.map((note) => ({
@@ -1367,17 +1384,22 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
               mine: note.createdById === session.user.id,
             }))}
           />
+          </SeccionPlegable>
 
-          <EmbalajeFotosCard
-            grupos={gruposEmbalaje(
-              order.items.flatMap((item) =>
-                item.embalajeFotos.map((foto) => ({ ...foto, orderItemId: item.id, producto: item.product.name })),
-              ),
-            )}
-          />
+          {embalajeConFotos > 0 ? (
+            <SeccionPlegable titulo="Fotos del embalaje" cantidad={embalajeConFotos}>
+              <EmbalajeFotosCard grupos={embalaje} />
+            </SeccionPlegable>
+          ) : null}
 
-          <OrderReturnCard orderId={order.id} returns={returnViews} />
+          {returnViews.length > 0 ? (
+            <SeccionPlegable titulo="Devoluciones" cantidad={returnViews.length} abierta={openReturns.length > 0}>
+              <OrderReturnCard orderId={order.id} returns={returnViews} />
+            </SeccionPlegable>
+          ) : null}
 
+          {order.reversals.length > 0 ? (
+          <SeccionPlegable titulo="Reversas" cantidad={order.reversals.length} abierta={reversedItems > 0}>
           <OrderReversalsCard
             reversals={order.reversals.map((reversal) => ({
               id: reversal.id,
@@ -1393,7 +1415,10 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
               date: formatNoteDate(reversal.createdAt),
             }))}
           />
+          </SeccionPlegable>
+          ) : null}
 
+          <SeccionPlegable titulo={isPurchase ? "Historial y abonos" : "Historial, abonos y fabricación"}>
           <Card className="border-border bg-card/95">
             <CardContent>
               <OrderHistoryTabs
@@ -1431,8 +1456,10 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pag
               />
             </CardContent>
           </Card>
+          </SeccionPlegable>
         </div>
       </div>
+      {itemPrincipal(orderItemsData, isCancelled) ? <div aria-hidden className="h-20 md:hidden" /> : null}
     </section>
   );
 }

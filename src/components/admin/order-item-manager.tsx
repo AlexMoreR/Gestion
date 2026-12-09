@@ -35,6 +35,8 @@ import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { ReceiptLightbox } from "@/components/ui/receipt-lightbox";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { Card, CardContent } from "@/components/ui/card";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { formatMoney, type SupportedCurrencyCode } from "@/lib/currency";
 import { displayCode } from "@/lib/code-display";
@@ -170,6 +172,10 @@ type OrderItemManagerProps = {
   onToggleSelected: () => void;
   /** Orden cancelada: sin botones de acción (el servidor también lo rechaza). */
   locked?: boolean;
+  /** "card" = tarjeta del celular; "row" = fila de la tabla del computador. */
+  variant?: "row" | "card";
+  /** Sube en 1 cada vez que la barra de abajo pide abrir la acción que toca de este producto. */
+  abrir?: number;
 };
 
 function DispatchSubmitButton({ editing }: { editing: boolean }) {
@@ -178,7 +184,7 @@ function DispatchSubmitButton({ editing }: { editing: boolean }) {
     <Button
       type="submit"
       disabled={pending}
-      className="flex-1 bg-blue-600 text-white hover:bg-blue-700"
+      className="h-11 flex-1 bg-blue-600 text-white hover:bg-blue-700 md:h-8"
     >
       {pending ? (
         <Loader2 className="h-4 w-4 animate-spin" />
@@ -272,6 +278,8 @@ export function OrderItemManager({
   selected,
   onToggleSelected,
   locked = false,
+  variant = "row",
+  abrir = 0,
 }: OrderItemManagerProps) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -317,6 +325,16 @@ export function OrderItemManager({
     setOpen(true);
   };
 
+  // Botón de abajo (celular): abre directo el formulario de la acción que toca (Recogido → Despachar).
+  const [abrirVisto, setAbrirVisto] = useState(abrir);
+  if (abrir !== abrirVisto) {
+    setAbrirVisto(abrir);
+    if (abrir > abrirVisto) {
+      if (item.isRecogido) setDispatchOpen(true);
+      else openModal();
+    }
+  }
+
   // Al confirmar (compra o salida de stock) el cuadro se cierra: Recoger solo se abre con su botón.
   const [estabaConfirmado, setEstabaConfirmado] = useState(item.isConfirmed);
   if (estabaConfirmado !== item.isConfirmed) {
@@ -324,9 +342,7 @@ export function OrderItemManager({
     if (item.isConfirmed) setOpen(false);
   }
 
-  return (
-    <TableRow data-state={selected ? "selected" : undefined}>
-      <TableCell className="w-8">
+  const checkbox = (
         <input
           type="checkbox"
           checked={selected}
@@ -335,9 +351,8 @@ export function OrderItemManager({
           className="h-4 w-4 rounded border-input accent-[var(--primary)] disabled:opacity-40"
           aria-label={`Seleccionar ${item.productName}`}
         />
-      </TableCell>
-      {/* w-full + max-w-0: la columna toma el espacio libre y el nombre va en un renglón con «…». */}
-      <TableCell className="w-full max-w-0">
+  );
+  const producto = (
         <div className="flex items-center gap-3">
         <ProductThumb
           src={item.productImageUrl ?? ""}
@@ -371,8 +386,8 @@ export function OrderItemManager({
         ))}
         </div>
         </div>
-      </TableCell>
-      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+  );
+  const detalle = (
         <Badge
           variant="outline"
           className={`text-[10px] ${
@@ -383,8 +398,9 @@ export function OrderItemManager({
         >
           {item.fulfillmentLabel}
         </Badge>
-      </TableCell>
-      <TableCell>
+  );
+  const estado = (
+    <>
         {item.isEntregado ? (
           <button
             type="button"
@@ -434,8 +450,10 @@ export function OrderItemManager({
             Sin confirmar
           </Badge>
         )}
-      </TableCell>
-      <TableCell className="text-right">
+    </>
+  );
+  const menu = (
+    <>
         {/* Menú ⋯: primero la acción que sigue (Fabricar / Confirmar / Recoger / Despachar / Registrar entrega). */}
         {locked || (item.isDespachado && !item.isDeliveryReversed) ? (
           <span
@@ -451,7 +469,7 @@ export function OrderItemManager({
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label={`Acciones de ${item.productName}`}>
+              <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Acciones de ${item.productName}`}>
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -493,9 +511,11 @@ export function OrderItemManager({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-
-      <Dialog open={open} onOpenChange={(value) => (value ? null : setOpen(false))}>
-        <DialogContent className="max-h-[88vh] max-w-lg overflow-y-auto">
+    </>
+  );
+  const dialogos = (
+    <>
+      <ResponsiveDialog open={open} onOpenChange={(value) => (value ? null : setOpen(false))} className="max-w-lg">
           <DialogHeader>
             <div className="flex items-center gap-3 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 p-2.5">
               <ProductThumb
@@ -559,10 +579,10 @@ export function OrderItemManager({
                   </p>
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                    <Button type="button" variant="outline" size="lg" onClick={() => setOpen(false)}>
+                    <Button type="button" variant="outline" size="lg" className="h-11 md:h-9" onClick={() => setOpen(false)}>
                       Cancelar
                     </Button>
-                    <Button type="submit" size="lg" className="bg-emerald-600 text-white hover:bg-emerald-700">
+                    <Button type="submit" size="lg" className="h-11 bg-emerald-600 text-white hover:bg-emerald-700 md:h-9">
                       <Check className="h-4 w-4" />
                       Confirmar y descontar de stock
                     </Button>
@@ -648,10 +668,10 @@ export function OrderItemManager({
                   </p>
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                    <Button type="button" variant="outline" size="lg" onClick={() => setOpen(false)}>
+                    <Button type="button" variant="outline" size="lg" className="h-11 md:h-9" onClick={() => setOpen(false)}>
                       Cancelar
                     </Button>
-                    <Button type="submit" size="lg" disabled={faltaFecha || faltaManual}>
+                    <Button type="submit" size="lg" className="h-11 md:h-9" disabled={faltaFecha || faltaManual}>
                       Confirmar compra
                     </Button>
                   </div>
@@ -854,8 +874,7 @@ export function OrderItemManager({
                   : null}
               </div>
             ) : null}
-        </DialogContent>
-      </Dialog>
+      </ResponsiveDialog>
 
       <Dialog open={dispatchOpen} onOpenChange={(value) => (value ? null : setDispatchOpen(false))}>
         <DialogContent className="max-h-[88vh] max-w-lg overflow-y-auto">
@@ -1139,8 +1158,50 @@ export function OrderItemManager({
           </form>
         </DialogContent>
       </Dialog>
-
       <ReceiptLightbox url={receiptUrl} onClose={() => setReceiptUrl(null)} />
+    </>
+  );
+
+  // Celular: una tarjeta por producto; la acción que toca va en la barra de abajo (OrderItemsTable).
+  if (variant === "card") {
+    return (
+      <Card size="sm" className={selected ? "ring-2 ring-primary/40" : undefined}>
+        <CardContent className="space-y-2">
+          <div className="flex items-start gap-2">
+            {/* La casilla ocupa 44 px para tocarla fácil; sirve para Confirmar/Recoger/Despachar en lote. */}
+            <label className="-ml-2 -mt-1 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggleSelected}
+          disabled={item.isDespachado || locked}
+          className="h-4 w-4 rounded border-input accent-[var(--primary)] disabled:opacity-40"
+          aria-label={`Seleccionar ${item.productName}`}
+        />
+            </label>
+            <div className="min-w-0 flex-1">{producto}</div>
+            <div className="shrink-0">{menu}</div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pl-9">
+            {detalle}
+            {estado}
+          </div>
+        </CardContent>
+        {dialogos}
+      </Card>
+    );
+  }
+
+  return (
+    <TableRow data-state={selected ? "selected" : undefined}>
+      <TableCell className="w-8">{checkbox}</TableCell>
+      {/* w-full + max-w-0: la columna toma el espacio libre y el nombre va en un renglón con «…». */}
+      <TableCell className="w-full max-w-0">{producto}</TableCell>
+      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{detalle}</TableCell>
+      <TableCell>{estado}</TableCell>
+      <TableCell className="text-right">
+        {menu}
+        {dialogos}
       </TableCell>
     </TableRow>
   );

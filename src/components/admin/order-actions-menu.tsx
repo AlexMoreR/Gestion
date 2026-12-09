@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, Copy, MessageCircle, MoreHorizontal, PackageCheck, PackageX, Pencil, RotateCcw, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, ArrowUpRight, Boxes, CirclePlus, Copy, MessageCircle, MoreHorizontal, PackageCheck, PackageX, Pencil, Play, Puzzle, Receipt, RotateCcw, Truck, Unlock, Wallet, XCircle, type LucideIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import { OrderReturnDialog, type OrderReturnDialogProps } from "@/components/admin/order-return-dialog";
 import {
@@ -132,11 +132,11 @@ type OrderActionsMenuProps = {
   atajos?: { whatsApp: string | null; copiarEnvio: string | null; cotizacion: string | null } | null;
 };
 
-const STATUS_ACTIONS: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
-  DRAFT: { status: "RELEASED", label: "Liberar" },
-  RELEASED: { status: "IN_PRODUCTION", label: "Iniciar produccion" },
-  READY_FOR_DISPATCH: { status: "DISPATCHED", label: "Marcar despachada" },
-  DISPATCHED: { status: "COMPLETED", label: "Cerrar orden" },
+const STATUS_ACTIONS: Partial<Record<OrderStatus, { status: OrderStatus; label: string; icon: LucideIcon }>> = {
+  DRAFT: { status: "RELEASED", label: "Liberar", icon: Unlock },
+  RELEASED: { status: "IN_PRODUCTION", label: "Iniciar produccion", icon: Play },
+  READY_FOR_DISPATCH: { status: "DISPATCHED", label: "Marcar despachada", icon: Truck },
+  DISPATCHED: { status: "COMPLETED", label: "Cerrar orden", icon: PackageCheck },
 };
 
 export function OrderActionsMenu({
@@ -234,7 +234,7 @@ export function OrderActionsMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size="icon" className="h-8 w-8" aria-label="Acciones de la orden">
+          <Button type="button" variant="outline" size="icon" className="size-11 md:size-8" aria-label="Acciones de la orden">
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -293,6 +293,7 @@ export function OrderActionsMenu({
               <input type="hidden" name="status" value={statusAction.status} />
               <DropdownMenuItem asChild>
                 <button type="submit" className="w-full">
+                  <statusAction.icon className="mr-2 h-4 w-4" />
                   {statusAction.label}
                 </button>
               </DropdownMenuItem>
@@ -304,6 +305,7 @@ export function OrderActionsMenu({
               onSelect={() => setCancelOpen(true)}
               className="text-destructive focus:text-destructive"
             >
+              <XCircle className="mr-2 h-4 w-4" />
               Cancelar
             </DropdownMenuItem>
           ) : null}
@@ -626,20 +628,20 @@ export function OrderActionsMenu({
                         {tieneAcciones ? (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label={`Acciones de ${item.name}`}>
+                              <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Acciones de ${item.name}`}>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              {item.saleDe ? <DropdownMenuItem onSelect={() => setCompraStock(item)}>Editar stock</DropdownMenuItem> : null}
-                              {item.cambiarPieza ? <DropdownMenuItem onSelect={() => setPiezaItem(item)}>Cambiar pieza</DropdownMenuItem> : null}
-                              {item.canChangeColor ? <DropdownMenuItem onSelect={() => setAdicionalItem(item)}>Agregar adicional</DropdownMenuItem> : null}
-                              {item.puedeCorregirCosto ? <DropdownMenuItem onSelect={() => setCostoItem(item)}>Editar costos</DropdownMenuItem> : null}
+                              {item.saleDe ? <DropdownMenuItem onSelect={() => setCompraStock(item)}><Boxes className="mr-2 h-4 w-4" />Editar stock</DropdownMenuItem> : null}
+                              {item.cambiarPieza ? <DropdownMenuItem onSelect={() => setPiezaItem(item)}><Puzzle className="mr-2 h-4 w-4" />Cambiar pieza</DropdownMenuItem> : null}
+                              {item.canChangeColor ? <DropdownMenuItem onSelect={() => setAdicionalItem(item)}><CirclePlus className="mr-2 h-4 w-4" />Agregar adicional</DropdownMenuItem> : null}
+                              {item.puedeCorregirCosto ? <DropdownMenuItem onSelect={() => setCostoItem(item)}><Receipt className="mr-2 h-4 w-4" />Editar costos</DropdownMenuItem> : null}
                               {/* A fabricación se pasa con la etiqueta de estado (abre el mismo cuadro). */}
-                              {item.cambioModo === "A_STOCK" ? <DropdownMenuItem onSelect={() => setModoItem(item)}>Pasar a stock</DropdownMenuItem> : null}
+                              {item.cambioModo === "A_STOCK" ? <DropdownMenuItem onSelect={() => setModoItem(item)}><PackageCheck className="mr-2 h-4 w-4" />Pasar a stock</DropdownMenuItem> : null}
                               {item.swapHref ? (
                                 <DropdownMenuItem asChild>
-                                  <Link href={item.swapHref}>Cambiar producto</Link>
+                                  <Link href={item.swapHref}><ArrowRightLeft className="mr-2 h-4 w-4" />Cambiar producto</Link>
                                 </DropdownMenuItem>
                               ) : null}
                               {item.canCancel ? (
@@ -652,6 +654,7 @@ export function OrderActionsMenu({
                                     setCancelItem(item);
                                   }}
                                 >
+                                  <XCircle className="mr-2 h-4 w-4" />
                                   Cancelar producto
                                 </DropdownMenuItem>
                               ) : null}

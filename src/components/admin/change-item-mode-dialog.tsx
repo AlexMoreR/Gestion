@@ -9,7 +9,8 @@ import {
   previsualizarCambioModoAction,
 } from "@/app/actions/order-item-actions";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MOTIVO_CAMBIO_MAX, MOTIVO_CAMBIO_MIN } from "@/lib/order-item-mode-change";
@@ -116,8 +117,7 @@ export function ChangeItemModeDialog({
   const listo = vista !== null && motivo.trim().length >= MOTIVO_CAMBIO_MIN;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto overflow-x-hidden">
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange} className="max-h-[90vh] max-w-xl overflow-x-hidden">
         <DialogHeader>
           <DialogTitle>{opciones ? (aStock ? "Pasar a stock" : "Pasar a fabricación") : "Cambiar Fabricación / Stock"}</DialogTitle>
           <DialogDescription>
@@ -285,8 +285,7 @@ export function ChangeItemModeDialog({
         ) : error ? (
           <p className="text-sm text-destructive">{error}</p>
         ) : null}
-      </DialogContent>
-    </Dialog>
+    </ResponsiveDialog>
   );
 }
 

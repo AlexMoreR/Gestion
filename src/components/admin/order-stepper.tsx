@@ -84,16 +84,18 @@ export function OrderStepper({
   return (
     <Card className="border-border bg-card/95">
       <CardContent className="space-y-4">
-        <div className="flex items-center">
+        {/* Celular: más compacta; si aun así no cabe, se desliza solo esta barra, nunca la página. */}
+        <div className="-mx-1 overflow-x-auto px-1">
+        <div className="flex w-full min-w-max items-center">
           {STEPS.map((step, idx) => {
             const isDone = done[idx];
             const isCurrent = current === step.n;
             return (
               <div key={step.n} className="flex flex-1 items-center last:flex-none">
-                <div className="flex flex-col items-center gap-1.5">
+                <div className="flex flex-col items-center gap-1">
                   <div
                     className={cn(
-                      "inline-flex h-9 w-9 items-center justify-center rounded-full border text-sm font-semibold",
+                      "inline-flex h-7 w-7 items-center sm:h-9 sm:w-9 justify-center rounded-full border text-sm font-semibold",
                       isDone
                         ? "border-emerald-500 bg-emerald-500 text-white"
                         : isCurrent
@@ -113,16 +115,16 @@ export function OrderStepper({
                   </span>
                 </div>
                 {idx < STEPS.length - 1 ? (
-                  <div className={cn("mx-2 h-0.5 flex-1", isDone ? "bg-emerald-500" : "bg-border")} />
+                  <div className={cn("mx-1 h-0.5 min-w-3 flex-1 sm:mx-2", isDone ? "bg-emerald-500" : "bg-border")} />
                 ) : null}
               </div>
             );
           })}
           {returnState ? (
-            <div className="ml-2 flex flex-col items-center gap-1.5">
+            <div className="ml-2 flex flex-col items-center gap-1">
               <div
                 className={cn(
-                  "inline-flex h-9 w-9 items-center justify-center rounded-full border text-sm font-semibold",
+                  "inline-flex h-7 w-7 items-center sm:h-9 sm:w-9 justify-center rounded-full border text-sm font-semibold",
                   returnState.className,
                 )}
               >
@@ -131,6 +133,7 @@ export function OrderStepper({
               <span className="max-w-[5.5rem] text-center text-xs font-medium leading-tight text-foreground">{returnState.label}</span>
             </div>
           ) : null}
+        </div>
         </div>
 
         {allDone ? (

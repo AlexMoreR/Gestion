@@ -75,7 +75,7 @@ function CambiarAStockMenu({ label, onSelect }: { label: string; onSelect: () =>
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="icon" className="h-8 w-8 shrink-0" aria-label={label}>
+        <Button type="button" variant="outline" size="icon" className="size-11 shrink-0 md:size-8" aria-label={label}>
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>

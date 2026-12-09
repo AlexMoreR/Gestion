@@ -2,11 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Factory, Loader2, PackageCheck, Truck, X } from "lucide-react";
+import { Check, Factory, Loader2, PackageCheck, Truck, X } from "lucide-react";
 import {
   adminBulkConfirmOrderItemsAction,
   adminBulkPickupOrderItemsAction,
 } from "@/app/actions/order-item-actions";
+import { adminRedeliverItemAction } from "@/app/actions/dispatch-actions";
+import { BottomActionBar } from "@/components/ui/bottom-action-bar";
+import { itemPrincipal, stageOf, TEXTO_ACCION, type Stage } from "@/lib/order-item-stage";
 import { adminBulkDispatchOrderItemsAction } from "@/app/actions/dispatch-actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,15 +49,6 @@ import { ExtraShippingLegsFields, LegPaymentFields } from "@/components/admin/ex
 
 type CarrierOption = CarrierSelectOption;
 type AccountOption = { id: string; name: string; type?: string };
-
-type Stage = "fabricar" | "recoger" | "despachar" | "done";
-
-function stageOf(item: OrderItemManagerData): Stage {
-  if (item.isDespachado) return "done";
-  if (!item.isConfirmed) return "fabricar";
-  if (!item.isRecogido) return "recoger";
-  return "despachar";
-}
 
 type OrderItemsTableProps = {
   orderId: string;
@@ -105,6 +99,9 @@ export function OrderItemsTable({
   locked = false,
 }: OrderItemsTableProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Celular: la barra de abajo abre la acción que toca del primer producto pendiente.
+  const principal = itemPrincipal(items, locked);
+  const [abrirPedido, setAbrirPedido] = useState(0);
   const [modal, setModal] = useState<null | "fabricar" | "recoger" | "despachar">(null);
 
   // Estado del modal de despacho en lote.
@@ -272,8 +269,56 @@ export function OrderItemsTable({
         </div>
       ) : null}
 
-      {/* Tarjeta blanca con esquinas redondas, como las de la derecha. */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      {/* Celular: una tarjeta por producto. */}
+      <div className="space-y-2 md:hidden">
+        {items.map((item) => (
+          <OrderItemManager
+            key={item.id}
+            variant="card"
+            abrir={principal?.item.id === item.id ? abrirPedido : 0}
+            item={item}
+            currency={currency}
+            returnTo={returnTo}
+            accounts={accounts}
+            carriers={carriers}
+            defaultAddress={defaultAddress}
+            shipmentDefaults={shipmentDefaults}
+            ofsPorProveedora={ofsPorProveedora}
+            pideFechaFabricacion={pideFechaFabricacion}
+            selected={selected.has(item.id)}
+            onToggleSelected={() => toggle(item.id)}
+            locked={locked}
+          />
+        ))}
+      </div>
+
+      {principal ? (
+        <BottomActionBar>
+          {principal.accion === "entregar" ? (
+            <form action={adminRedeliverItemAction}>
+              <input type="hidden" name="returnTo" value={returnTo} />
+              <input type="hidden" name="orderItemId" value={principal.item.id} />
+              <BulkSubmitButton label={TEXTO_ACCION.entregar} pendingLabel="Guardando..." />
+            </form>
+          ) : (
+            <Button type="button" onClick={() => setAbrirPedido((n) => n + 1)}>
+              {principal.accion === "despachar" ? (
+                <Truck className="h-4 w-4" />
+              ) : principal.accion === "recoger" ? (
+                <PackageCheck className="h-4 w-4" />
+              ) : principal.accion === "confirmar" ? (
+                <Check className="h-4 w-4" />
+              ) : (
+                <Factory className="h-4 w-4" />
+              )}
+              {TEXTO_ACCION[principal.accion]}
+            </Button>
+          )}
+        </BottomActionBar>
+      ) : null}
+
+      {/* Computador: tarjeta blanca con esquinas redondas, como las de la derecha. */}
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
