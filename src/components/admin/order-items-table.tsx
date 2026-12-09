@@ -101,7 +101,8 @@ export function OrderItemsTable({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   // Celular: la barra de abajo abre la acción que toca del primer producto pendiente.
   const principal = itemPrincipal(items, locked);
-  const [abrirPedido, setAbrirPedido] = useState(0);
+  // Se guarda a qué producto se le pidió: si el principal cambia, el nuevo no se abre solo.
+  const [abrirPedido, setAbrirPedido] = useState<{ id: string; n: number }>({ id: "", n: 0 });
   const [modal, setModal] = useState<null | "fabricar" | "recoger" | "despachar">(null);
 
   // Estado del modal de despacho en lote.
@@ -275,7 +276,7 @@ export function OrderItemsTable({
           <OrderItemManager
             key={item.id}
             variant="card"
-            abrir={principal?.item.id === item.id ? abrirPedido : 0}
+            abrir={abrirPedido.id === item.id ? abrirPedido.n : 0}
             item={item}
             currency={currency}
             returnTo={returnTo}
@@ -301,7 +302,7 @@ export function OrderItemsTable({
               <BulkSubmitButton label={TEXTO_ACCION.entregar} pendingLabel="Guardando..." />
             </form>
           ) : (
-            <Button type="button" onClick={() => setAbrirPedido((n) => n + 1)}>
+            <Button type="button" onClick={() => setAbrirPedido(({ n }) => ({ id: principal.item.id, n: n + 1 }))}>
               {principal.accion === "despachar" ? (
                 <Truck className="h-4 w-4" />
               ) : principal.accion === "recoger" ? (
