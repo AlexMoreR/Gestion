@@ -45,6 +45,14 @@ import {
   ShipmentError,
   syncShipmentFromDispatch,
 } from "@/modules/guias/infrastructure/shipments-repository";
+import {
+  batchDispatchBlocker,
+  batchDifferenceText,
+  batchPaymentError,
+  batchPaymentNote,
+  batchPaymentTotals,
+  type BatchPaymentLine,
+} from "@/lib/dispatch-batch-payment";
 import { withNegativeBalanceNotice } from "@/modules/balances/application/use-cases";
 import { createPrismaBalancesRepository } from "@/modules/balances/infrastructure/prisma-balances-repository";
 
@@ -1778,6 +1786,224 @@ export async function adminAddDispatchShippingLegAction(formData: FormData): Pro
   revalidatePath("/admin/proveedores");
   revalidatePath("/admin/balances");
   redirect(`${returnTo}?ok=${encodeURIComponent(await withLegNegativeNotices(`Tramo agregado al despacho ${dispatch.code}`, [leg], payments))}`);
+}
+
+// --- Pagar varias guías con un solo comprobante (/admin/despachos/pagar-guias) ---
+
+const BATCH_PAYMENT_PATH = "/admin/despachos/pagar-guias";
+
+class BatchPaymentError extends Error {}
+
+// Un pago a la transportadora por varias guías (decisión de Alexander, 8-dic-2026):
+// - UN solo PAYMENT por el total transferido, con la cuenta y el comprobante: es lo único que
+//   resta del saldo de la cuenta (la cuenta cuadra con el extracto).
+// - Por cada guía: su CARGO a la transportadora, su ShippingCost en la venta (resta de la ganancia)
+//   enlazado a ese pago, su tramo y su flete repartido entre los productos, por el valor exacto que
+//   se puso. Si el total no cuadra con la suma, la diferencia no se reparte: queda en la cuenta de
+//   la transportadora y en la nota del pago como "Ajuste por revisar".
+// - Una guía que ya tiene costo registrado no entra (no se reemplaza ni se cobra dos veces).
+export async function adminPayDispatchesBatchAction(formData: FormData): Promise<void> {
+  const createdById = await requireAdminSession();
+  const returnTo = BATCH_PAYMENT_PATH;
+  const fail = (message: string): never => redirect(`${returnTo}?error=${encodeURIComponent(message)}`);
+
+  const carrierSupplierId = textOrNull(formData.get("carrierSupplierId"));
+  if (!carrierSupplierId) {
+    fail("Elige la transportadora");
+  }
+  const toPesos = (value: FormDataEntryValue | null) => Number(String(value ?? "").replace(/[.\s$]/g, "") || "0");
+  const lines: BatchPaymentLine[] = formData
+    .getAll("dispatchId")
+    .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+    .map((dispatchId) => ({ dispatchId: dispatchId.trim(), amount: toPesos(formData.get(`amount_${dispatchId.trim()}`)) }));
+  const total = toPesos(formData.get("total"));
+  const formError = batchPaymentError({ total, lines });
+  if (formError) {
+    fail(formError);
+  }
+  const payments: LegPaymentInput[] = [
+    { accountId: textOrNull(formData.get("accountId")), file: fileOrNull(formData.get("shippingReceipt")) },
+  ];
+  await assertLegPayments([{ amount: total }], payments, returnTo);
+
+  const carrier = await prisma.supplier.findUnique({
+    where: { id: carrierSupplierId! },
+    select: { id: true, name: true },
+  });
+  if (!carrier) {
+    fail("Transportadora no encontrada");
+  }
+  const carrierId = carrier!.id;
+
+  const actor = await getActivityActor();
+  const { sum, difference } = batchPaymentTotals(total, lines);
+  let dispatchCodes: string[] = [];
+  let errorMessage: string | null = null;
+  try {
+    const receipt = payments[0].file ? await saveShippingReceipt(payments[0].file, "lote") : null;
+    dispatchCodes = await prisma.$transaction(async (tx) => {
+      // Candado de los despachos: dos pestañas no pagan la misma guía dos veces.
+      await tx.$queryRaw`SELECT id FROM "Dispatch" WHERE id IN (${Prisma.join(lines.map((line) => line.dispatchId))}) FOR UPDATE`;
+      const dispatches = await tx.dispatch.findMany({
+        where: { id: { in: lines.map((line) => line.dispatchId) } },
+        select: {
+          id: true,
+          code: true,
+          status: true,
+          deliveryType: true,
+          carrierSupplierId: true,
+          shippingCost: true,
+          order: { select: { id: true, code: true, saleId: true, type: true, status: true } },
+          shippingLegs: { select: { id: true, position: true, amount: true, supplierPaymentId: true } },
+          items: { select: { id: true, quantity: true } },
+        },
+      });
+      const byId = new Map(dispatches.map((dispatch) => [dispatch.id, dispatch]));
+      for (const line of lines) {
+        const dispatch = byId.get(line.dispatchId);
+        if (!dispatch) {
+          throw new BatchPaymentError("Una de las guías ya no existe. Recarga la página.");
+        }
+        const blocker = batchDispatchBlocker(
+          {
+            deliveryType: dispatch.deliveryType,
+            status: dispatch.status,
+            orderStatus: dispatch.order.status,
+            shippingCost: dispatch.shippingCost === null ? null : Number(dispatch.shippingCost),
+            paidLegs: dispatch.shippingLegs.filter((leg) => leg.supplierPaymentId || Number(leg.amount) > 0).length,
+            carrierSupplierId: dispatch.carrierSupplierId,
+          },
+          carrierId,
+        );
+        if (blocker) {
+          throw new BatchPaymentError(`El despacho ${displayCode(dispatch.code)} ${blocker}`);
+        }
+      }
+      const codes = lines.map((line) => displayCode(byId.get(line.dispatchId)!.code));
+
+      // 1) El pago único: lo que salió de la cuenta.
+      const payment = await tx.supplierLedgerEntry.create({
+        data: {
+          supplierId: carrierId,
+          type: "PAYMENT",
+          amount: total,
+          note: batchPaymentNote({ dispatchCodes: codes, total, sum }),
+          paymentDate: new Date(),
+          accountId: payments[0].accountId,
+          receiptUrl: receipt?.url ?? null,
+          receiptName: receipt?.name ?? null,
+          createdById,
+        },
+        select: { id: true },
+      });
+
+      // 2) Cada guía con su valor exacto.
+      for (const line of lines) {
+        const dispatch = byId.get(line.dispatchId)!;
+        const { order } = dispatch;
+        // Se usa el tramo sin valor que dejó el despacho (si lo hay); si no, uno nuevo.
+        const emptyLeg = [...dispatch.shippingLegs].sort((a, b) => a.position - b.position)[0] ?? null;
+        const position = emptyLeg?.position ?? 0;
+        await tx.supplierLedgerEntry.create({
+          data: {
+            supplierId: carrierId,
+            type: "CHARGE",
+            amount: line.amount,
+            note: `Envio - Despacho ${dispatch.code} (Orden ${order.code}) · pagado en lote`,
+            saleId: order.saleId,
+            orderId: order.id,
+            dispatchId: dispatch.id,
+            createdById,
+          },
+        });
+        if (order.type !== "PURCHASE" && order.saleId) {
+          await tx.shippingCost.create({
+            data: {
+              saleId: order.saleId,
+              shippingProvider: carrier!.name,
+              amount: line.amount,
+              // Misma referencia que busca "Deshacer despacho": así anula este flete y su cargo,
+              // pero no el pago único (las demás guías siguen pagadas).
+              transactionReference:
+                position === 0 ? `Despacho ${dispatch.code}` : extraLegShippingReference(dispatch.code, position),
+              paymentDate: new Date(),
+              accountId: null,
+              supplierPaymentId: payment.id,
+              createdById,
+            },
+          });
+        }
+        const legData = {
+          carrierSupplierId: carrierId,
+          carrierName: carrier!.name,
+          amount: line.amount,
+          supplierPaymentId: payment.id,
+        };
+        if (emptyLeg) {
+          await tx.dispatchShippingLeg.update({ where: { id: emptyLeg.id }, data: legData });
+        } else {
+          await tx.dispatchShippingLeg.create({ data: { dispatchId: dispatch.id, position: 0, ...legData } });
+        }
+        await tx.dispatch.update({
+          where: { id: dispatch.id },
+          data: {
+            shippingCost: line.amount,
+            ...(dispatch.carrierSupplierId ? {} : { carrierSupplierId: carrierId, carrierName: carrier!.name }),
+          },
+        });
+        const shares = distributeAmount(
+          dispatch.items.map((item) => ({ id: item.id, quantity: item.quantity, weight: 0 })),
+          line.amount,
+        );
+        for (const [itemId, share] of shares) {
+          await tx.dispatchItem.update({ where: { id: itemId }, data: { shippingCost: share } });
+        }
+        // En compras el flete es parte del costo: se suma al total.
+        if (order.type === "PURCHASE") {
+          await tx.order.update({ where: { id: order.id }, data: { total: { increment: line.amount } } });
+        }
+      }
+
+      await logActivityTx(tx, actor, {
+        action: "CREATE",
+        entityType: "SUPPLIER",
+        entityId: carrierId,
+        entityCode: carrier!.name,
+        summary: `Pagó ${lines.length} guía(s) a ${carrier!.name} con un solo comprobante: $${total.toLocaleString("es-CO")}${difference !== 0 ? ` (${batchDifferenceText(difference)})` : ""}`,
+        after: {
+          pagoId: payment.id,
+          total,
+          sumaGuias: sum,
+          diferencia: difference,
+          cuentaId: payments[0].accountId,
+          guias: lines.map((line) => ({ despacho: byId.get(line.dispatchId)!.code, valor: line.amount })),
+        },
+      });
+      return codes;
+    });
+  } catch (error) {
+    if (error instanceof BatchPaymentError) {
+      errorMessage = error.message;
+    } else {
+      console.error("Failed to pay dispatches batch:", error);
+      errorMessage = error instanceof Error && /comprobante/i.test(error.message) ? error.message : "No se pudo registrar el pago";
+    }
+  }
+  if (errorMessage) {
+    fail(errorMessage);
+  }
+
+  revalidatePath("/admin/despachos");
+  revalidatePath(BATCH_PAYMENT_PATH);
+  revalidatePath("/admin/ordenes");
+  revalidatePath("/admin/proveedores");
+  revalidatePath("/admin/balances");
+  const ajuste = batchDifferenceText(difference);
+  let message = `Pago registrado: ${dispatchCodes.length} guía(s) por $${total.toLocaleString("es-CO")}`;
+  if (ajuste) {
+    message += `. ${ajuste} en la cuenta de ${carrier!.name}`;
+  }
+  redirect(`${returnTo}?ok=${encodeURIComponent(await withNegativeBalanceNotice(balances, message, payments[0].accountId))}`);
 }
 
 // --- Seguimiento con la transportadora (/admin/despachos/transportadora) ---

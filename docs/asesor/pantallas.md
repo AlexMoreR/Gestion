@@ -257,7 +257,7 @@ Lista de despachos y de las ventas pagadas que aún no se han despachado.
   - **Despachar**: si se está empacando. La orden pasa a Despachada solo si con eso todos sus productos quedan despachados.
   - **Entregar**: si va en camino. Abre la misma ventana "¿Confirmas que el cliente YA RECIBIÓ el pedido?" del detalle de la orden (Orden, Venta, Cliente, Ciudad, Transportador, Guía si la hay y el aviso de contraentrega), sin foto ni redes. **Sí, se entregó** queda apagado hasta marcar "Confirmé con el cliente o con el transportador que se entregó"; **Cancelar** deja el despacho En camino.
   - **Cancelar**: si no está entregado ni cancelado.
-- Esta pantalla no crea despachos ni registra el flete. Eso se hace en el detalle de la orden.
+- Esta pantalla no crea despachos ni registra el flete. Eso se hace en el detalle de la orden, o para varias guías a la vez en la pestaña **Pagar guías** (`/admin/despachos/pagar-guias`).
 
 ## /admin/despachos/guias
 Lista de las guías Magilus (MG) que sigue el cliente.
@@ -287,6 +287,15 @@ Detalle de una guía Magilus.
 - **Guardar destino**: guarda la ciudad destino.
 - **Guardar**: guarda el "Cobro al recibir (COP)". Otro botón **Guardar** guarda el "Peso (kg)".
 - **Ver foto de la guía del proveedor**: aparece si hay foto.
+
+## /admin/despachos/pagar-guias
+Pagar varias guías a una transportadora con un solo comprobante (ej. Rayo u OLT Carga por Nequi).
+**Qué se ve:** el título "Pagar varias guías", el selector **Transportadora** y, al elegirla, la lista "Guías sin costo de envío" (despacho, orden, estado, cliente y ciudad, guía y fecha). Solo salen los envíos con transportadora que aún no tienen costo de envío y son de esa transportadora o no tienen ninguna puesta.
+**Botones y acciones:**
+- Marcar una guía abre su campo "Valor de la guía".
+- Debajo: "Total pagado (lo que dice el comprobante)", el conteo "N guía(s) · suman $X", **Poner la suma de las guías** (copia la suma al total), "Pagado desde (cuenta)" y "Comprobante del pago" (opcional solo en efectivo).
+- Si el total no da igual a la suma sale en ámbar "Ajuste por revisar: se pagó $X de más" o "faltaron $X por pagar": no se reparte, cada orden queda con el valor de su guía y la diferencia queda en la cuenta de la transportadora (Proveedores).
+- **Registrar pago**: guarda un solo pago por el total (un solo movimiento en la cuenta) y el costo de envío de cada orden.
 
 ## /admin/despachos/transportadora
 Seguimiento de los envíos con transportadora: guías por registrar y entregas pendientes.
