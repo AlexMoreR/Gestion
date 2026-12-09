@@ -4,7 +4,7 @@ Regla fija (pedido de Alexander, 9-dic-2026): **toda pantalla nueva o cambiada**
 `/admin` y las páginas públicas de magilus.com — sigue esta guía y se entrega con una **captura a 375 px**.
 Alexander y las asesoras usan Gestión desde el celular.
 
-**No se agregan librerías nuevas** (nada de `sonner`, otro kit de componentes ni CSS suelto): todo sale de
+**No se agregan librerías nuevas** (nada de otra librería de avisos, otro kit de componentes ni CSS suelto): todo sale de
 `src/components/ui/` (shadcn/ui + Tailwind) y de `react-toastify`, que ya están en el repo.
 
 ---
