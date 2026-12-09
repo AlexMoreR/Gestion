@@ -264,3 +264,51 @@ Líneas del error:
 no está en gestion: .md
 no está en gestion: guia-montar-salon-unas.test.ts
 ```
+
+### 2026-12-08 15:11 · 0c85vo5l Orden no deja fabricar combo: "Sin proveedora propia, se omite"
+<!-- incidente:0c85vo5l:2026-12-08 15:11 -->
+
+- Repo: gestion (commit c5974fdf04)
+- Qué falló: no arrancó
+- Causa: No se vio la causa en lo que se leyó: mirar el log de arranque del despliegue (contenedor de producción). Se subió, no arrancó y se deshizo; producción vuelve a la versión anterior.
+- Qué se intentó: intento 1 de 3 (subida a producción)
+- Cómo se resolvió: reintento por falla pasajera
+- Regla: Leer los registros completos del servidor y anotar la causa cuando se sepa.
+
+Líneas del error:
+
+```
+Subió a main (commit c5974fdf04) pero el CI falló: ✓ Initialize containers
+```
+
+### 2026-12-08 15:21 · 0c85vo5l Orden no deja fabricar combo: "Sin proveedora propia, se omite"
+<!-- incidente:0c85vo5l:2026-12-08 15:21 -->
+
+- Repo: gestion (commit 607b2e539d)
+- Qué falló: no arrancó
+- Causa: No se vio la causa en lo que se leyó: mirar el log de arranque del despliegue (contenedor de producción). Se subió, no arrancó y se deshizo; producción vuelve a la versión anterior.
+- Qué se intentó: intento 2 de 3 (subida a producción)
+- Cómo se resolvió: aviso en Alertas a la 3.ª vez
+- Regla: Leer los registros completos del servidor y anotar la causa cuando se sepa.
+
+Líneas del error:
+
+```
+Subió a main (commit 607b2e539d) pero el CI falló: ✓ Initialize containers
+```
+
+### 2026-12-08 15:33 · vaqgjfmc SEO: título de /tarimas-pedicure con "tarima para pedicure" exacto
+<!-- incidente:vaqgjfmc:2026-12-08 15:33 -->
+
+- Repo: gestion (commit f34f78aaf6)
+- Qué falló: no arrancó
+- Causa: No se vio la causa en lo que se leyó: mirar el log de arranque del despliegue (contenedor de producción). Se subió, no arrancó y se deshizo; producción vuelve a la versión anterior.
+- Qué se intentó: intento 1 de 3 (subida a producción)
+- Cómo se resolvió: reintento por falla pasajera
+- Regla: Leer los registros completos del servidor y anotar la causa cuando se sepa.
+
+Líneas del error:
+
+```
+Subió a main (commit f34f78aaf6) pero el CI falló: * Stop containers
+```
