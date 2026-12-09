@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
-import { fillCategorySeoPrice, getCategorySeoContent, hasFixedSeoMeta } from "@/lib/category-seo-content";
+import { categoryFaqJsonLd, fillCategorySeoPrice, getCategorySeoContent, hasFixedSeoMeta } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "@/lib/spa-unas-page";
 import { BARBERIA_LINK_TEXT, BARBERIA_PATH } from "@/lib/barberia-page";
@@ -941,6 +941,12 @@ export async function StorefrontCatalog({
                 Preguntas frecuentes
               </h2>
               <ProductFaq items={fixedSeo.faq} />
+              {fixedSeo.faqJsonLd ? (
+                <script
+                  type="application/ld+json"
+                  dangerouslySetInnerHTML={{ __html: JSON.stringify(categoryFaqJsonLd(fixedSeo.faq)) }}
+                />
+              ) : null}
             </div>
           ) : null}
           {!normalizedQuery && category && NAIL_SALON_CATEGORY_SLUGS.includes(category.slug) ? (

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type CategorySeoContent,
+  categoryFaqJsonLd,
   categorySeoParagraphText,
   fillCategorySeoPrice,
   getCategorySeoContent,
@@ -66,7 +67,7 @@ describe("textos SEO de /esmalteros", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|descuento|toda colombia/);
     expect(body).toContain("Enviamos gratis a ciudades principales");
-    expect(seo.faq).toHaveLength(3);
+    expect(seo.faq).toHaveLength(5);
   });
 
   it("descripción con precio: las tres búsquedas y cabe en Google", () => {
@@ -406,7 +407,7 @@ describe("textos SEO de /tarimas-pedicure", () => {
   });
 
   it("preguntas frecuentes con los lugares sin cobertura", () => {
-    expect(seo.faq).toHaveLength(3);
+    expect(seo.faq).toHaveLength(5);
     expect(seo.faq!.map((item) => item.answer).join(" ")).toContain(
       "No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
     );
@@ -525,7 +526,7 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
       expect(withPrice.title).toContain(`desde ${price}`);
       const noPrice = fillCategorySeoPrice(page, null);
       expect(`${noPrice.title} ${noPrice.description}`).not.toMatch(/\{desde\}|desde \$/);
-      expect(page.faq).toHaveLength(3);
+      expect(page.faq).toHaveLength(page === getCategorySeoContent("esmalteros") ? 5 : 3);
     }
     // /camilla-para-pestanas: "pestañas" y "curva" en el título con y sin precio.
     for (const title of [LASH_CAMILLAS_SEO.title, fillCategorySeoPrice(LASH_CAMILLAS_SEO, price).title]) {
@@ -791,4 +792,34 @@ describe("textos SEO de /poltronas-tipo-spa y /butacos-mani-y-pedy (tarjeta fm0o
       expect(hasFixedSeoMeta(seo)).toBe(false);
     });
   }
+});
+
+// Tarjeta rxyfsotm: 5 preguntas visibles y el JSON-LD FAQPage con el mismo texto, solo en estas dos categorías.
+describe("preguntas frecuentes con JSON-LD en /tarimas-pedicure y /esmalteros", () => {
+  for (const slug of ["tarimas-pedicure", "esmalteros"]) {
+    const seo = getCategorySeoContent(slug)!;
+
+    it(`${slug}: de 4 a 5 preguntas y el FAQPage igual letra por letra`, () => {
+      expect(seo.faqJsonLd).toBe(true);
+      const faq = seo.faq!;
+      expect(faq.length).toBeGreaterThanOrEqual(4);
+      expect(faq.length).toBeLessThanOrEqual(5);
+      const ld = categoryFaqJsonLd(faq);
+      expect(ld["@type"]).toBe("FAQPage");
+      expect(ld.mainEntity).toEqual(
+        faq.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+      );
+    });
+
+    it(`${slug}: ninguna medida numérica escrita a mano`, () => {
+      const text = seo.faq!.map((f) => `${f.question} ${f.answer}`).join(" ");
+      expect(text).not.toMatch(/\d+([.,]\d+)?\s*(cm|mm|m|metros?|cent[ií]metros?)\b|\d\s*x\s*\d/i);
+    });
+  }
+
+  it("las demás categorías no llevan FAQPage", () => {
+    for (const slug of ["mesa-manicura", "butacos-mani-y-pedy", "combo-de-camillas"]) {
+      expect(getCategorySeoContent(slug)?.faqJsonLd).toBeUndefined();
+    }
+  });
 });

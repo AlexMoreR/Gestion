@@ -25,8 +25,10 @@ export type CategorySeoContent = {
   paragraphs: CategorySeoSegment[][];
   /** Se agrega al nombre del producto en el ALT de cada foto. */
   altSuffix: string;
-  /** Preguntas frecuentes visibles debajo de los productos (sin JSON-LD). */
+  /** Preguntas frecuentes visibles debajo de los productos. */
   faq?: ProductFaqItem[];
+  /** true: la página también lleva el JSON-LD FAQPage armado con `faq` (tarjeta rxyfsotm, solo dos categorías). */
+  faqJsonLd?: boolean;
   /** Bloques con subtítulo H2 debajo de los productos, antes de las preguntas frecuentes. */
   secciones?: { titulo: string; parrafos: CategorySeoSegment[][] }[];
 };
@@ -75,7 +77,17 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         question: "¿El esmaltero de uñas tiene garantía y envío?",
         answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
       },
+      {
+        question: "¿Esmaltero de pared, de pie o con cajones: cuál elijo?",
+        answer:
+          "Si tienes poco espacio, el de pared se fija al muro y deja libres el piso y la mesa. El de pie va al lado de la mesa y lo mueves sin instalar nada. El de cajones además guarda limas, removedor y herramientas. Escríbenos por WhatsApp y te asesoramos en el modelo, el tamaño y el color.",
+      },
+      {
+        question: "¿Cómo se limpia el esmaltero de madera?",
+        answer: "La madera se limpia con un paño. Si tienes dudas sobre el cuidado de tu modelo, pregúntale a la asesora.",
+      },
     ],
+    faqJsonLd: true,
     secciones: [
       {
         titulo: "Esmalteros de madera",
@@ -297,7 +309,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       {
         question: "¿Qué medidas tiene una tarima para pedicure?",
         answer:
-          "Cada modelo tiene sus medidas en su ficha. Si la que buscas no aparece, pregúntale a la asesora por WhatsApp antes de comprar.",
+          "Cada modelo tiene sus medidas en su ficha. Si la que buscas no aparece, pregúntale a la asesora por WhatsApp antes de comprar. Para saber qué mirar, lee la guía de medidas de tarima para pedicure.",
       },
       {
         question: "¿Qué garantía tiene?",
@@ -308,7 +320,18 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         answer:
           "Envío gratis a ciudades principales. Para otras ciudades consulta la página de cobertura o pregúntale a la asesora. No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
       },
+      {
+        question: "¿Cómo elijo la tarima según mi espacio?",
+        answer:
+          "Compara las medidas de la ficha con el espacio que tienes en tu salón. Escríbenos por WhatsApp: te ayudamos a escoger el modelo y el color, y ahí mismo haces el pedido.",
+      },
+      {
+        question: "¿Cómo se cuida la tarima de madera?",
+        answer:
+          "En pedicure hay agua, cremas y productos: límpiala con un paño y mantén el acabado bien sellado. Si tienes dudas, pregúntale a la asesora.",
+      },
     ],
+    faqJsonLd: true,
   },
   "mesa-manicura": {
     title: "Mesa manicura, mesa para manicure y de uñas | Magilus",
@@ -718,4 +741,17 @@ export function fillCategorySeoPrice(
 
 export function categorySeoParagraphText(paragraph: CategorySeoSegment[]): string {
   return paragraph.map((segment) => (typeof segment === "string" ? segment : segment.text)).join("");
+}
+
+/** JSON-LD FAQPage con el mismo texto de las preguntas visibles (Google lo ignora si no coincide). */
+export function categoryFaqJsonLd(items: ProductFaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
 }
