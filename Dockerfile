@@ -33,6 +33,10 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
+# Commit desplegado (lo lee /api/version). Va al final para no invalidar el cache de las capas pesadas.
+ARG GIT_SHA=desconocida
+ENV APP_VERSION=$GIT_SHA
+
 EXPOSE 3000
 
 CMD ["sh", "-c", "npx prisma migrate deploy && npm run start"]
