@@ -221,7 +221,7 @@ export function AppShell({ children, initialUser, brandName, adminModuleAccess }
               <ModeToggle />
             </div>
           </header>
-          <main className="admin-print-main flex min-w-0 flex-1 flex-col overflow-x-hidden p-3 text-sm md:p-4">
+          <main className="admin-print-main flex min-w-0 flex-1 flex-col overflow-x-hidden p-3 md:p-4">
             {children}
           </main>
         </SidebarInset>
