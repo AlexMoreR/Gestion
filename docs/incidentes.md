@@ -312,3 +312,53 @@ Líneas del error:
 ```
 Subió a main (commit f34f78aaf6) pero el CI falló: * Stop containers
 ```
+
+### 2026-12-09 04:20 · arhrtsrz Gestión simple y para celular: rediseño con shadcn y Tailwind, pantalla por pantalla — parte 2: Detalle de la orden: Fabricar y confirmar proveedora desde el c…
+<!-- incidente:arhrtsrz:2026-12-09 04:20 -->
+
+- Repo: gestion
+- Qué falló: el plan nombra archivos que no están en este repo (repo equivocado)
+- Causa: El plan nombra archivos que no están en gestion ni en el otro repo: next-order-action.ts
+- Qué se intentó: intento 1 de 1 (antes_de_construir; se vuelve a planear)
+- Cómo se resolvió: se cambió la tarjeta de repo (o se vuelve a planear) sin construir ni gastar intento
+- Regla: Si el plan nombra archivos de otro repo, se cambia la tarjeta de repo y se vuelve a planear; nunca se construye en el repo equivocado.
+
+Líneas del error:
+
+```
+no está en gestion: next-order-action.ts
+```
+
+### 2026-12-09 11:47 · 9hmabklw SEO: "muebles para peluquería" (pos. 30) — texto propio y título en la categoría/página que la gane
+<!-- incidente:9hmabklw:2026-12-09 11:47 -->
+
+- Repo: gestion
+- Qué falló: el plan nombra archivos que no están en este repo (repo equivocado)
+- Causa: El plan nombra archivos que no están en gestion ni en el otro repo: peluqueria-page.test.ts
+- Qué se intentó: intento 1 de 1 (antes_de_construir; se vuelve a planear)
+- Cómo se resolvió: se cambió la tarjeta de repo (o se vuelve a planear) sin construir ni gastar intento
+- Regla: Si el plan nombra archivos de otro repo, se cambia la tarjeta de repo y se vuelve a planear; nunca se construye en el repo equivocado.
+
+Líneas del error:
+
+```
+no está en gestion: peluqueria-page.test.ts
+```
+
+### 2026-12-09 16:46 · v3keq21e PRUEBA del agente de dudas: texto de envío en la ficha (no tocar código)
+<!-- incidente:v3keq21e:2026-12-09 16:46 -->
+
+- Repo: gestion
+- Qué falló: Claude terminó sin cambiar ningún archivo
+- Causa: no_cambio_nada: Claude terminó sin cambiar ningún archivo
+- Qué cambia: se corrige leyendo el log completo del intento anterior (su ruta y las últimas 30 líneas), no solo la primera línea
+- Por qué es distinto: se prueba la estrategia arreglo, que no se había usado con esta causa
+- Qué se intentó: intento 1 de 3 (no_cambio_nada; no cambió nada y no está en main: se reintenta con la estrategia arreglo (1 de 3))
+- Cómo se resolvió: la tarjeta vuelve a la fila para repararla (estrategia arreglo)
+- Regla: Si Claude no cambia nada, mirar si ya está en main o volver a planear con lo que falta, sin repetir lo mismo.
+
+Líneas del error:
+
+```
+Claude no cambió ningún archivo.
+```
