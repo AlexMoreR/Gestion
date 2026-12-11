@@ -16,7 +16,7 @@ type FeaturedProductItem = {
 
 type FeaturedProductsCarouselProps = {
   products: FeaturedProductItem[];
-  // La primera foto carga de una vez solo si el destacado se ve al abrir (sin foto del salón arriba).
+  // La primera foto carga de una vez solo si el destacado se ve al abrir (sin foto de producto arriba).
   eagerFirst?: boolean;
 };
 

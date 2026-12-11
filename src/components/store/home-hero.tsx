@@ -4,22 +4,22 @@ import { FeaturedProductsCarousel } from "@/components/store/featured-products-c
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { HOME_HERO_IMAGE, HOME_HERO_SUBTITLE } from "@/lib/home-category-links";
-import { imageVariantUrl } from "@/lib/image-variants";
+import { HOME_HERO_SUBTITLE } from "@/lib/home-category-links";
+import { imageVariantSrcSet, imageVariantUrl } from "@/lib/image-variants";
 import { cn } from "@/lib/utils";
 
 type HomeHeroProps = {
   heading: string;
-  brandName: string;
   whatsAppHref: string;
-  heroImageExists: boolean;
+  heroProduct: { href: string; name: string; imageUrl: string } | null;
   categoryCards: { question: string; href: string; text: string; cover: string | null }[];
   featuredProducts: React.ComponentProps<typeof FeaturedProductsCarousel>["products"];
 };
 
-// Arriba del inicio: H1 (de Configuración), subtítulo, un botón principal de WhatsApp, foto del salón
-// y las tarjetas por tipo de negocio. Los enlaces de las tarjetas son los mismos de antes (SEO).
-export function HomeHero({ heading, brandName, whatsAppHref, heroImageExists, categoryCards, featuredProducts }: HomeHeroProps) {
+// Arriba del inicio: H1 (de Configuración), subtítulo, un botón principal de WhatsApp, la portada de un
+// producto del catálogo (solo fotos de marketing, sin clientas) y las tarjetas por tipo de negocio.
+// Los enlaces de las tarjetas son los mismos de antes (SEO).
+export function HomeHero({ heading, whatsAppHref, heroProduct, categoryCards, featuredProducts }: HomeHeroProps) {
   return (
     <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen">
       <Card className="relative overflow-hidden rounded-none border-0 bg-white p-0 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.18)]">
@@ -56,19 +56,27 @@ export function HomeHero({ heading, brandName, whatsAppHref, heroImageExists, ca
                 </div>
               </div>
 
-              {heroImageExists ? (
-                <img
-                  src={HOME_HERO_IMAGE.path}
-                  width={HOME_HERO_IMAGE.width}
-                  height={HOME_HERO_IMAGE.height}
-                  alt={`Salón de belleza equipado por ${brandName}`}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="aspect-[3/2] h-auto w-full rounded-2xl object-cover shadow-[0_24px_50px_-30px_rgba(15,23,42,0.55)]"
-                />
+              {heroProduct ? (
+                // Foto completa (sin recortar el producto) sobre fondo claro; abre la ficha.
+                <Link
+                  href={heroProduct.href}
+                  className="block overflow-hidden rounded-2xl bg-slate-50 shadow-[0_24px_50px_-30px_rgba(15,23,42,0.55)]"
+                >
+                  <img
+                    src={imageVariantUrl(heroProduct.imageUrl, "large")}
+                    srcSet={imageVariantSrcSet(heroProduct.imageUrl)}
+                    sizes="(min-width: 768px) 520px, 100vw"
+                    width={960}
+                    height={640}
+                    alt={heroProduct.name}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="aspect-[3/2] h-auto w-full object-contain"
+                  />
+                </Link>
               ) : (
-                // Sin la foto del salón, el destacado ocupa su lugar.
+                // Si ningún producto tiene foto, el destacado ocupa su lugar.
                 <FeaturedProductsCarousel products={featuredProducts} eagerFirst />
               )}
             </div>
@@ -106,7 +114,7 @@ export function HomeHero({ heading, brandName, whatsAppHref, heroImageExists, ca
               </ul>
             </nav>
 
-            {heroImageExists ? (
+            {heroProduct ? (
               <div className="mx-auto mt-6 max-w-3xl md:mt-10">
                 <FeaturedProductsCarousel products={featuredProducts} />
               </div>
