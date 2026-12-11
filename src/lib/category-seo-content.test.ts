@@ -22,25 +22,37 @@ describe("textos SEO de /esmalteros", () => {
   const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
   const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
 
-  it("título de máximo 60 caracteres que termina en la marca", () => {
-    expect(seo.title).toBe("Esmaltero de madera y de pared, de fábrica | Magilus");
+  // Tarjeta tqpkuwqc: título sin precio con el singular, "uñas", "madera", "pared" y el envío gratis.
+  it("título de máximo 60 caracteres, sin precio, que termina en la marca", () => {
+    expect(seo.title).toBe("Esmaltero de uñas de madera y pared, envío gratis | Magilus");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
+    expect(seo.titleWithPrice).toBeUndefined();
+    expect(fillCategorySeoPrice(seo, "$1.234.000").title).toBe(seo.title);
+    expect(seo.title).not.toMatch(/\$|desde/);
   });
 
-  it("descripción de máximo 155 caracteres con los tipos, las sedes y la garantía", () => {
-    expect(seo.description.length).toBeLessThanOrEqual(155);
-    for (const word of [
-      "esmalteros de madera",
-      "esmalteros de pared",
-      "esmaltero de uñas",
-      "de pie",
-      "con cajones",
-      "Cali y Bogotá",
-      "garantía de 1 año",
-    ]) {
-      expect(seo.description.toLowerCase()).toContain(word.toLowerCase());
+  it("descripción con y sin precio: máximo 155 caracteres con el singular, los tipos y el envío gratis", () => {
+    const price = "$1.234.000";
+    const conPrecio = fillCategorySeoPrice(seo, price).description;
+    const sinPrecio = fillCategorySeoPrice(seo, null).description;
+    expect(sinPrecio).toBe(seo.description);
+    expect(conPrecio).toContain(price);
+    expect(sinPrecio).not.toMatch(/\$|desde/);
+    for (const text of [conPrecio, sinPrecio]) {
+      expect(text.length).toBeLessThanOrEqual(155);
+      for (const word of [
+        "esmaltero de uñas",
+        "esmalteros de madera",
+        "esmalteros de pared",
+        "de pie",
+        "con cajones",
+        "envío gratis",
+      ]) {
+        expect(text.toLowerCase()).toContain(word);
+      }
     }
+    expect(sinPrecio.toLowerCase()).toContain("garantía de 1 año");
   });
 
   it("frases exactas de Search Console en el primer y segundo párrafo", () => {
@@ -60,11 +72,11 @@ describe("textos SEO de /esmalteros", () => {
     }
     expect(hrefs).toEqual(["/mesa-manicura", "/tarimas-pedicure"]);
     expect(seo.h1).toBe("Esmaltero de madera: de pared, de pie y de uñas");
-    for (const text of [seo.title, seo.h1]) expect(text.toLowerCase()).toContain("esmaltero de madera");
+    expect(seo.h1.toLowerCase()).toContain("esmaltero de madera");
   });
 
   it("sin precios escritos a mano y sin prometer envío a toda Colombia", () => {
-    const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
+    const all = [seo.title, seo.description, seo.descriptionWithPrice, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|descuento|toda colombia/);
     expect(body).toContain("Enviamos gratis a ciudades principales");
     expect(seo.faq).toHaveLength(5);
@@ -511,9 +523,9 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
     expect(fillCategorySeoPrice(sinPrecio, price)).toEqual({ title: sinPrecio.title, description: sinPrecio.description });
   });
 
-  it("las 4 páginas: con precio caben en Google y no queda la marca; sin precio no hay 'desde'", () => {
+  it("las 3 páginas con precio en el título: con precio caben en Google y no queda la marca; sin precio no hay 'desde'", () => {
     const pages = [
-      ...["esmalteros", "mesa-manicura", "camilla"].map((slug) => seoConMeta(slug)),
+      ...["mesa-manicura", "camilla"].map((slug) => seoConMeta(slug)),
       LASH_CAMILLAS_SEO,
     ];
     for (const page of pages) {
@@ -526,7 +538,7 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
       expect(withPrice.title).toContain(`desde ${price}`);
       const noPrice = fillCategorySeoPrice(page, null);
       expect(`${noPrice.title} ${noPrice.description}`).not.toMatch(/\{desde\}|desde \$/);
-      expect(page.faq).toHaveLength(page === getCategorySeoContent("esmalteros") ? 5 : 3);
+      expect(page.faq).toHaveLength(3);
     }
     // /camilla-para-pestanas: "pestañas" y "curva" en el título con y sin precio.
     for (const title of [LASH_CAMILLAS_SEO.title, fillCategorySeoPrice(LASH_CAMILLAS_SEO, price).title]) {

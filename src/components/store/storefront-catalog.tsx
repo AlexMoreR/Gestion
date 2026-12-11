@@ -130,6 +130,7 @@ async function leerCategoriaSeo(categorySlug: string) {
   const needsPriceRange = Boolean(
     category &&
       (getCategorySeoContent(categorySlug)?.titleWithPrice ||
+        getCategorySeoContent(categorySlug)?.descriptionWithPrice ||
         !category.seoTitle?.trim() ||
         isShortMetaDescription(category.seoDescription?.trim() || category.description?.trim())),
   );
@@ -259,7 +260,7 @@ export async function generateStorefrontMetadata({
   // Texto SEO fijo en el código (ej. /esmalteros): gana sobre lo escrito en /admin/categorias.
   const fixedSeo = category && !normalizedQuery ? getCategorySeoContent(category.slug) : null;
   const needsPriceRange = Boolean(
-    category && !normalizedQuery && (fixedSeo?.titleWithPrice || !categorySeoTitle || !categoryHasDescription),
+    category && !normalizedQuery && (fixedSeo?.titleWithPrice || fixedSeo?.descriptionWithPrice || !categorySeoTitle || !categoryHasDescription),
   );
   const currency = needsPriceRange ? await getSystemCurrency() : null;
   const visibleCategoryProducts = needsPriceRange ? categoryProducts : [];

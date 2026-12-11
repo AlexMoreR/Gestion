@@ -40,14 +40,15 @@ export type CategorySeoPage = Omit<CategorySeoContent, "title" | "description"> 
 
 const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
   esmalteros: {
-    title: "Esmaltero de madera y de pared, de fábrica | Magilus",
-    titleWithPrice: "Esmaltero de madera y de pared desde {desde} | Magilus",
+    // Tarjeta tqpkuwqc (Search Console 28 d hasta 10-dic-2026): "esmaltero" y "esmaltero de uñas" en singular.
+    // El título va sin precio para que quepan "uñas", "madera", "pared" y "envío gratis"; el precio queda en la descripción.
+    title: "Esmaltero de uñas de madera y pared, envío gratis | Magilus",
     // Tarjeta rde7raz5 (Search Console 28 d hasta 5-dic-2026): "esmalteros de madera", "esmalteros de pared"
     // y "esmaltero de uñas" con CTR 0 %. Sin ficha de esmaltero confirmable en el repo: las secciones enlazan a /esmalteros.
     description:
-      "Esmalteros de madera y esmalteros de pared de fábrica, de pie o con cajones: el esmaltero de uñas para tu salón. Cali y Bogotá, garantía de 1 año.",
+      "Esmaltero de uñas: esmalteros de madera y esmalteros de pared de fábrica, de pie o con cajones. Envío gratis a gran parte de Colombia, garantía de 1 año.",
     descriptionWithPrice:
-      "Esmalteros de madera y esmalteros de pared desde {desde}, de pie o con cajones: el esmaltero de uñas para tu salón. Cali y Bogotá, garantía de 1 año.",
+      "Esmaltero de uñas desde {desde}: esmalteros de madera y esmalteros de pared de fábrica, de pie o con cajones. Envío gratis a gran parte de Colombia.",
     h1: "Esmaltero de madera: de pared, de pie y de uñas",
     paragraphs: [
       [
