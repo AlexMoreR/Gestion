@@ -1,17 +1,15 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
 import { categoryFaqJsonLd, fillCategorySeoPrice, getCategorySeoContent, hasFixedSeoMeta } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
-import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "@/lib/spa-unas-page";
-import { BARBERIA_LINK_TEXT, BARBERIA_PATH } from "@/lib/barberia-page";
-import { SPA_MASAJES_LINK_TEXT, SPA_MASAJES_PATH } from "@/lib/spa-masajes-page";
-import { SALON_BELLEZA_LINK_TEXT, SALON_BELLEZA_PATH } from "@/lib/salon-belleza-page";
-import { PELUQUERIA_LINK_TEXT, PELUQUERIA_PATH } from "@/lib/peluqueria-page";
+import { HOME_CATEGORY_LINKS, HOME_HERO_IMAGE } from "@/lib/home-category-links";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
-import { FeaturedProductsCarousel } from "@/components/store/featured-products-carousel";
+import { HomeHero } from "@/components/store/home-hero";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
 import { ProductFaq } from "@/components/store/product-faq";
 import { MesaManicuraLinea, NAIL_SALON_CATEGORY_SLUGS, NailSalonLinks } from "@/components/store/nail-salon-links";
@@ -64,6 +62,9 @@ type StorefrontCatalogProps = {
 };
 
 const PRODUCTS_PER_PAGE = 24;
+
+// La foto del salón vive en public/ (va en la imagen Docker); si aún no está, el inicio sigue sin ella.
+const homeHeroImageExists = existsSync(path.join(process.cwd(), "public", HOME_HERO_IMAGE.path));
 
 const naturalCodeCollator = new Intl.Collator("es", {
   numeric: true,
@@ -445,6 +446,12 @@ export async function StorefrontCatalog({
     cover: getPublicAssetUrl(item.logoUrl || item.products[0]?.thumbnailUrl || "/file.svg"),
   }));
 
+  // Tarjetas del inicio: portada de la misma categoría que usa «Busca tu categoría» (sin foto si no hay).
+  const homeCategoryCards = HOME_CATEGORY_LINKS.map((link) => {
+    const cover = categoriesCarousel.find((item) => item.slug === link.coverSlug)?.cover;
+    return { ...link, cover: cover && !cover.endsWith("/file.svg") ? cover : null };
+  });
+
   const fixedSeo = category && !normalizedQuery ? getCategorySeoContent(category.slug) : null;
   const pageHeading = fixedSeo
     ? fixedSeo.h1
@@ -539,9 +546,9 @@ export async function StorefrontCatalog({
   };
 
   // Seccion "Busca tu categoria": arriba en el inicio y debajo de los
-  // productos en una busqueda o en una categoria. Arriba se cargan de una vez
-  // solo las que caben en la primera pantalla del celular (4: la fila de 3
-  // columnas y una mas); las demas, y todas las de abajo, cargan al bajar.
+  // productos en una busqueda o en una categoria. En /catalogo se cargan de una
+  // vez solo las que caben en la primera pantalla del celular (4: la fila de 3
+  // columnas y una mas); en el inicio quedan debajo del hero y cargan al bajar.
   const categoriesSection = (eagerCount = 0) => (
     <div className="space-y-2">
       <div className="flex items-center justify-center gap-2 px-0.5 text-center">
@@ -562,7 +569,18 @@ export async function StorefrontCatalog({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(storefrontSchema) }}
       />
 
-      {!normalizedQuery && !showFullCatalog ? (
+      {!normalizedQuery && !showFullCatalog && !category ? (
+        <HomeHero
+          heading={pageHeading}
+          brandName={brandName}
+          whatsAppHref={storefrontWhatsAppHref}
+          heroImageExists={homeHeroImageExists}
+          categoryCards={homeCategoryCards}
+          featuredProducts={featuredProducts}
+        />
+      ) : null}
+
+      {!normalizedQuery && !showFullCatalog && category ? (
         <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen">
           <Card className="relative overflow-hidden rounded-none border-0 bg-white p-0 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.18)]">
             <div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -598,7 +616,7 @@ export async function StorefrontCatalog({
                         {pageIntro}
                       </p>
                     )}
-                    {!category || category.slug === "camilla" ? (
+                    {category.slug === "camilla" ? (
                       <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
                         ¿Haces pestañas? Mira nuestras{" "}
                         <Link
@@ -610,122 +628,7 @@ export async function StorefrontCatalog({
                         .
                       </p>
                     ) : null}
-                    {!category ? (
-                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
-                        ¿Tienes salón de uñas? Mira nuestros{" "}
-                        <Link
-                          href={SPA_UNAS_PATH}
-                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
-                        >
-                          {SPA_UNAS_LINK_TEXT}
-                        </Link>{" "}
-                        y las{" "}
-                        <Link
-                          href="/mesa-manicura"
-                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
-                        >
-                          mesas de manicura
-                        </Link>
-                        .
-                      </p>
-                    ) : null}
-                    {!category ? (
-                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
-                        ¿Tienes barbería? Mira nuestros{" "}
-                        <Link
-                          href={BARBERIA_PATH}
-                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
-                        >
-                          {BARBERIA_LINK_TEXT}
-                        </Link>
-                        .
-                      </p>
-                    ) : null}
-                    {!category ? (
-                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
-                        ¿Tienes spa o centro de estética? Mira nuestros{" "}
-                        <Link
-                          href={SPA_MASAJES_PATH}
-                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
-                        >
-                          {SPA_MASAJES_LINK_TEXT}
-                        </Link>
-                        .
-                      </p>
-                    ) : null}
-                    {!category ? (
-                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
-                        ¿Tienes salón de belleza? Mira nuestros{" "}
-                        <Link
-                          href={SALON_BELLEZA_PATH}
-                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
-                        >
-                          {SALON_BELLEZA_LINK_TEXT}
-                        </Link>
-                        .
-                      </p>
-                    ) : null}
-                    {!category ? (
-                      <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
-                        ¿Tienes peluquería? Mira nuestros{" "}
-                        <Link
-                          href={PELUQUERIA_PATH}
-                          className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
-                        >
-                          {PELUQUERIA_LINK_TEXT}
-                        </Link>
-                        .
-                      </p>
-                    ) : null}
-                    {!category ? (
-                      <div className="hidden flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-200 md:flex">
-                      <Link
-                        href={storefrontWhatsAppHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--primary)] px-3.5 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] active:translate-y-0 md:h-10 md:px-4.5"
-                      >
-                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white">
-                          <WhatsAppIcon className="h-3.5 w-3.5 fill-current text-[#25D366]" />
-                        </span>
-                        Cotiza por WhatsApp
-                      </Link>
-                      <Link
-                        href="/catalogo"
-                        className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/5 px-3.5 text-[13px] font-semibold text-[var(--primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/50 hover:bg-[var(--primary)]/10 active:translate-y-0 md:h-10 md:px-4.5"
-                      >
-                        <ShoppingCart className="h-4 w-4" />
-                        Ver catálogo
-                      </Link>
-                      </div>
-                    ) : null}
                   </div>
-
-                  {!category ? (
-                    <div className="grid min-w-0 gap-2 md:gap-2.5">
-                    <FeaturedProductsCarousel products={featuredProducts} />
-                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5 text-xs text-slate-200 md:hidden">
-                      <Link
-                        href={storefrontWhatsAppHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--primary)] px-3.5 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] active:translate-y-0"
-                      >
-                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white">
-                          <WhatsAppIcon className="h-3.5 w-3.5 fill-current text-[#25D366]" />
-                        </span>
-                        Cotiza por WhatsApp
-                      </Link>
-                      <Link
-                        href="/catalogo"
-                        className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/5 px-3.5 text-[13px] font-semibold text-[var(--primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/50 hover:bg-[var(--primary)]/10 active:translate-y-0"
-                      >
-                        <ShoppingCart className="h-4 w-4" />
-                        Ver catálogo
-                      </Link>
-                    </div>
-                    </div>
-                  ) : null}
                 </div>
               </div>
             </div>
@@ -760,7 +663,7 @@ export async function StorefrontCatalog({
 
       {/* En el inicio las categorias van arriba; en una busqueda o una
           categoria van debajo de los productos. */}
-      {!category && !normalizedQuery ? categoriesSection(4) : null}
+      {!category && !normalizedQuery ? categoriesSection(showFullCatalog ? 4 : 0) : null}
 
       {!showCatalogGrid ? null : products.length === 0 ? (
         <div className="space-y-6">

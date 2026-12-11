@@ -16,15 +16,13 @@ type FeaturedProductItem = {
 
 type FeaturedProductsCarouselProps = {
   products: FeaturedProductItem[];
+  // La primera foto carga de una vez solo si el destacado se ve al abrir (sin foto del salón arriba).
+  eagerFirst?: boolean;
 };
 
-export function FeaturedProductsCarousel({ products }: FeaturedProductsCarouselProps) {
-  // Intent: propietario de salón evaluando productos premium; debe identificar rápido la pieza destacada; debe sentirse refinado y preciso.
-  // Palette: violeta principal del hero, ciruela profunda y reflejos lavanda para mantener continuidad con el escaparate premium.
-  // Depth: capas por gradiente y bordes suaves, evitando cajas internas para que el bloque se sienta más editorial.
-  // Surfaces: base ciruela, reflejos lavanda y velo oscuro inferior para anclar texto e imagen sin cambiar el tamaño del módulo.
-  // Typography: titulares compactos y precio con números tabulares para mejorar lectura y presencia.
-  // Spacing: base de 4px con respiración contenida para conservar la huella actual.
+// Foto arriba sobre fondo claro, nombre completo (sin cortar) y precio debajo. Todas las tarjetas
+// van en una sola fila flex, así que miden lo mismo y la caja no salta al pasar de una a otra.
+export function FeaturedProductsCarousel({ products, eagerFirst = false }: FeaturedProductsCarouselProps) {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const touchStartX = React.useRef<number | null>(null);
   const touchDeltaX = React.useRef(0);
@@ -104,8 +102,8 @@ export function FeaturedProductsCarousel({ products }: FeaturedProductsCarouselP
   };
 
   return (
-    <div className="relative min-w-0 -mx-4 w-[calc(100%+2rem)] md:mx-0 md:w-full">
-      <div className="overflow-hidden rounded-none md:rounded-[30px]">
+    <div className="relative min-w-0">
+      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-card shadow-sm">
         <div
           className="flex w-full touch-pan-y transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
@@ -114,57 +112,48 @@ export function FeaturedProductsCarousel({ products }: FeaturedProductsCarouselP
           onTouchEnd={handleTouchEnd}
           onTouchCancel={handleTouchEnd}
         >
-          {products.map((product, index) => (
-            <Link
-              key={product.id}
-              href={product.href}
-              className="group relative block w-full shrink-0 basis-full overflow-hidden rounded-none border border-white/12 bg-[linear-gradient(135deg,var(--primary-strong)_0%,var(--primary)_55%,var(--primary-strong)_100%)] shadow-[0_30px_70px_-42px_rgba(15,23,42,0.82)] transition duration-300 hover:border-white/18 md:rounded-[30px]"
-              onClick={handleSlideClick}
-            >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_18%,rgba(255,255,255,0.26),transparent_26%),radial-gradient(circle_at_82%_28%,rgba(253,216,255,0.18),transparent_22%),linear-gradient(180deg,rgba(255,255,255,0.06),rgba(30,6,56,0.22)_58%,rgba(9,2,26,0.38)_100%)]" />
-              <div className="absolute inset-y-0 left-0 w-[58%] bg-[linear-gradient(90deg,rgba(18,4,36,0.18),transparent)]" />
-              <div className="absolute inset-x-0 bottom-0 h-10 bg-[linear-gradient(180deg,transparent,rgba(14,4,30,0.28))] md:h-14" />
-              <div className="relative grid min-h-[9rem] grid-cols-[1fr_1fr] gap-2 px-3 py-2 md:min-h-[12.5rem] md:grid-cols-[0.94fr_1.06fr] md:items-center md:gap-0 md:p-5">
-                <div className="flex h-full flex-col justify-between pl-2 pr-2 md:pl-0 md:pr-5">
-                  <div className="space-y-1.5 md:space-y-2">
-                    <p className="text-[9px] uppercase tracking-[0.24em] text-white/62 md:text-[11px] md:tracking-[0.28em]">Destacada</p>
-                    <p className="line-clamp-2 max-w-[8.9rem] text-[0.96rem] font-semibold leading-[0.95] tracking-[-0.03em] text-white md:max-w-[15rem] md:text-[2rem] md:leading-[0.92]">
-                      {product.name}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-[0.82rem] font-semibold tabular-nums text-white/92 md:text-base">{product.priceLabel}</p>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-white/54 md:text-[11px]">Garantía 1 Año</p>
-                  </div>
-                </div>
-                <div className="relative flex items-center justify-end">
-                  <div className="absolute right-[14%] top-[12%] h-16 w-16 rounded-full bg-white/12 blur-2xl md:h-28 md:w-28" />
-                  <div className="absolute right-[18%] top-1/2 h-24 w-24 -translate-y-1/2 rounded-full bg-fuchsia-200/10 blur-3xl md:h-40 md:w-40" />
-                  <div className="absolute bottom-3 right-[18%] h-8 w-24 rounded-full bg-black/30 blur-xl md:h-10 md:w-40" />
-                  <div className="absolute right-[6%] top-[18%] h-[68%] w-[62%] rounded-[28px] bg-[linear-gradient(135deg,rgba(255,255,255,0.12),rgba(255,255,255,0.02)_52%,rgba(255,255,255,0.08))] opacity-70 blur-[1px]" />
+          {products.map((product, index) => {
+            const eager = eagerFirst && index === 0;
+            return (
+              <Link
+                key={product.id}
+                href={product.href}
+                className="group flex w-full shrink-0 basis-full flex-col"
+                onClick={handleSlideClick}
+              >
+                <div className="relative aspect-[16/10] bg-[radial-gradient(circle_at_50%_40%,#ffffff_0%,#f5f1fa_55%,#ebe4f3_100%)]">
                   <img
                     src={imageVariantUrl(product.thumbnailUrl, "thumb")}
                     alt={product.name}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
+                    width={320}
+                    height={200}
+                    loading={eager ? "eager" : "lazy"}
+                    fetchPriority={eager ? "high" : "auto"}
                     decoding="async"
-                    className="relative z-10 h-28 w-full object-contain drop-shadow-[0_20px_28px_rgba(8,3,23,0.42)] transition duration-500 group-hover:scale-[1.05] group-hover:-rotate-1 md:h-44 md:max-w-[16rem] md:drop-shadow-[0_24px_34px_rgba(8,3,23,0.44)]"
+                    className="absolute inset-0 h-full w-full object-contain p-4 drop-shadow-[0_14px_18px_rgba(15,23,42,0.18)] transition duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
-              </div>
-              <div className="pointer-events-none absolute inset-x-5 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.45),transparent)] opacity-70" />
-            </Link>
-          ))}
+                <div className="flex flex-1 flex-col gap-1 px-4 pt-3 pb-8 text-left">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--primary-strong)]">Destacada</p>
+                  <p className="break-words text-base font-semibold leading-snug text-foreground md:text-lg">{product.name}</p>
+                  <p className="text-base font-semibold tabular-nums text-foreground">
+                    {product.priceLabel}
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">Garantía 1 año</span>
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
 
       {products.length > 1 ? (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-between px-1 md:px-2">
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[16/10] items-center justify-between px-2">
             <Button
               type="button"
               onClick={goPrev}
-              className="pointer-events-auto relative inline-flex h-7 w-7 -translate-x-2 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 after:absolute after:-inset-2 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:-translate-x-4 md:after:-inset-1"
+              className="pointer-events-auto relative inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 after:absolute after:-inset-2 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:after:-inset-1"
               aria-label="Producto destacado anterior"
             >
               <ChevronLeft className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
@@ -172,7 +161,7 @@ export function FeaturedProductsCarousel({ products }: FeaturedProductsCarouselP
             <Button
               type="button"
               onClick={goNext}
-              className="pointer-events-auto relative inline-flex h-7 w-7 translate-x-2 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 after:absolute after:-inset-2 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:translate-x-4 md:after:-inset-1"
+              className="pointer-events-auto relative inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-[rgba(24,8,44,0.42)] text-white/84 backdrop-blur-md transition duration-200 after:absolute after:-inset-2 hover:border-white/16 hover:bg-[rgba(16,5,31,0.58)] md:h-9 md:w-9 md:after:-inset-1"
               aria-label="Siguiente producto destacado"
             >
               <ChevronRight className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
@@ -180,7 +169,7 @@ export function FeaturedProductsCarousel({ products }: FeaturedProductsCarouselP
           </div>
 
           {/* Cada punto es un boton de 24x24 (minimo tactil) con la pastilla adentro, del mismo tamaño que antes. */}
-          <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1 md:bottom-1 md:gap-1.5">
+          <div className="absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-1 md:gap-1.5">
             {products.map((product, index) => (
               <button
                 key={product.id}
@@ -194,8 +183,8 @@ export function FeaturedProductsCarousel({ products }: FeaturedProductsCarouselP
                   aria-hidden="true"
                   className={`block h-2 rounded-full border border-transparent bg-clip-padding px-2.5 transition-all ${
                     index === activeIndex
-                      ? "w-5 bg-white shadow-[0_0_16px_rgba(255,255,255,0.32)] md:w-6"
-                      : "w-1.5 bg-white/32 group-hover/dot:bg-white/54 md:w-2"
+                      ? "w-5 bg-[var(--primary)] md:w-6"
+                      : "w-1.5 bg-[var(--primary)]/25 group-hover/dot:bg-[var(--primary)]/50 md:w-2"
                   }`}
                 />
               </button>
