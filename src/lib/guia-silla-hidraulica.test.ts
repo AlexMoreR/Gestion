@@ -50,7 +50,7 @@ describe("guía cómo elegir una silla hidráulica para peluquería", () => {
     const cat = { slug: "sillas-hidraulicas" };
     const products = Array.from({ length: 8 }, (_, i) => ({
       id: `c${i}`,
-      slug: `silla-${8 - i}`,
+      slug: `silla-${8 - i}` as string | null,
       name: `Silla ${8 - i}`,
       code: `HIDRAU0${8 - i}`,
       category: cat,
