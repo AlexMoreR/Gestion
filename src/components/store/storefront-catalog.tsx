@@ -1,11 +1,9 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
 import { categoryFaqJsonLd, fillCategorySeoPrice, getCategorySeoContent, hasFixedSeoMeta } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
-import { HOME_CATEGORY_LINKS, HOME_HERO_IMAGE } from "@/lib/home-category-links";
+import { HOME_CATEGORY_LINKS, pickHomeHeroProduct } from "@/lib/home-category-links";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
@@ -19,7 +17,7 @@ import { formatMoney } from "@/lib/currency";
 import { FACTORY_POINTS, factoryPointPostalAddress } from "@/lib/factory-points";
 import { imageVariantUrl } from "@/lib/image-variants";
 import { prisma } from "@/lib/prisma";
-import { HARDWARE_PAYMENT_LABEL, hasHydraulicSystem, isCamillasCombo, isReadyMadeHardware } from "@/lib/product-landing";
+import { CASH_ON_DELIVERY_CODES, HARDWARE_PAYMENT_LABEL, hasHydraulicSystem, isCamillasCombo, isReadyMadeHardware } from "@/lib/product-landing";
 import { buildProductPath } from "@/lib/product-slugs";
 import {
   buildBreadcrumbList,
@@ -62,9 +60,6 @@ type StorefrontCatalogProps = {
 };
 
 const PRODUCTS_PER_PAGE = 24;
-
-// La foto del salón vive en public/ (va en la imagen Docker); si aún no está, el inicio sigue sin ella.
-const homeHeroImageExists = existsSync(path.join(process.cwd(), "public", HOME_HERO_IMAGE.path));
 
 const naturalCodeCollator = new Intl.Collator("es", {
   numeric: true,
@@ -226,7 +221,18 @@ async function leerCatalogo(categorySlug: string, query: string, showFullCatalog
     },
   });
 
-  return { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult };
+  // Solo en el inicio: el Combo Camillas para la foto de arriba (puede no estar entre los 5 más nuevos).
+  const heroComboProduct = showCatalogGrid
+    ? null
+    : await prisma.product.findFirst({
+        where: {
+          hiddenFromStore: false,
+          OR: CASH_ON_DELIVERY_CODES.map((code) => ({ code: { equals: code, mode: "insensitive" as const } })),
+        },
+        select: { id: true, name: true, slug: true, code: true, thumbnailUrl: true, category: { select: { slug: true } } },
+      });
+
+  return { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult, heroComboProduct };
 }
 
 const leerCatalogoEnCache = enCacheDeTienda(
@@ -377,7 +383,7 @@ export async function StorefrontCatalog({
   const normalizedQuery = query.trim();
   const normalizedCategorySlug = categorySlug?.trim() ?? "";
   const [
-    { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult },
+    { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult, heroComboProduct },
     systemCurrency,
     brandName,
     whatsAppPhoneDisplay,
@@ -423,6 +429,12 @@ export async function StorefrontCatalog({
     thumbnailUrl: getPublicAssetUrl(product.thumbnailUrl),
     priceLabel: formatCatalogPrice(String(getCurrentStorePrice(product, now)), systemCurrency),
   }));
+
+  // Foto de arriba del inicio: portada del Combo Camillas o del primer destacado con foto (sin foto, el destacado).
+  const heroProduct = pickHomeHeroProduct([...(heroComboProduct ? [heroComboProduct] : []), ...products]);
+  const homeHeroProduct = heroProduct
+    ? { href: buildProductPath(heroProduct), name: heroProduct.name, imageUrl: getPublicAssetUrl(heroProduct.thumbnailUrl ?? "") }
+    : null;
 
   // Paginado del catálogo: solo se renderiza y procesa la página visible.
   const totalPages = Math.max(1, Math.ceil(products.length / PRODUCTS_PER_PAGE));
@@ -573,9 +585,8 @@ export async function StorefrontCatalog({
       {!normalizedQuery && !showFullCatalog && !category ? (
         <HomeHero
           heading={pageHeading}
-          brandName={brandName}
           whatsAppHref={storefrontWhatsAppHref}
-          heroImageExists={homeHeroImageExists}
+          heroProduct={homeHeroProduct}
           categoryCards={homeCategoryCards}
           featuredProducts={featuredProducts}
         />
