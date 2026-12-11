@@ -2,9 +2,11 @@ import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { FeaturedProductsCarousel } from "@/components/store/featured-products-carousel";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HOME_HERO_IMAGE, HOME_HERO_SUBTITLE } from "@/lib/home-category-links";
 import { imageVariantUrl } from "@/lib/image-variants";
+import { cn } from "@/lib/utils";
 
 type HomeHeroProps = {
   heading: string;
@@ -36,14 +38,17 @@ export function HomeHero({ heading, brandName, whatsAppHref, heroImageExists, ca
                     href={whatsAppHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-12 w-full max-w-sm items-center justify-center gap-2 rounded-full bg-green-700 px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(21,128,61,0.9)] transition hover:bg-green-800 active:scale-[0.98] sm:w-auto"
+                    className={cn(
+                      buttonVariants({ size: "lg" }),
+                      "h-12 w-full max-w-sm gap-2 rounded-full bg-green-700 px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(21,128,61,0.9)] hover:bg-green-800 sm:w-auto",
+                    )}
                   >
                     <WhatsAppIcon className="h-5 w-5 shrink-0 fill-current" />
                     Cotiza por WhatsApp
                   </Link>
                   <Link
                     href="/catalogo"
-                    className="inline-flex h-11 items-center gap-1.5 px-3 text-sm font-semibold text-[var(--primary-strong)] underline-offset-4 hover:underline"
+                    className={cn(buttonVariants({ variant: "link", size: "lg" }), "h-11 px-3 font-semibold text-[var(--primary-strong)]")}
                   >
                     <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                     Ver catálogo
@@ -73,7 +78,7 @@ export function HomeHero({ heading, brandName, whatsAppHref, heroImageExists, ca
                 {categoryCards.map((card) => (
                   <li
                     key={card.href}
-                    className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="relative self-start overflow-hidden rounded-xl border border-[var(--line)] bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                   >
                     {card.cover ? (
                       <img
