@@ -23,4 +23,10 @@ describe("sitemap", () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls.some((url) => url.endsWith("/guias/como-montar-un-salon-de-unas"))).toBe(true);
   });
+
+  it("lista la guía cómo elegir una silla hidráulica", async () => {
+    const { default: sitemap } = await import("./sitemap");
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls.some((url) => url.endsWith("/guias/como-elegir-una-silla-hidraulica-para-peluqueria"))).toBe(true);
+  });
 });

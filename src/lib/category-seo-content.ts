@@ -4,6 +4,7 @@
 
 import { GUIA_CAMILLA_SPA_LINK_TEXT, GUIA_CAMILLA_SPA_PATH } from "./guia-camilla-spa";
 import { GUIA_TARIMA_PEDICURE_LINK_TEXT, GUIA_TARIMA_PEDICURE_PATH } from "./guia-tarima-pedicure";
+import { GUIA_SILLA_HIDRAULICA_LINK_TEXT, GUIA_SILLA_HIDRAULICA_PATH } from "./guia-silla-hidraulica";
 import { LASH_CAMILLAS_PATH } from "./lash-camillas-page";
 import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
 import { BARBERIA_LINK_TEXT, BARBERIA_PATH } from "./barberia-page";
@@ -433,7 +434,9 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de sillas hidráulicas para peluquerías, barberías y salones de belleza. Una silla hidráulica para peluquería te deja poner a tu cliente a la altura justa para cortar, peinar o aplicar color sin forzar la espalda, y le da a tu puesto de trabajo una imagen ordenada y profesional.",
       ],
       [
-        "La base hidráulica sube, baja y gira, así trabajas alrededor de tu cliente sin pedirle que se mueva. El tapizado es cómodo para quien se sienta y se escoge en el color que combine con tu salón. Mira nuestros modelos HIDRAU y escoge el que mejor se adapte a tu espacio; cada silla se fabrica en nuestros talleres de Cali y Bogotá.",
+        "La base hidráulica sube, baja y gira, así trabajas alrededor de tu cliente sin pedirle que se mueva. El tapizado es cómodo para quien se sienta y se escoge en el color que combine con tu salón. Mira nuestros modelos HIDRAU y escoge el que mejor se adapte a tu espacio; cada silla se fabrica en nuestros talleres de Cali y Bogotá. Si no sabes cuál escoger, lee la guía de ",
+        { text: GUIA_SILLA_HIDRAULICA_LINK_TEXT, href: GUIA_SILLA_HIDRAULICA_PATH },
+        ".",
       ],
       [
         "Si tu negocio es una barbería, mira también nuestras ",

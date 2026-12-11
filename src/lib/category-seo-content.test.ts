@@ -619,7 +619,13 @@ describe("textos SEO de /sillas-hidraulicas", () => {
     for (const word of ["base hidráulica", "tapizado", "HIDRAU", "silla hidráulica para peluquería"]) {
       expect(body).toContain(word);
     }
-    expect(hrefs).toEqual(["/sillas-de-barberia", "/sillas-neumaticas", "/herrajes-y-partes", "/tocadores-camerino"]);
+    expect(hrefs).toEqual([
+      "/guias/como-elegir-una-silla-hidraulica-para-peluqueria",
+      "/sillas-de-barberia",
+      "/sillas-neumaticas",
+      "/herrajes-y-partes",
+      "/tocadores-camerino",
+    ]);
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
