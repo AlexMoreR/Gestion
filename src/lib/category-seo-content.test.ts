@@ -790,14 +790,64 @@ describe("textos SEO de /poltronas-tipo-spa y /butacos-mani-y-pedy (tarjeta fm0o
       expect(all).not.toMatch(/\$|gratis|envío|enviamos/);
     });
 
-    it(`${caso.slug}: sin título ni descripción fijos (van los automáticos)`, () => {
-      expect(seo.title).toBeUndefined();
-      expect(seo.description).toBeUndefined();
-      expect(seo.titleWithPrice).toBeUndefined();
-      expect(seo.descriptionWithPrice).toBeUndefined();
-      expect(hasFixedSeoMeta(seo)).toBe(false);
-    });
+    if (caso.slug === "poltronas-tipo-spa") {
+      it(`${caso.slug}: sin título ni descripción fijos (van los automáticos)`, () => {
+        expect(seo.title).toBeUndefined();
+        expect(seo.description).toBeUndefined();
+        expect(seo.titleWithPrice).toBeUndefined();
+        expect(seo.descriptionWithPrice).toBeUndefined();
+        expect(hasFixedSeoMeta(seo)).toBe(false);
+      });
+    }
   }
+});
+
+// Tarjeta xpke3bux: título y descripción fijos (el automático decía "25 modelos" y la página muestra 24).
+describe("título, descripción, texto y ALT de /butacos-mani-y-pedy (tarjeta xpke3bux)", () => {
+  const seo = getCategorySeoContent("butacos-mani-y-pedy")!;
+  const body = seo.paragraphs.map(categorySeoParagraphText).join(" ");
+  const hrefs = seo.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.href]));
+  const sinMarca = (texto: string) => texto.replace("{desde}", "");
+
+  it("trae título y descripción propios, con y sin precio", () => {
+    expect(hasFixedSeoMeta(seo)).toBe(true);
+    expect(seo.titleWithPrice).toContain("{desde}");
+    expect(seo.descriptionWithPrice).toContain("{desde}");
+    const lleno = fillCategorySeoPrice(seo as CategorySeoContent, "$180 mil");
+    expect(lleno.title).toContain("$180 mil");
+    expect(lleno.description).toContain("$180 mil");
+  });
+
+  it("títulos ≤ 60 y descripciones ≤ 155 caracteres, sin precio escrito ni conteo de modelos", () => {
+    for (const title of [seo.title!, seo.titleWithPrice!]) expect(sinMarca(title).length).toBeLessThanOrEqual(60);
+    for (const description of [seo.description!, seo.descriptionWithPrice!]) {
+      expect(sinMarca(description).length).toBeLessThanOrEqual(155);
+      expect(description.toLowerCase()).toContain("silla para pedicure");
+      expect(description.toLowerCase()).toContain("butaco para manicure");
+    }
+    for (const text of [seo.title!, seo.description!, sinMarca(seo.titleWithPrice!), sinMarca(seo.descriptionWithPrice!)]) {
+      expect(text.toLowerCase()).not.toMatch(/\$|gratis|modelos/);
+    }
+  });
+
+  it("párrafos de 120 a 180 palabras con las 4 búsquedas", () => {
+    const words = body.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThanOrEqual(120);
+    expect(words).toBeLessThanOrEqual(180);
+    for (const frase of ["butaco para manicure", "silla para pedicure", "silla para manicurista", "butacos para uñas"]) {
+      expect(body.toLowerCase()).toContain(frase);
+    }
+  });
+
+  it("enlaza a /mesa-manicura y /tarimas-pedicure", () => {
+    expect(hrefs).toContain("/mesa-manicura");
+    expect(hrefs).toContain("/tarimas-pedicure");
+  });
+
+  it("ALT de las fotos con 'butaco para manicure' y 'silla para pedicure'", () => {
+    expect(seo.altSuffix).toContain("butaco para manicure");
+    expect(seo.altSuffix).toContain("silla para pedicure");
+  });
 });
 
 // Tarjeta rxyfsotm: 5 preguntas visibles y el JSON-LD FAQPage con el mismo texto, solo en estas dos categorías.

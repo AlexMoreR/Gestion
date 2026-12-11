@@ -677,6 +677,14 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     ],
   },
   "butacos-mani-y-pedy": {
+    // Tarjeta xpke3bux (Search Console 28 d hasta 10-dic-2026: 0 clics con 18 impresiones; "sillas para pedicure"
+    // en pos. 10). Título y descripción fijos: el automático decía "25 modelos" y la primera página muestra 24.
+    title: "Butaco para manicure y silla para pedicure | Magilus",
+    titleWithPrice: "Butaco para manicure y silla para pedicure desde {desde} | Magilus",
+    description:
+      "Butaco para manicure, silla para pedicure y silla para manicurista: butacos para uñas de fábrica en Cali y Bogotá. Garantía de 1 año.",
+    descriptionWithPrice:
+      "Butaco para manicure, silla para pedicure y silla para manicurista desde {desde}: butacos para uñas de fábrica en Cali y Bogotá. Garantía de 1 año.",
     // Tarjeta hebh2je2: «sillas para pedicure» y «sillas para manicure» en el H1 y el primer párrafo.
     h1: "Sillas para pedicure y manicure: silla para manicurista y butaco para manicure",
     paragraphs: [
@@ -684,7 +692,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de butacos, sillas para pedicure y sillas para manicure. Una buena silla para manicurista te deja trabajar a la altura justa de las manos o los pies de tu clienta, moverte alrededor del puesto y terminar el día sin dolor de espalda.",
       ],
       [
-        "Aquí encuentras varios modelos: el butaco para manicure, para trabajar sentada junto a la mesa o frente a la poltrona, y la silla flor, que le da un toque distinto a tu salón de uñas. Te ayudamos a escoger el color del tapizado, y cada butaco se fabrica en nuestros talleres de Cali y Bogotá con garantía de 1 año.",
+        "Aquí encuentras varios modelos de butacos para uñas: el butaco para manicure, para trabajar sentada junto a la mesa; la silla para pedicure, para atender frente a la poltrona, y la silla flor, que le da un toque distinto a tu salón. Te ayudamos a escoger el color del tapizado, y cada butaco se fabrica en nuestros talleres de Cali y Bogotá con garantía de 1 año.",
       ],
       [
         "Para el puesto de manos, combínalo con una de nuestras ",
@@ -698,7 +706,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         ". Escríbenos por WhatsApp y te asesoramos en el modelo y el color.",
       ],
     ],
-    altSuffix: "butaco para manicure y pedicure",
+    altSuffix: "butaco para manicure y silla para pedicure",
     faq: [
       {
         question: "¿Qué butaco me sirve para manicure y para pedicure?",
