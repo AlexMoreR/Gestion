@@ -659,6 +659,17 @@ export async function ProductDetailContent({
         <NailSalonLinks currentSlug="mesa-manicura" verTodasMesas className="border-t border-[var(--line)] py-7" />
       ) : null}
 
+      {/* Enlace corto a la categoría (SEO, tarjeta T-1274): fichas de sillas de peluquería y barbería */}
+      {product.category && ["sillas-hidraulicas", "sillas-de-barberia", "sillas-neumaticas"].includes(product.category.slug) ? (
+        <p className="border-t border-[var(--line)] py-5 text-sm text-muted-foreground md:text-base">
+          Mira todas las{" "}
+          <Link href="/sillas-hidraulicas" className="font-semibold text-[var(--primary-strong)] underline underline-offset-2">
+            sillas hidráulicas
+          </Link>{" "}
+          para peluquería y barbería.
+        </p>
+      ) : null}
+
       {/* 7. Cierre */}
       <div className="border-t border-[var(--line)] py-7">
         <div className="grid gap-3.5 rounded-2xl bg-slate-900 px-5 py-6 text-white ring-1 ring-white/10 lg:grid-cols-[1fr_360px] lg:items-center lg:p-8">
