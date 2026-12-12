@@ -25,8 +25,8 @@ export function HomeHero({ heading, whatsAppHref, heroProduct, categoryCards, fe
       <Card className="relative overflow-hidden rounded-none border-0 bg-white p-0 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.18)]">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="relative py-4 text-slate-900 md:py-8">
-            <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1.02fr)_minmax(300px,0.98fr)] md:gap-8">
-              <div className="space-y-3 text-center md:space-y-4 md:text-left">
+            <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1.02fr)_minmax(300px,0.98fr)] md:gap-8">
+              <div className="min-w-0 space-y-3 text-center md:space-y-4 md:text-left">
                 <h1 className="mx-auto w-full max-w-none text-[1.6rem] font-semibold leading-[1.05] tracking-tight md:mx-0 md:max-w-xl md:text-[3rem] md:leading-[0.94]">
                   {heading}
                 </h1>
@@ -60,7 +60,7 @@ export function HomeHero({ heading, whatsAppHref, heroProduct, categoryCards, fe
                 // Foto completa (sin recortar el producto) sobre fondo claro; abre la ficha.
                 <Link
                   href={heroProduct.href}
-                  className="block overflow-hidden rounded-2xl bg-slate-50 shadow-[0_24px_50px_-30px_rgba(15,23,42,0.55)]"
+                  className="block min-w-0 overflow-hidden rounded-2xl bg-slate-50 shadow-[0_24px_50px_-30px_rgba(15,23,42,0.55)]"
                 >
                   <img
                     src={imageVariantUrl(heroProduct.imageUrl, "large")}
