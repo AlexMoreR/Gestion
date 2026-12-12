@@ -64,7 +64,7 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                 {categoryCards.map((card) => (
                   <li
                     key={card.href}
-                    className="relative self-start overflow-hidden rounded-xl border border-[var(--line)] bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                   >
                     {card.cover ? (
                       <img
@@ -89,6 +89,21 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                     </div>
                   </li>
                 ))}
+                {/* Cierra la cuadrícula (7 categorías + esta = filas completas en celular y computador). */}
+                <li className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                  <div className="flex aspect-[3/2] w-full items-center justify-center bg-[var(--primary-soft,#f5f1fa)]">
+                    <ShoppingCart className="h-10 w-10 text-[var(--primary-strong)]" aria-hidden="true" />
+                  </div>
+                  <div className="space-y-0.5 px-2 py-2.5 md:p-3">
+                    <p className="truncate whitespace-nowrap text-[11px] tracking-tight text-muted-foreground md:text-sm">¿Buscas algo más?</p>
+                    <Link
+                      href="/catalogo"
+                      className="text-sm font-semibold leading-tight text-[var(--primary-strong)] after:absolute after:inset-0 md:text-base"
+                    >
+                      todo el catálogo
+                    </Link>
+                  </div>
+                </li>
               </ul>
             </nav>
 
