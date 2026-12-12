@@ -77,8 +77,8 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                         className="aspect-[3/2] h-auto w-full object-cover"
                       />
                     ) : null}
-                    <div className="space-y-0.5 p-2.5 md:p-3">
-                      <p className="text-xs text-muted-foreground md:text-sm">{card.question}</p>
+                    <div className="space-y-0.5 px-2 py-2.5 md:p-3">
+                      <p className="truncate whitespace-nowrap text-[11px] tracking-tight text-muted-foreground md:text-sm">{card.question}</p>
                       {/* Toda la tarjeta se toca (after:inset-0), pero el texto del enlace es solo el de antes. */}
                       <Link
                         href={card.href}
