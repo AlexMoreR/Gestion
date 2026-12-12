@@ -491,7 +491,7 @@ describe("textos SEO de /mesa-manicura", () => {
   it("sin precios escritos a mano, sin descuentos y sin prometer envío a toda Colombia", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|descuento|toda colombia/);
-    expect(seo.faq).toHaveLength(3);
+    expect(seo.faq).toHaveLength(6);
   });
 });
 
@@ -538,7 +538,7 @@ describe("fillCategorySeoPrice: marca {desde}", () => {
       expect(withPrice.title).toContain(`desde ${price}`);
       const noPrice = fillCategorySeoPrice(page, null);
       expect(`${noPrice.title} ${noPrice.description}`).not.toMatch(/\{desde\}|desde \$/);
-      expect(page.faq).toHaveLength(3);
+      expect(page.faq).toHaveLength(page === pages[0] ? 6 : 3);
     }
     // /camilla-para-pestanas: "pestañas" y "curva" en el título con y sin precio.
     for (const title of [LASH_CAMILLAS_SEO.title, fillCategorySeoPrice(LASH_CAMILLAS_SEO, price).title]) {
@@ -885,8 +885,20 @@ describe("preguntas frecuentes con JSON-LD en /tarimas-pedicure y /esmalteros", 
     });
   }
 
+  it("mesa-manicura: 6 preguntas, FAQPage y las palabras pedidas, sin medidas a mano", () => {
+    const seo = getCategorySeoContent("mesa-manicura")!;
+    expect(seo.faqJsonLd).toBe(true);
+    expect(seo.faq!.length).toBe(6);
+    const text = seo.faq!.map((f) => `${f.question} ${f.answer}`).join(" ").toLowerCase();
+    for (const w of ["mesa manicura", "mesa de manicura", "mesa para manicure", "mesa manicurista", "envío gratis"]) {
+      expect(text).toContain(w);
+    }
+    expect(text).not.toMatch(/taller|aliad|proveedora/);
+    expect(text).not.toMatch(/\d+([.,]\d+)?\s*(cm|mm|m|metros?)\b/);
+  });
+
   it("las demás categorías no llevan FAQPage", () => {
-    for (const slug of ["mesa-manicura", "butacos-mani-y-pedy", "combo-de-camillas"]) {
+    for (const slug of ["butacos-mani-y-pedy", "combo-de-camillas"]) {
       expect(getCategorySeoContent(slug)?.faqJsonLd).toBeUndefined();
     }
   });
