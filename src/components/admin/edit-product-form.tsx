@@ -27,7 +27,6 @@ import {
   type BundleProductOption,
   type ProductComponentDraft,
 } from "@/components/admin/product-bundle-field";
-import { ProductSeoFields } from "@/components/admin/product-seo-fields";
 import { ProductSuppliersField, type ProductSupplierDraft } from "@/components/admin/product-suppliers-field";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
@@ -630,35 +629,9 @@ export function EditProductForm({
                     onChange={(e) => setDescription(e.target.value)}
                   />
                 </label>
-                <ProductSeoFields
-                  seoTitle={seoTitle}
-                  seoDescription={seoDescription}
-                  onSeoTitleChange={setSeoTitle}
-                  onSeoDescriptionChange={setSeoDescription}
-                />
-                <ProductBundleField
-                  isBundle={isBundle}
-                  onToggle={setIsBundle}
-                  products={bundleProducts}
-                  rows={componentRows}
-                  currency={currency}
-                  comboPrice={pricing.finalRetail}
-                  onAdd={addComponentRow}
-                  onRemove={removeComponentRow}
-                  onChange={updateComponentRow}
-                />
-
-                {/* Ocultar de la tienda principal (catalogo publico) */}
-                <input type="hidden" name="hiddenFromStore" value={hiddenFromStore ? "true" : "false"} />
-                <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-slate-900"
-                    checked={hiddenFromStore}
-                    onChange={(event) => setHiddenFromStore(event.target.checked)}
-                  />
-                  Ocultar de la tienda principal
-                </label>
+                {/* SEO va fijo en el código (product-seo-content.ts): sin cuadro, pero se conserva lo guardado. */}
+                <input type="hidden" name="seoTitle" value={seoTitle} />
+                <input type="hidden" name="seoDescription" value={seoDescription} />
               </div>
             </div>
 
@@ -825,6 +798,31 @@ export function EditProductForm({
                     Este producto es un combo: los proveedores se toman de cada componente.
                   </p>
                 )}
+              </div>
+              <div className="space-y-4 border-t pt-4">
+                <ProductBundleField
+                  isBundle={isBundle}
+                  onToggle={setIsBundle}
+                  products={bundleProducts}
+                  rows={componentRows}
+                  currency={currency}
+                  comboPrice={pricing.finalRetail}
+                  onAdd={addComponentRow}
+                  onRemove={removeComponentRow}
+                  onChange={updateComponentRow}
+                />
+
+                {/* Ocultar de la tienda principal (catalogo publico) */}
+                <input type="hidden" name="hiddenFromStore" value={hiddenFromStore ? "true" : "false"} />
+                <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-slate-900"
+                    checked={hiddenFromStore}
+                    onChange={(event) => setHiddenFromStore(event.target.checked)}
+                  />
+                  Ocultar de la tienda principal
+                </label>
               </div>
             </div>
 

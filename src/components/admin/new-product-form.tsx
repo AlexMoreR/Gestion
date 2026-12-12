@@ -567,17 +567,6 @@ export function NewProductForm({ categories, suppliers, currency, bundleProducts
                     onChange={(e) => setDescription(e.target.value)}
                   />
                 </label>
-                <ProductBundleField
-                  isBundle={isBundle}
-                  onToggle={setIsBundle}
-                  products={bundleProducts}
-                  rows={componentRows}
-                  currency={currency}
-                  comboPrice={pricing.finalRetail}
-                  onAdd={addComponentRow}
-                  onRemove={removeComponentRow}
-                  onChange={updateComponentRow}
-                />
               </div>
             </div>
 
@@ -705,6 +694,19 @@ export function NewProductForm({ categories, suppliers, currency, bundleProducts
                     Este producto es un combo: los proveedores se toman de cada componente.
                   </p>
                 )}
+              </div>
+              <div className="space-y-4 border-t pt-4">
+                <ProductBundleField
+                  isBundle={isBundle}
+                  onToggle={setIsBundle}
+                  products={bundleProducts}
+                  rows={componentRows}
+                  currency={currency}
+                  comboPrice={pricing.finalRetail}
+                  onAdd={addComponentRow}
+                  onRemove={removeComponentRow}
+                  onChange={updateComponentRow}
+                />
               </div>
             </div>
 

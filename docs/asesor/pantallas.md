@@ -62,7 +62,7 @@ Este manual no cambia nada de la app: si una pantalla cambia, hay que actualizar
 
 ### 8. Marcar un producto como combo
 1. `/admin/productos` → **Nuevo producto** (o menú "⋯" → **Editar**, o `/admin/productos/<id>`).
-2. Paso **Producto** → marcar **Habilitar combo (se arma con otros productos)**.
+2. Paso **Precios y compra** → marcar **Habilitar combo (se arma con otros productos)** (al final del paso).
 3. **Agregar componente** por cada pieza (producto y cantidad; alternas opcionales).
 4. **Siguiente** hasta el final → **Guardar producto** (nuevo) o **Guardar cambios** (edición).
 
@@ -415,14 +415,14 @@ Crea un producto ("Define costo, porcentaje y precio final comercial antes de gu
 - Inventario: Stock minimo y Envio adicional (COP) ("Vacio = el de la categoria").
 
 **Botones y acciones:**
-- Casilla **Habilitar combo (se arma con otros productos)** (paso Producto): marca el producto como combo (`isBundle`). Muestra "Componentes" con **Agregar componente**; cada fila tiene Producto (buscador), Cantidad, papelera "Quitar componente" y "Alternas (si no hay esta pieza, sale otra)" con el buscador "Agregar alterna". Sin filas: "Sin componentes. Agrega al menos un producto."
+- Casilla **Habilitar combo (se arma con otros productos)** (paso Precios y compra, al final): marca el producto como combo (`isBundle`). Muestra "Componentes" con **Agregar componente**; cada fila tiene Producto (buscador), Cantidad, papelera "Quitar componente" y "Alternas (si no hay esta pieza, sale otra)" con el buscador "Agregar alterna". Sin filas: "Sin componentes. Agrega al menos un producto."
 - **Siguiente** / **← Atras** / **Cancelar**.
 - **Guardar producto** (aparece desde el paso 2): crea el producto. Si el código empieza por CMB o el nombre tiene "combo" o "kit" y no está marcado como combo con al menos 2 piezas, no guarda y dice "Este producto es un combo: agrega sus piezas antes de guardar." (también al editar).
 
 ## /admin/productos/[productId]
 Ficha de edición de un producto.
 
-**Qué se ve:** título con el nombre; botón **Traer de Drive** (fotos de Drive para este producto). En el combo camilla (CMB005 / CAV-16) y solo para Admin, al lado el enlace **Fotos por color** (abre `/admin/productos/[productId]/fotos-color`). Sección "Fotos (n)" para ordenar (arrastrar o flechas; la portada va primera). Sección "Ficha técnica" (Imagen de la ficha, enlace o id de Drive opcional). Tarjeta "Partes de color" (solo Admin). Formulario por pasos **Producto**, **Precios y compra**, **Inventario**, **Actividad**. En Producto, igual que al crear más la casilla **Ocultar de la tienda principal**. Inventario: Stock minimo, Envio adicional (COP), Precio normal (COP), Oferta: precio (COP), Oferta desde/hasta y "Compras en inventario". Actividad: bitácora del producto.
+**Qué se ve:** título con el nombre; botón **Traer de Drive** (fotos de Drive para este producto). En el combo camilla (CMB005 / CAV-16) y solo para Admin, al lado el enlace **Fotos por color** (abre `/admin/productos/[productId]/fotos-color`). Sección "Fotos (n)" para ordenar (arrastrar o flechas; la portada va primera). Sección "Ficha técnica" (Imagen de la ficha, enlace o id de Drive opcional). Tarjeta "Partes de color" (solo Admin). Formulario por pasos **Producto**, **Precios y compra**, **Inventario**, **Actividad**. En Producto, igual que al crear (sin cuadro de SEO: va en el código). Al final de **Precios y compra** están **Habilitar combo** y la casilla **Ocultar de la tienda principal**. Inventario: Stock minimo, Envio adicional (COP), Precio normal (COP), Oferta: precio (COP), Oferta desde/hasta y "Compras en inventario". Actividad: bitácora del producto.
 
 **Botones y acciones:**
 - **Guardar fotos** / **Deshacer cambios** (galería; al quitar una foto pregunta "¿Quitar esta foto del producto?" **Si, quitar** / **No**).
