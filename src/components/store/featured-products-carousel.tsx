@@ -121,7 +121,7 @@ export function FeaturedProductsCarousel({ products, eagerFirst = false }: Featu
                 className="group flex w-full shrink-0 basis-full flex-col"
                 onClick={handleSlideClick}
               >
-                <div className="relative aspect-[16/10] bg-[radial-gradient(circle_at_50%_40%,#ffffff_0%,#f5f1fa_55%,#ebe4f3_100%)]">
+                <div className="relative aspect-[16/10] bg-white">
                   <img
                     src={imageVariantUrl(product.thumbnailUrl, "thumb")}
                     alt={product.name}
@@ -130,11 +130,13 @@ export function FeaturedProductsCarousel({ products, eagerFirst = false }: Featu
                     loading={eager ? "eager" : "lazy"}
                     fetchPriority={eager ? "high" : "auto"}
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-contain p-4 drop-shadow-[0_14px_18px_rgba(15,23,42,0.18)] transition duration-500 group-hover:scale-[1.03]"
+                    className="absolute inset-0 h-full w-full object-contain p-4 transition duration-500 group-hover:scale-[1.03]"
                   />
+                  <span className="absolute right-3 top-3 rounded-full bg-[var(--primary-strong)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm">
+                    Destacada
+                  </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-1 px-4 pt-3 pb-8 text-left">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--primary-strong)]">Destacada</p>
                   <p className="break-words text-base font-semibold leading-snug text-foreground md:text-lg">{product.name}</p>
                   <p className="text-base font-semibold tabular-nums text-foreground">
                     {product.priceLabel}
