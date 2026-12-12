@@ -590,6 +590,7 @@ export async function StorefrontCatalog({
           heroProduct={homeHeroProduct}
           categoryCards={homeCategoryCards}
           featuredProducts={featuredProducts}
+          part="intro"
         />
       ) : null}
 
@@ -661,6 +662,17 @@ export async function StorefrontCatalog({
       {/* En el inicio las categorias van arriba; en una busqueda o una
           categoria van debajo de los productos. */}
       {!category && !normalizedQuery ? categoriesSection(showFullCatalog ? 4 : 0) : null}
+
+      {!normalizedQuery && !showFullCatalog && !category ? (
+        <HomeHero
+          heading={pageHeading}
+          whatsAppHref={storefrontWhatsAppHref}
+          heroProduct={homeHeroProduct}
+          categoryCards={homeCategoryCards}
+          featuredProducts={featuredProducts}
+          part="negocios"
+        />
+      ) : null}
 
       {!showCatalogGrid ? null : products.length === 0 ? (
         <div className="space-y-6">

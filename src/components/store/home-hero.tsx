@@ -14,17 +14,20 @@ type HomeHeroProps = {
   heroProduct: { href: string; name: string; imageUrl: string } | null;
   categoryCards: { question: string; href: string; text: string; cover: string | null }[];
   featuredProducts: React.ComponentProps<typeof FeaturedProductsCarousel>["products"];
+  // "intro": titulo + WhatsApp (arriba). "negocios": destacados + tarjetas por tipo de negocio (debajo de la grilla de categorias).
+  part: "intro" | "negocios";
 };
 
-// Arriba del inicio: H1 (de Configuración), subtítulo, botón de WhatsApp, "Busca tu categoría" con las
-// tarjetas por tipo de negocio y luego los destacados. Sin foto de portada (decisión de Alexander, 11-dic-2026).
+// Inicio en dos partes (orden de Alexander, 12-dic-2026): "intro" (H1, subtítulo, WhatsApp) va arriba; luego la
+// barra morada y la grilla "Busca tu categoría"; después "negocios" (destacados + "¿Qué tipo de negocio tienes?").
 // Los enlaces de las tarjetas son los mismos de antes (SEO).
-export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProducts }: HomeHeroProps) {
+export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProducts, part }: HomeHeroProps) {
   return (
     <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen">
       <Card className="relative w-full min-w-0 overflow-hidden rounded-none border-0 bg-white p-0 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.18)]">
         <div className="mx-auto w-full min-w-0 max-w-6xl px-4 md:px-6">
           <div className="relative py-4 text-slate-900 md:py-8">
+            {part === "intro" ? (
             <div className="grid grid-cols-1 gap-4">
               <div className="min-w-0 space-y-3 text-center md:space-y-4">
                 <h1 className="mx-auto w-full max-w-none text-[1.6rem] font-semibold leading-[1.05] tracking-tight md:max-w-3xl md:text-[3rem] md:leading-[0.94]">
@@ -51,11 +54,15 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                   5% de descuento extra si armas tu salón completo
                 </p>
               </div>
-
+            </div>
+            ) : (
+            <>
+            <div className="mx-auto max-w-3xl">
+              <FeaturedProductsCarousel products={featuredProducts} />
             </div>
 
             <nav aria-label="Muebles por tipo de negocio" className="mt-6 md:mt-10">
-              <h2 className="mb-3 text-center text-lg font-semibold text-slate-900 md:text-xl">Busca tu categoría</h2>
+              <h2 className="mb-3 text-center text-lg font-semibold text-slate-900 md:text-xl">¿Qué tipo de negocio tienes?</h2>
               <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
                 {categoryCards.map((card) => (
                   <li
@@ -102,10 +109,8 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                 </li>
               </ul>
             </nav>
-
-            <div className="mx-auto mt-6 max-w-3xl md:mt-10">
-              <FeaturedProductsCarousel products={featuredProducts} />
-            </div>
+            </>
+            )}
           </div>
         </div>
       </Card>
