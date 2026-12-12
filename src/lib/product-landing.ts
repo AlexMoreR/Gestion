@@ -193,11 +193,11 @@ export function buildProductFaq(input: {
         {
           question: "¿Cuánto cuesta el envío?",
           answer:
-            "Envío gratis a ciudades principales. Para otras ciudades consulta la página de cobertura o pregúntale a la asesora por WhatsApp. No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
+            "Envío gratis. Consulta la página de cobertura o pregúntale a la asesora por WhatsApp. No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
         },
         {
           question: "¿Cómo se paga?",
-          answer: `50 % para fabricar y 50 % antes de despachar, con envío gratis a ciudades principales.${
+          answer: `50 % para fabricar y 50 % antes de despachar, con envío gratis.${
             input.cashOnDelivery ? " También puedes pagar contraentrega, pagando tú el envío." : ""
           }`,
         },

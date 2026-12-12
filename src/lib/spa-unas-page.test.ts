@@ -18,12 +18,11 @@ describe("página muebles para spa de uñas", () => {
     expect(seo.faq).toHaveLength(3);
   });
 
-  it("texto de 200 a 300 palabras, con Cali y Bogotá, sin cifras, plata ni 'gratis'", () => {
+  it("texto de 200 a 300 palabras, con fabricantes a nivel nacional, sin cifras, plata ni 'gratis'", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(200);
     expect(words).toBeLessThanOrEqual(300);
-    expect(body).toContain("Cali");
-    expect(body).toContain("Bogotá");
+    expect(body).toContain("fabricantes a nivel nacional");
     expect(body.toLowerCase()).toContain("muebles para spa de uñas");
     const all = [seo.title, seo.description, body, ...seo.faq!.map((item) => item.answer)].join(" ");
     expect(all).not.toMatch(/\$|\d|gratis|garantía de/i);

@@ -29,7 +29,7 @@ describe("página camilla para pestañas", () => {
     expect(LASH_CAMILLAS_SEO.title.length).toBeLessThanOrEqual(60);
     const text = LASH_CAMILLAS_SEO.paragraphs.map(categorySeoParagraphText).join(" ") + LASH_CAMILLAS_SEO.description;
     expect(text).not.toMatch(/\$|\d{3}\.\d{3}|toda colombia/i);
-    expect(text).toContain("envío gratis a ciudades principales");
+    expect(text).toContain("envío gratis");
   });
 
   it("la CAV14 se enlaza como 'camilla curva lashista' y la colección se compara con /camilla y combos", () => {

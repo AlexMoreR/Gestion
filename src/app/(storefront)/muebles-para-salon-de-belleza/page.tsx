@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ShoppingCart } from "lucide-react";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
 import { ProductFaq } from "@/components/store/product-faq";
+import { SeoIntroLine, SeoLongText } from "@/components/store/seo-text";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { Card } from "@/components/ui/card";
 import { formatMoney } from "@/lib/currency";
@@ -117,22 +118,10 @@ export default async function MueblesParaSalonBellezaPage() {
         <h1 className="text-[1.18rem] font-semibold leading-[0.98] tracking-tight text-foreground md:text-[3rem] md:leading-[0.94]">
           {seo.h1}
         </h1>
-        {seo.paragraphs.map((paragraph, paragraphIndex) => (
-          <p
-            key={paragraphIndex}
-            className="mx-auto max-w-none text-[13px] leading-[1.45] text-muted-foreground md:mx-0 md:max-w-3xl md:text-base md:leading-6"
-          >
-            {paragraph.map((segment, segmentIndex) =>
-              typeof segment === "string" ? (
-                segment
-              ) : (
-                <Link key={segmentIndex} href={segment.href} className={linkClass}>
-                  {segment.text}
-                </Link>
-              ),
-            )}
-          </p>
-        ))}
+        <SeoIntroLine
+          paragraphs={seo.paragraphs}
+          className="mx-auto max-w-none text-[13px] leading-[1.45] text-muted-foreground md:mx-0 md:max-w-3xl md:text-base md:leading-6"
+        />
       </div>
 
       {blocks.length === 0 ? (
@@ -217,6 +206,8 @@ export default async function MueblesParaSalonBellezaPage() {
           </div>
         ))
       )}
+
+      <SeoLongText paragraphs={seo.paragraphs} />
 
       {seo.faq ? (
         <div>

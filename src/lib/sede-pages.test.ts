@@ -55,7 +55,7 @@ describe("páginas de sede (Cali y Bogotá)", () => {
   it("sin datos no confirmados ni promesas viejas", () => {
     for (const page of pages) {
       const text = [bodyText(page), page.description, ...page.faq.map((item) => item.answer)].join(" ");
-      expect(text).not.toMatch(/m[aá]s vendid|3 d[ií]as|contraentrega|vis[ií]tanos|toda colombia|ciudades principales|\$/i);
+      expect(text).not.toMatch(/m[aá]s vendid|3 d[ií]as|contraentrega|vis[ií]tanos|toda colombia|\$/i);
     }
   });
 

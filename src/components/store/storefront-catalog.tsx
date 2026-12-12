@@ -10,6 +10,7 @@ import { GuaranteeBadge } from "@/components/store/guarantee-badge";
 import { HomeHero } from "@/components/store/home-hero";
 import { FloatingWhatsAppButton } from "@/components/store/floating-whatsapp-button";
 import { ProductFaq } from "@/components/store/product-faq";
+import { SeoIntroLine, SeoLongText } from "@/components/store/seo-text";
 import { MesaManicuraLinea, NAIL_SALON_CATEGORY_SLUGS, NailSalonLinks } from "@/components/store/nail-salon-links";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { Card } from "@/components/ui/card";
@@ -603,26 +604,10 @@ export async function StorefrontCatalog({
                       {pageHeading}
                     </h1>
                     {fixedSeo ? (
-                      fixedSeo.paragraphs.map((paragraph, paragraphIndex) => (
-                        <p
-                          key={paragraphIndex}
-                          className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6"
-                        >
-                          {paragraph.map((segment, segmentIndex) =>
-                            typeof segment === "string" ? (
-                              segment
-                            ) : (
-                              <Link
-                                key={segmentIndex}
-                                href={segment.href}
-                                className="font-semibold text-[var(--primary-strong)] underline underline-offset-2"
-                              >
-                                {segment.text}
-                              </Link>
-                            ),
-                          )}
-                        </p>
-                      ))
+                      <SeoIntroLine
+                        paragraphs={fixedSeo.paragraphs}
+                        className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6"
+                      />
                     ) : (
                       <p className="mx-auto w-full max-w-none text-[13px] leading-[1.45] text-slate-600 md:mx-0 md:max-w-lg md:text-base md:leading-6">
                         {pageIntro}
@@ -839,6 +824,7 @@ export async function StorefrontCatalog({
             totalPages={totalPages}
             buildHref={buildPageHref}
           />
+          {fixedSeo ? <SeoLongText paragraphs={fixedSeo.paragraphs} /> : null}
           {fixedSeo?.secciones?.map((seccion) => (
             <div key={seccion.titulo} className="max-w-3xl space-y-2">
               <h2 className="text-[22px] font-extrabold tracking-tight text-foreground lg:text-[26px]">

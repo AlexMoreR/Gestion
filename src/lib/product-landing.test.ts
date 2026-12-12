@@ -167,10 +167,10 @@ describe("isCamillasCombo", () => {
 });
 
 describe("buildProductFaq: pago, envio y contraentrega", () => {
-  it("producto normal: 50/50, envio gratis a ciudades principales, ciudades sin cobertura, garantia y sin contraentrega", () => {
+  it("producto normal: 50/50, envio gratis, ciudades sin cobertura, garantia y sin contraentrega", () => {
     const text = faqText(buildProductFaq({ warrantyText: WARRANTY_BASE_TEXT }));
     expect(text).toContain("50 % para fabricar y 50 % antes de despachar");
-    expect(text).toContain("Envío gratis a ciudades principales");
+    expect(text).toContain("Envío gratis");
     for (const city of ["San Andrés", "Leticia", "Inírida", "Mitú", "Bahía Solano"]) {
       expect(text).toContain(city);
     }
@@ -181,7 +181,7 @@ describe("buildProductFaq: pago, envio y contraentrega", () => {
   it("con contraentrega, '¿Cómo se paga?' la ofrece pagando el envio", () => {
     const faq = buildProductFaq({ warrantyText: WARRANTY_BASE_TEXT, cashOnDelivery: true });
     expect(faq.find((item) => item.question === "¿Cómo se paga?")?.answer).toBe(
-      "50 % para fabricar y 50 % antes de despachar, con envío gratis a ciudades principales. También puedes pagar contraentrega, pagando tú el envío.",
+      "50 % para fabricar y 50 % antes de despachar, con envío gratis. También puedes pagar contraentrega, pagando tú el envío.",
     );
   });
 });
@@ -194,7 +194,7 @@ describe("buildProductLandingData: contraentrega solo en el Combo Camillas", () 
     expect(data.cashOnDelivery).toBe(true);
     const text = faqText(data.faq);
     expect(text).toContain("También puedes pagar contraentrega, pagando tú el envío.");
-    expect(text).toContain("Envío gratis a ciudades principales");
+    expect(text).toContain("Envío gratis");
     expect(text).toContain("1 año de garantía");
   });
 
@@ -254,7 +254,7 @@ describe("herrajes (4-nov-2026: pago completo, envío gratis desde 6)", () => {
   it("sillas y el combo CMB005 siguen igual", () => {
     const silla = buildProductLandingData({ name: "HIDRAU PRO REY", categoryName: "Sillas Hidráulicas", brandName });
     expect(silla.readyMade).toBe(false);
-    expect(silla.faq[1].answer).toBe("50 % para fabricar y 50 % antes de despachar, con envío gratis a ciudades principales.");
+    expect(silla.faq[1].answer).toBe("50 % para fabricar y 50 % antes de despachar, con envío gratis.");
     const combo = buildProductLandingData({ name: "Combo Camilla Diván", code: "CMB005", categoryName: "Combos", brandName });
     expect(combo.readyMade).toBe(false);
     expect(combo.cashOnDelivery).toBe(true);
