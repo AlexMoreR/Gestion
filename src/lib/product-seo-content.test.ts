@@ -286,7 +286,14 @@ describe("getProductSeoContent — camilla CAV12", () => {
     const words = text.trim().split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(120);
     expect(words).toBeLessThanOrEqual(200);
-    for (const phrase of ["camilla para spa", "camilla de madera", "camilla para masajes"]) {
+    for (const phrase of [
+      "camilla para spa",
+      "camilla de madera",
+      "camilla para masajes",
+      "fábrica de camillas",
+      "camillas de madera para spa",
+      "fabricantes a nivel nacional",
+    ]) {
       expect(text).toContain(phrase);
     }
     const links = seo.paragraph.filter((s) => typeof s !== "string").map((s) => s.href);

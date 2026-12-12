@@ -37,7 +37,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Camilla para spa en madera, hecha por Magilus en Cali y Bogotá para masajes, faciales y estética. Mira fotos y medidas y cotiza por WhatsApp.",
     h1: "Camilla para spa en madera",
     paragraph: [
-      "En Magilus hacemos esta camilla para spa en madera, pensada para spas, cabinas de masaje, centros de estética y profesionales independientes. Es una camilla de madera que le da a tu cabina un aspecto cálido y natural, ideal si buscas un espacio que transmita calma desde que tu clienta entra. Como camilla para masajes, te acompaña en masajes relajantes, tratamientos faciales y corporales, limpieza facial y depilación, para que trabajes con comodidad en cada sesión. Mira las fotos y las medidas en esta página y compárala con las demás ",
+      "En Magilus hacemos esta camilla para spa en madera, pensada para spas, cabinas de masaje, centros de estética y profesionales independientes. Es una camilla de madera que le da a tu cabina un aspecto cálido y natural, ideal si buscas un espacio que transmita calma desde que tu clienta entra. Somos una fábrica de camillas: hacemos camillas de madera para spa y somos fabricantes a nivel nacional. Como camilla para masajes, te acompaña en masajes relajantes, tratamientos faciales y corporales, limpieza facial y depilación, para que trabajes con comodidad en cada sesión. Mira las fotos y las medidas en esta página y compárala con las demás ",
       { text: "camillas para spa y masaje", href: "/camilla" },
       ". Si prefieres ajustar la altura según el tratamiento, mira también la ",
       { text: "camilla hidráulica", href: "/camilla/camilla-hidraulica-cav16" },
