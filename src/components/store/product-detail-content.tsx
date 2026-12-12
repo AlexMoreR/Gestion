@@ -679,8 +679,13 @@ export async function ProductDetailContent({
       <ProductStickyBuyBar
         whatsAppHref={whatsAppHref}
         priceText={priceText}
-        code={product.code}
-        displayName={landing.displayName}
+        savingsText={
+          comboSavings != null
+            ? formatMoney(String(comboSavings), currency)
+            : activePromo && Number(activePromo.normalPrice) > Number(retailPrice)
+              ? formatMoney(String(Number(activePromo.normalPrice) - Number(retailPrice)), currency)
+              : null
+        }
       />
     </section>
   );
