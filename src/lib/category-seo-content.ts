@@ -179,7 +179,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
   },
   camilla: {
     // Tarjeta ecjeg264 (mapa SEO v2): camilla curva, camillas de madera para spa, con cajones y 3 cuerpos.
-    title: "Camillas de madera para spa y masajes | fábrica | Magilus",
+    title: "Camillas para spa de madera | fábrica | Magilus",
     // Con precio no cabe la marca en 60 caracteres (peor caso $1.234.000): se quita "| Magilus".
     titleWithPrice: "Camillas de madera para spa de fábrica desde {desde}",
     description:
@@ -190,7 +190,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     h1: "Camilla curva, camilla fija, camilla tres cuerpos y camilla con cajones",
     paragraphs: [
       [
-        "En Magilus somos una fábrica de camillas de madera para spa, masajes, estética y pestañas,. Somos fabricantes a nivel nacional. Una buena camilla le da comodidad a tu clienta durante todo el servicio, te deja trabajar a una altura cómoda sin forzar la espalda y le da a tu cabina una imagen limpia y profesional desde el primer día. Estos son los tipos de camilla que fabricamos.",
+        "En Magilus somos una fábrica de camillas de madera para spa, masajes, estética y pestañas. Somos fabricantes a nivel nacional. Una buena camilla le da comodidad a tu clienta durante todo el servicio, te deja trabajar a una altura cómoda sin forzar la espalda y le da a tu cabina una imagen limpia y profesional desde el primer día. Estos son los tipos de camilla que fabricamos.",
       ],
       [
         "Si buscas una camilla fija o una camilla con cajones, la ",

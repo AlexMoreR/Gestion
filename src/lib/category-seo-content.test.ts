@@ -226,8 +226,8 @@ describe("textos SEO de /camilla", () => {
   const types = ["camilla curva", "camilla fija", "camilla tres cuerpos", "camilla con cajones"];
 
   it("título de máximo 60 caracteres con madera para spa, fábrica y la marca", () => {
-    expect(seo.title).toBe("Camillas de madera para spa y masajes | fábrica | Magilus");
-    expect(seo.title).toContain("Camillas de madera para spa y masajes");
+    expect(seo.title).toBe("Camillas para spa de madera | fábrica | Magilus");
+    expect(seo.title).toContain("Camillas para spa");
     expect(seo.title).toContain("fábrica");
     expect(seo.title.length).toBeLessThanOrEqual(60);
     expect(seo.title.endsWith("| Magilus")).toBe(true);
