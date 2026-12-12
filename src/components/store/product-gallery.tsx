@@ -11,8 +11,8 @@ type ProductGalleryProps = {
   images: string[];
 };
 
-// Galeria de la ficha: carrusel nativo (scroll-snap, sin librerias), contador "1 / N",
-// miniaturas y visor a pantalla completa con zoom (<dialog>). La foto 1 es el LCP.
+// Galeria de la ficha: tarjeta redondeada con carrusel nativo (scroll-snap), flechas y contador solo con
+// varias fotos, miniaturas (se ocultan con una sola foto) y visor a pantalla completa con zoom (<dialog>). La foto 1 es el LCP.
 export function ProductGallery({ name, images }: ProductGalleryProps) {
   const gallery = useMemo(
     () =>
@@ -118,8 +118,8 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
   const viewerUrl = viewerIndex != null ? gallery[viewerIndex] : null;
 
   return (
-    <div className="-mx-4 min-w-0 sm:mx-0">
-      <div className="relative overflow-hidden bg-white sm:rounded-2xl sm:border sm:border-[var(--line)]">
+    <div className="min-w-0">
+      <div className="relative overflow-hidden rounded-3xl bg-[#f5f1fa] shadow-sm">
         <div
           ref={trackRef}
           tabIndex={0}
@@ -136,7 +136,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
               tabIndex={-1}
               onClick={() => openViewer(index)}
               aria-label={`Ampliar foto ${index + 1} de ${total}`}
-              className="grid h-full w-full shrink-0 basis-full cursor-zoom-in snap-center place-items-center bg-white p-0"
+              className="grid h-full w-full shrink-0 basis-full cursor-zoom-in snap-center place-items-center bg-transparent p-3"
             >
               <img
                 src={imageVariantUrl(url, "large")}
@@ -146,7 +146,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
                 fetchPriority={index === 0 ? "high" : "auto"}
                 decoding="async"
                 draggable={false}
-                className="h-full w-full object-contain"
+                className="h-full w-full rounded-2xl object-contain mix-blend-multiply"
               />
             </button>
           ))}
@@ -158,7 +158,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
               type="button"
               onClick={() => goTo(activeIndex - 1)}
               aria-label="Foto anterior"
-              className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] lg:grid"
+              className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -166,7 +166,7 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
               type="button"
               onClick={() => goTo(activeIndex + 1)}
               aria-label="Foto siguiente"
-              className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] lg:grid"
+              className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -175,23 +175,25 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
 
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white"
+          className="pointer-events-none absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-slate-900 shadow-sm"
         >
-          <Maximize2 className="h-3.5 w-3.5" /> Toca para ampliar
+          <Maximize2 className="h-4 w-4" />
         </span>
-        <span
-          aria-live="polite"
-          className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white"
-        >
-          {activeIndex + 1} / {total}
-        </span>
+        {total > 1 ? (
+          <span
+            aria-live="polite"
+            className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white"
+          >
+            {activeIndex + 1} / {total}
+          </span>
+        ) : null}
       </div>
 
       {total > 1 ? (
         <div
           ref={thumbsRef}
           aria-label="Miniaturas"
-          className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-0.5 pt-2.5 sm:px-0 sm:pt-3"
+          className="no-scrollbar flex gap-3 overflow-x-auto pb-0.5 pt-3"
         >
           {gallery.map((url, index) => {
             const active = index === activeIndex;
@@ -202,8 +204,8 @@ export function ProductGallery({ name, images }: ProductGalleryProps) {
                 onClick={() => goTo(index)}
                 aria-label={`Ver foto ${index + 1} de ${total}`}
                 aria-current={active ? "true" : undefined}
-                className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
-                  active ? "border-foreground opacity-100" : "border-transparent opacity-70 hover:opacity-100"
+                className={`h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-[3px] bg-[#f5f1fa] p-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
+                  active ? "border-[var(--primary-strong)] opacity-100" : "border-transparent opacity-75 hover:opacity-100"
                 }`}
               >
                 <img
