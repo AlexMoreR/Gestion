@@ -468,6 +468,34 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       ],
     ],
     altSuffix: "silla hidráulica para peluquería y barbería",
+    faq: [
+      {
+        question: "¿Qué altura tiene una silla hidráulica para peluquería?",
+        answer:
+          "La base hidráulica sube y baja con el pedal, así ajustas la altura a cada clienta y a tu estatura. La altura mínima y máxima de cada modelo la ves en su ficha o te la confirma la asesora por WhatsApp.",
+      },
+      {
+        question: "¿Cuánto peso soporta la silla hidráulica?",
+        answer:
+          "Depende del modelo y de su base. Antes de comprar, pregúntale a la asesora por WhatsApp el peso que aguanta el modelo que te interesa.",
+      },
+      {
+        question: "¿Cómo es la base de la silla hidráulica?",
+        answer:
+          "Trae un pistón hidráulico que sube, baja y gira. La forma de la base cambia según el modelo; en cada ficha la ves en las fotos. Si no sabes cuál escoger, lee cómo elegir una silla hidráulica para peluquería.",
+      },
+      {
+        question: "¿Puedo escoger el color del tapizado?",
+        answer:
+          "Sí. El tapizado se escoge en el color que combine con tu salón o barbería. Pregúntale a la asesora los colores disponibles para el modelo que te interesa.",
+      },
+      {
+        question: "¿Cómo se le hace mantenimiento a una silla hidráulica?",
+        answer:
+          "Límpiala con un paño húmedo y evita los químicos fuertes en el tapizado. Si la silla baja sola o pierde altura, escríbenos por WhatsApp y te ayudamos con la base o la pieza que haga falta.",
+      },
+    ],
+    faqJsonLd: true,
   },
   "tocadores-camerino": {
     title: "Tocador para peluquería: flotante y con espejo | Magilus",

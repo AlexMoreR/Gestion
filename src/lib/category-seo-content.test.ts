@@ -645,7 +645,14 @@ describe("textos SEO de /sillas-hidraulicas", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|gratis|envío|envio|precio/);
     expect(seo.titleWithPrice).toBeUndefined();
-    expect(seo.faq).toBeUndefined();
+  });
+
+  it("5 preguntas con FAQPage (altura, peso, base, tapizado, mantenimiento), sin cifras ni envío", () => {
+    expect(seo.faqJsonLd).toBe(true);
+    expect(seo.faq).toHaveLength(5);
+    const text = seo.faq!.map((f) => `${f.question} ${f.answer}`).join(" ").toLowerCase();
+    for (const w of ["altura", "peso", "base", "tapizado", "mantenimiento"]) expect(text).toContain(w);
+    expect(text).not.toMatch(/\$|gratis|envío|\d+([.,]\d+)?\s*(cm|mm|kg|m)\b/);
   });
 });
 
