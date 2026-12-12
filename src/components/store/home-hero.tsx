@@ -48,7 +48,7 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                   </Link>
                 </div>
                 <p className="text-xs font-medium text-[var(--primary-strong)] md:text-sm">
-                  5 % de descuento extra si armas tu salón completo
+                  5% de descuento extra si armas tu salón completo
                 </p>
               </div>
 
