@@ -46,14 +46,10 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                     <WhatsAppIcon className="h-5 w-5 shrink-0 fill-current" />
                     Cotiza por WhatsApp
                   </Link>
-                  <Link
-                    href="/catalogo"
-                    className={cn(buttonVariants({ variant: "link", size: "lg" }), "h-11 px-3 font-semibold text-[var(--primary-strong)]")}
-                  >
-                    <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-                    Ver catálogo
-                  </Link>
                 </div>
+                <p className="text-xs font-medium text-[var(--primary-strong)] md:text-sm">
+                  5 % de descuento extra si armas tu salón completo
+                </p>
               </div>
 
             </div>
