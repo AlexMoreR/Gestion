@@ -41,6 +41,8 @@ export default async function StorefrontLayout({
         storefrontLogoPath={storefrontLogoPath}
         whatsAppHref={whatsAppHref}
       />
+      {/* overflow-x-clip: el ancho completo (w-screen) del inicio no debe crear scroll horizontal. */}
+      <div className="overflow-x-clip">
       <main
         suppressHydrationWarning
         className={cn(
@@ -50,6 +52,7 @@ export default async function StorefrontLayout({
       >
         {children}
       </main>
+      </div>
       <SiteFooter
         brandName={brandName}
         logoPath={storefrontLogoPath}
