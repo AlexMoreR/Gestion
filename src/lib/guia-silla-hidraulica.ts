@@ -109,7 +109,7 @@ export const GUIA_SILLA_HIDRAULICA = {
   closing: [
     "Mira todas nuestras ",
     { text: "sillas hidráulicas", href: `/${SILLAS_HIDRAULICAS_CATEGORY_SLUG}` },
-    ", fabricadas en nuestros talleres de Cali y Bogotá, y si tienes dudas escríbenos por WhatsApp: te ayudamos a escoger la que mejor se adapta a tu salón.",
+    ", y somos fabricantes a nivel nacional. Si tienes dudas escríbenos por WhatsApp: te ayudamos a escoger la que mejor se adapta a tu salón.",
   ] as CategorySeoSegment[],
 };
 

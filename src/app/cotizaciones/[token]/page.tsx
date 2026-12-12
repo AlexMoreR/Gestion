@@ -577,7 +577,7 @@ export default async function QuotePublicPage({ params, searchParams }: PageProp
                 <h3 className={isPdf ? "font-bold text-[11px] text-slate-900" : "font-bold text-sm text-slate-900"}>Despacho</h3>
               </div>
               <p className="text-xs text-slate-500 leading-relaxed">
-                El producto se despacha por medio de una empresa aliada en transporte. Los plazos
+                El producto se despacha por medio de una empresa de transporte. Los plazos
                 pueden variar por razones ajenas: cierres de vía, fallas mecánicas o datos
                 incorrectos suministrados por el cliente.
               </p>

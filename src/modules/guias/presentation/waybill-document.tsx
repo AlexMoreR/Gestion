@@ -201,7 +201,7 @@ export function WaybillDocument({ view, brandName }: { view: DocumentShipmentVie
         </div>
       </div>
       <p className="border-t border-[#d7d7de] bg-[#fafafb] px-3 py-2 text-[10.5px] leading-normal text-slate-500">
-        Despachado por {brandName} Transporte con transporte aliado a nivel nacional. Por tu seguridad, el teléfono se
+        Despachado por {brandName} Transporte con una transportadora a nivel nacional. Por tu seguridad, el teléfono se
         muestra parcialmente.
       </p>
     </section>

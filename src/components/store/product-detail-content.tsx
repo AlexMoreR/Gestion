@@ -523,7 +523,7 @@ export async function ProductDetailContent({
                 <>El herraje ya está hecho: se paga completo antes de despachar.</>
               ) : (
                 <>
-                  50 % para fabricar y 50 % antes de despachar, con envío gratis a ciudades principales.
+                  50 % para fabricar y 50 % antes de despachar, con envío gratis.
                   {landing.cashOnDelivery ? " O contraentrega, pagando tú el envío." : null}
                 </>
               ),
@@ -535,7 +535,7 @@ export async function ProductDetailContent({
                 <>{HARDWARE_SHIPPING_TEXT}</>
               ) : (
                 <>
-                  Gratis a ciudades principales.{" "}
+                  Envío gratis.{" "}
                   <Link href={SHIPPING_COVERAGE_PATH} className="font-bold text-foreground underline underline-offset-[3px]">
                     {SHIPPING_CHECK_LABEL}
                   </Link>{" "}

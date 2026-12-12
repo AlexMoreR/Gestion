@@ -58,7 +58,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "Hacemos varios tipos: el esmaltero de pared, que ahorra espacio y convierte una pared en vitrina de colores; el esmaltero de pie, que puedes mover donde lo necesites; y el esmaltero con cajones, que además guarda limas, removedor y herramientas. El de pared sirve como organizador de esmaltes de pared, y cualquiera de ellos funciona como esmaltero de uñas en tu puesto de manicure. Todos se fabrican en madera en Cali y Bogotá.",
       ],
       [
-        "Enviamos gratis a ciudades principales y cada esmaltero tiene garantía de 1 año. Si estás armando tu salón, combínalo con una ",
+        "Enviamos gratis y cada esmaltero tiene garantía de 1 año. Si estás armando tu salón, combínalo con una ",
         { text: "mesa manicura", href: "/mesa-manicura" },
         " y una ",
         { text: "tarima de pedicure", href: "/tarimas-pedicure" },
@@ -69,7 +69,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     faq: [
       {
         question: "¿De qué material es el esmaltero de madera?",
-        answer: "Se fabrica en madera en nuestros talleres de Cali y Bogotá. Pregúntale a la asesora los colores disponibles.",
+        answer: "Somos fabricantes a nivel nacional y la hacemos en madera. Pregúntale a la asesora los colores disponibles.",
       },
       {
         question: "¿Cuántos esmaltes caben en un esmaltero de pared?",
@@ -77,7 +77,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       },
       {
         question: "¿El esmaltero de uñas tiene garantía y envío?",
-        answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
+        answer: "1 año de garantía. Envío gratis; para saber si llegamos a tu ciudad consulta la página de cobertura.",
       },
       {
         question: "¿Esmaltero de pared, de pie o con cajones: cuál elijo?",
@@ -95,7 +95,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         titulo: "Esmalteros de madera",
         parrafos: [
           [
-            "Nuestros esmalteros de madera se fabrican en los talleres de Magilus en Cali y Bogotá, igual que el resto del mobiliario para tu salón de uñas. La madera es firme, se limpia con un paño y le da al puesto de manicure un aspecto cálido y ordenado. Un esmaltero de madera sirve para tener los esmaltes a la vista y separados por color, para que tu clienta escoja rápido y tú no pierdas tiempo buscando entre cajas. Lo hacemos de pared, de pie o con cajones, según el espacio que tengas, y te ayudamos a escoger el color que combine con tu salón. Mira los ",
+            "Nuestros esmalteros de madera se fabrican en Magilus, fabricantes a nivel nacional, igual que el resto del mobiliario para tu salón de uñas. La madera es firme, se limpia con un paño y le da al puesto de manicure un aspecto cálido y ordenado. Un esmaltero de madera sirve para tener los esmaltes a la vista y separados por color, para que tu clienta escoja rápido y tú no pierdas tiempo buscando entre cajas. Lo hacemos de pared, de pie o con cajones, según el espacio que tengas, y te ayudamos a escoger el color que combine con tu salón. Mira los ",
             { text: "modelos de esmalteros", href: "/esmalteros" },
             " y, si quieres el puesto completo, combínalo con una ",
             { text: "mesa manicura", href: "/mesa-manicura" },
@@ -135,19 +135,19 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     // (viven en la base); va /sillas-de-barberia, que ya enlazan otras categorías.
     title: "Lavacabezas de fibra de vidrio | Envío gratis | Magilus",
     description:
-      "Lavacabezas de fibra de vidrio para peluquería y barbería, en el color de tu salón. Fábrica en Cali y Bogotá. Envío gratis a ciudades principales.",
+      "Lavacabezas de fibra de vidrio para peluquería y barbería, en el color de tu salón. Fábrica en Cali y Bogotá. Envío gratis.",
     h1: "Lavacabezas de fibra de vidrio para peluquería",
     paragraphs: [
       [
         "En Magilus somos fabricantes de lavacabezas de fibra de vidrio para peluquerías, barberías y salones de belleza. Un buen lavacabezas para peluquería le da comodidad a tu clienta mientras le lavas el cabello, te deja trabajar en una postura más cómoda y hace que el puesto de lavado se vea limpio y profesional. La fibra de vidrio es liviana, resistente y fácil de limpiar todos los días.",
       ],
       [
-        "Tenemos varios modelos para escoger: el Milenio, en versión Corazón y Master, ideal para salones que empiezan; el Italo Eco; el Fredy, también con brazo de platina; el Ponti con brazos redondeados; el lavacabezas capitonado en negro, y el lavacabezas con poceta de vidrio, para un puesto de lavado más elegante. Cada lavacabezas en fibra de vidrio se fabrica en nuestros talleres de Cali y Bogotá, y te ayudamos a escoger el color que combine con tu salón.",
+        "Tenemos varios modelos para escoger: el Milenio, en versión Corazón y Master, ideal para salones que empiezan; el Italo Eco; el Fredy, también con brazo de platina; el Ponti con brazos redondeados; el lavacabezas capitonado en negro, y el lavacabezas con poceta de vidrio, para un puesto de lavado más elegante. Somos fabricantes a nivel nacional: cada lavacabezas en fibra de vidrio lo hacemos a tu gusto y te ayudamos a escoger el color que combine con tu salón.",
       ],
       [
         "Si buscas un lavacabezas para barbería, arma el puesto de lavado junto a tus ",
         { text: "sillas de barbería", href: "/sillas-de-barberia" },
-        ". Envío gratis a ciudades principales; para otras ciudades consulta la página de ",
+        ". Envío gratis; para saber si llegamos a tu ciudad consulta la página de ",
         { text: "cobertura", href: "/cobertura" },
         ". Si prefieres una poceta más pesada y brillante, mira también nuestros ",
         { text: "lavacabezas en porcelana", href: "/lavacabezas-en-porcelana" },
@@ -167,7 +167,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de lavacabezas en porcelana para peluquerías, barberías y salones de belleza. Un lavacabezas para peluquería es el puesto donde tu clienta descansa mientras le lavas el cabello, le aplicas un tratamiento o le retiras el tinte, así que tiene que ser cómodo para ella y práctico para ti. Lo pensamos para salones que atienden todo el día y quieren un puesto de lavado elegante.",
       ],
       [
-        "¿Porcelana o fibra? La poceta de porcelana es más pesada, brillante y fácil de limpiar: el agua y los productos se retiran con un paño y la superficie conserva su brillo con el uso diario. La silla apoltronada sostiene la espalda y el cuello de tu clienta para que se relaje durante el lavado. Cada lavacabezas en porcelana se fabrica en nuestros talleres de Cali y Bogotá, y te ayudamos a escoger el color del tapizado que combine con tu salón.",
+        "¿Porcelana o fibra? La poceta de porcelana es más pesada, brillante y fácil de limpiar: el agua y los productos se retiran con un paño y la superficie conserva su brillo con el uso diario. La silla apoltronada sostiene la espalda y el cuello de tu clienta para que se relaje durante el lavado. Somos fabricantes a nivel nacional: cada lavacabezas en porcelana lo hacemos a tu gusto y te ayudamos a escoger el color del tapizado que combine con tu salón.",
       ],
       [
         "Si buscas algo más liviano y fácil de mover, mira también nuestros ",
@@ -190,7 +190,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
     h1: "Camilla curva, camilla fija, camilla tres cuerpos y camilla con cajones",
     paragraphs: [
       [
-        "En Magilus somos una fábrica de camillas de madera para spa, masajes, estética y pestañas, y las hacemos en nuestros talleres de Cali y Bogotá. Una buena camilla le da comodidad a tu clienta durante todo el servicio, te deja trabajar a una altura cómoda sin forzar la espalda y le da a tu cabina una imagen limpia y profesional desde el primer día. Estos son los tipos de camilla que fabricamos.",
+        "En Magilus somos una fábrica de camillas de madera para spa, masajes, estética y pestañas,. Somos fabricantes a nivel nacional. Una buena camilla le da comodidad a tu clienta durante todo el servicio, te deja trabajar a una altura cómoda sin forzar la espalda y le da a tu cabina una imagen limpia y profesional desde el primer día. Estos son los tipos de camilla que fabricamos.",
       ],
       [
         "Si buscas una camilla fija o una camilla con cajones, la ",
@@ -231,7 +231,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       {
         question: "¿Qué medidas tienen y hacen envíos?",
         answer:
-          "Las medidas están en cada ficha. Envío gratis a ciudades principales; no llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
+          "Las medidas están en cada ficha. Envío gratis; no llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
       },
     ],
   },
@@ -290,12 +290,12 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de tarimas para pedicure para salones de uñas, spas y manicuristas independientes. Una buena tarima de pedicure pone a tu clienta a una altura cómoda, deja sus pies al alcance de tus manos y te permite trabajar sin forzar la espalda.",
       ],
       [
-        "Cada tarima pedicura se hace en nuestros talleres de Cali y Bogotá, así que te ayudamos a escoger el modelo y el color que combinen con tu salón. Antes de comprar, revisa las medidas de cada tarima para pedicura en su ficha y compáralas con el espacio que tienes; si una medida no aparece, pídesela a la asesora. El precio de cada modelo está en su ficha. Para saber qué mirar, lee la guía de ",
+        "Cada tarima pedicura la hacemos como fabricantes a nivel nacional, así que te ayudamos a escoger el modelo y el color que combinen con tu salón. Antes de comprar, revisa las medidas de cada tarima para pedicura en su ficha y compáralas con el espacio que tienes; si una medida no aparece, pídesela a la asesora. El precio de cada modelo está en su ficha. Para saber qué mirar, lee la guía de ",
         { text: GUIA_TARIMA_PEDICURE_LINK_TEXT, href: GUIA_TARIMA_PEDICURE_PATH },
         ".",
       ],
       [
-        "Enviamos gratis a ciudades principales y cada tarima tiene garantía de 1 año. Para completar el puesto, mira también nuestras ",
+        "Enviamos gratis y cada tarima tiene garantía de 1 año. Para completar el puesto, mira también nuestras ",
         { text: "mesas de manicura", href: "/mesa-manicura" },
         ", los ",
         { text: "butacos para mani y pedi", href: "/butacos-mani-y-pedy" },
@@ -315,12 +315,12 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       },
       {
         question: "¿Qué garantía tiene?",
-        answer: "1 año de garantía. La tarima se fabrica en nuestros talleres de Cali y Bogotá.",
+        answer: "1 año de garantía. Somos fabricantes a nivel nacional.",
       },
       {
         question: "¿Hacen envíos a mi ciudad?",
         answer:
-          "Envío gratis a ciudades principales. Para otras ciudades consulta la página de cobertura o pregúntale a la asesora. No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
+          "Envío gratis. Consulta la página de cobertura o pregúntale a la asesora. No llegamos a San Andrés, Leticia, Inírida, Mitú ni Bahía Solano.",
       },
       {
         question: "¿Cómo elijo la tarima según mi espacio?",
@@ -354,7 +354,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         ". Al elegir tu mesa manicurista, fíjate en las medidas de la tabla (están en cada ficha), en cuánto espacio tienes y en si necesitas cajones para limas y herramientas. El precio de cada mesa de manicura está en su ficha.",
       ],
       [
-        "Cada mesa se hace en nuestros talleres de Cali y Bogotá, con envío gratis a ciudades principales y garantía de 1 año. Para completar el puesto, mira también el ",
+        "Somos fabricantes a nivel nacional, con envío gratis y garantía de 1 año. Para completar el puesto, mira también el ",
         { text: "esmaltero de madera", href: "/esmalteros" },
         ", las ",
         { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
@@ -379,14 +379,14 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       },
       {
         question: "¿Qué garantía y envío tiene la mesa de uñas?",
-        answer: "1 año de garantía. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
+        answer: "1 año de garantía. Envío gratis; para saber si llegamos a tu ciudad consulta la página de cobertura.",
       },
     ],
   },
   "auxiliares-de-peluqueria": {
     title: "Auxiliar de peluquería y barbería | Envío gratis | Magilus",
     description:
-      "Auxiliar de peluquería y auxiliar de barbería: carro auxiliar para barbería y escalerillas hechos en Cali y Bogotá. Envío gratis a ciudades principales.",
+      "Auxiliar de peluquería y auxiliar de barbería: carro auxiliar para barbería y escalerillas hechos en Cali y Bogotá. Envío gratis.",
     h1: "Auxiliar de peluquería y barbería",
     // Sin materiales, cajones, ruedas ni medidas: no se pudieron confirmar en las fichas (tarjeta lkmqvtb7).
     paragraphs: [
@@ -394,10 +394,10 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de muebles auxiliares para salones de belleza, barberías y spas. Un auxiliar de peluquería es el mueble que pones junto a tu puesto para tener a la mano las tijeras, las máquinas, los cepillos, los peines y los productos mientras atiendes. Así no te levantas a buscar nada y tu espacio se ve ordenado y profesional.",
       ],
       [
-        "Si buscas un auxiliar de barbería, mira nuestros modelos de carrito auxiliar para organizar las máquinas de corte y los productos de barba junto a la silla. También tenemos escalerilla y escaleras de uno o dos pasos para que tu clienta suba cómoda a la camilla. Antes de escoger, mira en cada ficha los materiales y las medidas de cada modelo. Cada mueble se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Si buscas un auxiliar de barbería, mira nuestros modelos de carrito auxiliar para organizar las máquinas de corte y los productos de barba junto a la silla. También tenemos escalerilla y escaleras de uno o dos pasos para que tu clienta suba cómoda a la camilla. Antes de escoger, mira en cada ficha los materiales y las medidas de cada modelo. Somos fabricantes a nivel nacional y cada mueble tiene garantía de 1 año.",
       ],
       [
-        "Envío gratis a ciudades principales; para otras ciudades consulta la página de ",
+        "Envío gratis; para saber si llegamos a tu ciudad consulta la página de ",
         { text: "cobertura", href: "/cobertura" },
         ". Para completar tu barbería, mira también las ",
         { text: "sillas de barbería", href: "/sillas-de-barberia" },
@@ -419,7 +419,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
           [
             "Un auxiliar de barbería es el carro que va al lado de la silla para que el barbero trabaje sin levantarse. En el carro auxiliar para barbería organizas las máquinas de corte, las tijeras, los peines y los productos de barba, cada cosa en su lugar y a la mano durante el corte y el arreglo de barba. Así el puesto se ve limpio, tu cliente nota el orden y tú ahorras tiempo entre un servicio y otro. Escoge el modelo que combine con tus ",
             { text: "sillas de barbería", href: "/sillas-de-barberia" },
-            "; cada uno se fabrica en nuestros talleres de Cali y Bogotá.",
+            ". Somos fabricantes a nivel nacional.",
           ],
         ],
       },
@@ -435,7 +435,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de sillas hidráulicas para peluquerías, barberías y salones de belleza. Una silla hidráulica para peluquería te deja poner a tu cliente a la altura justa para cortar, peinar o aplicar color sin forzar la espalda, y le da a tu puesto de trabajo una imagen ordenada y profesional.",
       ],
       [
-        "La base hidráulica sube, baja y gira, así trabajas alrededor de tu cliente sin pedirle que se mueva. El tapizado es cómodo para quien se sienta y se escoge en el color que combine con tu salón. Mira nuestros modelos HIDRAU y escoge el que mejor se adapte a tu espacio; cada silla se fabrica en nuestros talleres de Cali y Bogotá. Si no sabes cuál escoger, lee la guía de ",
+        "La base hidráulica sube, baja y gira, así trabajas alrededor de tu cliente sin pedirle que se mueva. El tapizado es cómodo para quien se sienta y se escoge en el color que combine con tu salón. Mira nuestros modelos HIDRAU y escoge el que mejor se adapte a tu espacio. Somos fabricantes a nivel nacional. Si no sabes cuál escoger, lee la guía de ",
         { text: GUIA_SILLA_HIDRAULICA_LINK_TEXT, href: GUIA_SILLA_HIDRAULICA_PATH },
         ".",
       ],
@@ -463,7 +463,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de tocadores para peluquerías, barberías y salones de belleza. Un buen tocador para peluquería es el centro de cada puesto de trabajo: ahí tu cliente se mira mientras la atiendes y tú tienes a la mano los productos y las herramientas. Además, le da a tu salón una imagen ordenada y profesional.",
       ],
       [
-        "Hay varios estilos: el tocador flotante, que va fijo a la pared y deja libre el piso para limpiar y mover la silla; el tocador con espejo grande, que hace ver el salón más amplio; y el tocador camerino, pensado para maquillaje y peinados. Si buscas un tocador Hollywood con luces, escríbenos y te contamos qué modelos tenemos hoy. Cada tocador se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Hay varios estilos: el tocador flotante, que va fijo a la pared y deja libre el piso para limpiar y mover la silla; el tocador con espejo grande, que hace ver el salón más amplio; y el tocador camerino, pensado para maquillaje y peinados. Si buscas un tocador Hollywood con luces, escríbenos y te contamos qué modelos tenemos hoy. Somos fabricantes a nivel nacional y cada tocador tiene garantía de 1 año.",
       ],
       [
         "Para armar el puesto completo, combínalo con una ",
@@ -487,7 +487,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       },
       {
         question: "¿Qué garantía tiene?",
-        answer: "1 año de garantía. Cada tocador se fabrica en nuestros talleres de Cali y Bogotá.",
+        answer: "1 año de garantía. Somos fabricantes a nivel nacional.",
       },
     ],
   },
@@ -501,7 +501,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de sillas de barbería para barberías, peluquerías y salones de belleza. Una buena silla de barbero le da a tu cliente comodidad durante el corte y el arreglo de barba, y a ti te deja trabajar a la altura correcta sin forzar la espalda. Es lo primero que se ve al entrar, por eso le da a tu barbería una imagen seria y profesional.",
       ],
       [
-        "La silla de barbería hidráulica sube, baja y gira, así acomodas a cada cliente sin que se levante. Los modelos reclinables bajan el espaldar para el afeitado y el arreglo de barba, y la base firme mantiene la silla estable mientras trabajas. El tapizado es cómodo y se escoge en el color que combine con tu local. Cada silla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "La silla de barbería hidráulica sube, baja y gira, así acomodas a cada cliente sin que se levante. Los modelos reclinables bajan el espaldar para el afeitado y el arreglo de barba, y la base firme mantiene la silla estable mientras trabajas. El tapizado es cómodo y se escoge en el color que combine con tu local. Somos fabricantes a nivel nacional y cada silla tiene garantía de 1 año.",
       ],
       [
         "Si buscas más opciones para tu salón, mira también nuestras ",
@@ -529,7 +529,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       },
       {
         question: "¿Qué garantía tiene?",
-        answer: "1 año de garantía. Cada silla se fabrica en nuestros talleres de Cali y Bogotá.",
+        answer: "1 año de garantía. Somos fabricantes a nivel nacional.",
       },
     ],
   },
@@ -545,7 +545,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de muebles de recepción para peluquerías, spas, barberías y salones de belleza. Una recepción para peluquería es lo primero que ve tu cliente al entrar: ahí lo saludas, agendas sus citas y recibes el pago, y desde la puerta le muestra que tu negocio es ordenado y profesional.",
       ],
       [
-        "Un buen mueble de recepción te deja tener a la mano la agenda, el datáfono y los productos que vendes, y deja el resto del salón libre para trabajar. Cada recepción se fabrica en nuestros talleres de Cali y Bogotá, tiene garantía de 1 año y te ayudamos a escoger el color que combine con tu espacio.",
+        "Un buen mueble de recepción te deja tener a la mano la agenda, el datáfono y los productos que vendes, y deja el resto del salón libre para trabajar. Somos fabricantes a nivel nacional, cada recepción tiene garantía de 1 año y te ayudamos a escoger el color que combine con tu espacio.",
       ],
       [
         "Para completar la entrada de tu salón, mira también nuestras ",
@@ -571,7 +571,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de salas de espera para peluquerías, barberías, spas y salones de belleza. Una sala de espera para peluquería hace que tus clientes esperen su turno cómodos, sin quedarse de pie junto a los puestos de trabajo, y le da a la entrada de tu salón una imagen acogedora y profesional.",
       ],
       [
-        "Una sala bien ubicada deja libres los pasillos y ayuda a que tu clienta se sienta bien atendida desde que llega. Te ayudamos a escoger el modelo y el color del tapizado que combine con tu salón. Cada sala de espera se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Una sala bien ubicada deja libres los pasillos y ayuda a que tu clienta se sienta bien atendida desde que llega. Te ayudamos a escoger el modelo y el color del tapizado que combine con tu salón. Somos fabricantes a nivel nacional y cada sala de espera tiene garantía de 1 año.",
       ],
       [
         "Para armar la entrada completa, combínala con una ",
@@ -597,7 +597,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de vitrinas para peluquerías, barberías, spas y salones de belleza. Una vitrina para peluquería pone a la vista de tus clientes los productos que vendes, como shampoo, tratamientos, ceras o maquillaje, mientras esperan o pagan, y le da a tu salón una imagen ordenada y profesional.",
       ],
       [
-        "Ubicada cerca de la recepción o de la sala de espera, la vitrina deja que el cliente vea los productos y pregunte por ellos. Además, los mantiene limpios, en orden y fáciles de encontrar. Cada vitrina se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Ubicada cerca de la recepción o de la sala de espera, la vitrina deja que el cliente vea los productos y pregunte por ellos. Además, los mantiene limpios, en orden y fáciles de encontrar. Somos fabricantes a nivel nacional y cada vitrina tiene garantía de 1 año.",
       ],
       [
         "Para completar la entrada de tu salón, mira también nuestras ",
@@ -623,7 +623,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de sillas neumáticas para peluquerías, barberías, spas y salones de belleza. Una silla neumática para peluquería y barbería sube y baja para poner a tu cliente a la altura justa de cada servicio sin forzar la espalda, y le da a tu puesto de trabajo una imagen ordenada y profesional.",
       ],
       [
-        "Mira los modelos de esta página y escoge el que mejor se adapte a tu espacio y a los servicios que haces; te ayudamos a escoger el color del tapizado que combine con tu salón. Cada silla se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Mira los modelos de esta página y escoge el que mejor se adapte a tu espacio y a los servicios que haces; te ayudamos a escoger el color del tapizado que combine con tu salón. Somos fabricantes a nivel nacional y cada silla tiene garantía de 1 año.",
       ],
       [
         "Si buscas una silla con base hidráulica, mira las ",
@@ -647,7 +647,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de poltronas tipo spa para salones de uñas, spas y manicuristas independientes. Una poltrona spa pedicure le da a tu clienta un asiento amplio y cómodo mientras le haces el pedicure, y a ti te deja trabajar sus pies en una postura cómoda, sin forzar la espalda.",
       ],
       [
-        "Si buscas una silla para pedicure, en esta página encuentras varios modelos de poltrona: escoge el que mejor se adapte a tu espacio y al estilo de tu salón, y te ayudamos a escoger el color del tapizado. Cada poltrona se fabrica en nuestros talleres de Cali y Bogotá y tiene garantía de 1 año.",
+        "Si buscas una silla para pedicure, en esta página encuentras varios modelos de poltrona: escoge el que mejor se adapte a tu espacio y al estilo de tu salón, y te ayudamos a escoger el color del tapizado. Somos fabricantes a nivel nacional y cada poltrona tiene garantía de 1 año.",
       ],
       [
         "Para armar el puesto de pedicure completo, súbela a una ",
@@ -673,7 +673,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       },
       {
         question: "¿Tienen garantía?",
-        answer: "Sí, 1 año de garantía. Se fabrican en nuestros talleres de Cali y Bogotá.",
+        answer: "Sí, 1 año de garantía. Somos fabricantes a nivel nacional.",
       },
     ],
   },
@@ -693,7 +693,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
         "En Magilus somos fabricantes de butacos, sillas para pedicure y sillas para manicure. Una buena silla para manicurista te deja trabajar a la altura justa de las manos o los pies de tu clienta, moverte alrededor del puesto y terminar el día sin dolor de espalda.",
       ],
       [
-        "Aquí encuentras varios modelos de butacos para uñas: el butaco para manicure, para trabajar sentada junto a la mesa; la silla para pedicure, para atender frente a la poltrona, y la silla flor, que le da un toque distinto a tu salón. Te ayudamos a escoger el color del tapizado, y cada butaco se fabrica en nuestros talleres de Cali y Bogotá con garantía de 1 año.",
+        "Aquí encuentras varios modelos de butacos para uñas: el butaco para manicure, para trabajar sentada junto a la mesa; la silla para pedicure, para atender frente a la poltrona, y la silla flor, que le da un toque distinto a tu salón. Te ayudamos a escoger el color del tapizado, y como somos fabricantes a nivel nacional cada butaco tiene garantía de 1 año.",
       ],
       [
         "Para el puesto de manos, combínalo con una de nuestras ",
@@ -719,7 +719,7 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
       },
       {
         question: "¿Tienen garantía?",
-        answer: "Sí, 1 año de garantía. Se fabrican en nuestros talleres de Cali y Bogotá.",
+        answer: "Sí, 1 año de garantía. Somos fabricantes a nivel nacional.",
       },
     ],
   },

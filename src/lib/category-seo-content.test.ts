@@ -78,7 +78,7 @@ describe("textos SEO de /esmalteros", () => {
   it("sin precios escritos a mano y sin prometer envío a toda Colombia", () => {
     const all = [seo.title, seo.description, seo.descriptionWithPrice, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|descuento|toda colombia/);
-    expect(body).toContain("Enviamos gratis a ciudades principales");
+    expect(body).toContain("Enviamos gratis");
     expect(seo.faq).toHaveLength(5);
   });
 
@@ -139,7 +139,7 @@ describe("textos SEO de /lavacabezas-fibra-de-vidrio", () => {
 
   it("descripción de máximo 155 caracteres con material, color y las sedes", () => {
     expect(seo.description.length).toBeLessThanOrEqual(155);
-    for (const word of ["fibra de vidrio", "color", "Cali y Bogotá", "ciudades principales"]) {
+    for (const word of ["fibra de vidrio", "color", "Cali y Bogotá"]) {
       expect(seo.description).toContain(word);
     }
   });
@@ -162,11 +162,11 @@ describe("textos SEO de /lavacabezas-fibra-de-vidrio", () => {
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });
 
-  it("sin precios ni descuentos; el envío gratis solo a ciudades principales", () => {
+  it("sin precios ni descuentos; el envío gratis sin límite de zona", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|precio|descuento|toda colombia/);
     for (const text of [seo.description, body]) {
-      const frase = "envío gratis a ciudades principales";
+      const frase = "envío gratis";
       for (const m of text.matchAll(/envío gratis/gi)) {
         expect(text.slice(m.index, m.index + frase.length).toLowerCase()).toBe(frase);
       }
@@ -242,13 +242,13 @@ describe("textos SEO de /camilla", () => {
     }
   });
 
-  it("texto de 200 a 300 palabras por tipo, con fábrica en Cali y Bogotá, las búsquedas, los enlaces y el cierre", () => {
+  it("texto de 200 a 300 palabras por tipo, con fabricantes a nivel nacional, las búsquedas, los enlaces y el cierre", () => {
     const words = body.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(200);
     expect(words).toBeLessThanOrEqual(300);
     for (const word of [
       "fábrica de camillas de madera para spa",
-      "Cali y Bogotá",
+      "fabricantes a nivel nacional",
       ...types,
       "camilla 3 cuerpos",
       "camilla fija de madera",
@@ -415,7 +415,7 @@ describe("textos SEO de /tarimas-pedicure", () => {
     const all = [seo.title, seo.description, seo.h1, body, seo.altSuffix].join(" ").toLowerCase();
     expect(all).not.toMatch(/\$|descuento/);
     expect(all).not.toContain("toda colombia");
-    expect(body).toContain("Enviamos gratis a ciudades principales");
+    expect(body).toContain("Enviamos gratis");
   });
 
   it("preguntas frecuentes con los lugares sin cobertura", () => {
@@ -573,7 +573,7 @@ describe("textos SEO de /auxiliares-de-peluqueria", () => {
     for (const word of ["auxiliar de barbería", "auxiliar de peluquería", "carrito auxiliar", "escalerilla"]) {
       expect(body.toLowerCase()).toContain(word);
     }
-    expect(body.toLowerCase()).toContain("envío gratis a ciudades principales");
+    expect(body.toLowerCase()).toContain("envío gratis");
     expect(hrefs).toEqual(["/cobertura", "/sillas-de-barberia", "/tocadores-camerino", "/camilla", "/combo-de-camillas"]);
     expect(body.endsWith("Escríbenos por WhatsApp y te asesoramos.")).toBe(true);
   });

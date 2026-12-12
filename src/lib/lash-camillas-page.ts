@@ -39,7 +39,7 @@ export const LASH_CAMILLAS_SEO: CategorySeoContent = {
       " es nuestro modelo pensado para quienes se dedican a las pestañas. Entre nuestras camillas para pestañas también está la camilla hidráulica, que sube y baja para que trabajes a tu altura, y combos que traen camilla, silla auxiliar y carrito. Entre una y otra cambian la forma, la altura y las piezas. Mira las fotos, las medidas y el precio en cada ficha; el color y el tapizado los eliges con la asesora al cotizar.",
     ],
     [
-      "Cada camilla se hace en nuestros talleres de Cali y Bogotá, con garantía de 1 año y envío gratis a ciudades principales. Compara con todas nuestras ",
+      "Somos fabricantes a nivel nacional, con garantía de 1 año y envío gratis. Compara con todas nuestras ",
       { text: "camillas", href: "/camilla" },
       " y con cada ",
       { text: "combo de camillas", href: "/combo-de-camillas" },
@@ -59,7 +59,7 @@ export const LASH_CAMILLAS_SEO: CategorySeoContent = {
     {
       question: "¿Qué garantía tiene y hacen envíos?",
       answer:
-        "1 año de garantía; la camilla hidráulica tiene además 5 años en el sistema hidráulico. Envío gratis a ciudades principales; para otras ciudades consulta la página de cobertura.",
+        "1 año de garantía; la camilla hidráulica tiene además 5 años en el sistema hidráulico. Envío gratis; para saber si llegamos a tu ciudad consulta la página de cobertura.",
     },
   ],
 };

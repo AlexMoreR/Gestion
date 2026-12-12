@@ -110,7 +110,7 @@ describe("quotePaymentTermsText", () => {
   it("sin combo: anticipo 50/50 y envio gratis, sin contraentrega", () => {
     const text = quotePaymentTermsText(false);
     expect(text).toContain("50 %");
-    expect(text).toContain("ciudades principales");
+    expect(text).toContain("gratis");
     expect(text).not.toContain("contraentrega");
   });
   it("con Combo Camillas: agrega contraentrega", () => {
@@ -160,7 +160,7 @@ describe("pagoTotalIncompleto", () => {
     expect(pagoTotalIncompleto({ paymentMethod: "CONTRAENTREGA", total: 600_000, pagado: 0 })).toBeNull();
   });
   it("etiquetas larga y corta", () => {
-    expect(PAYMENT_METHOD_LABEL.PAGO_TOTAL).toBe("Pago total (100 % por adelantado; envío gratis en ciudades principales)");
+    expect(PAYMENT_METHOD_LABEL.PAGO_TOTAL).toBe("Pago total (100 % por adelantado; envío gratis)");
     expect(PAYMENT_METHOD_SHORT_LABEL.PAGO_TOTAL).toBe("Pago total");
   });
 });

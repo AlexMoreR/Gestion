@@ -60,7 +60,7 @@ export function getLegalDoc(slug: string, brandName: string): LegalDoc | null {
         {
           heading: "4. Con quién los compartimos",
           body: [
-            "No vendemos tus datos. Solo los compartimos con las transportadoras y aliados estrictamente necesarios para entregar tu pedido y cumplir con nuestras obligaciones.",
+            "No vendemos tus datos. Solo los compartimos con las transportadoras y terceros estrictamente necesarios para entregar tu pedido y cumplir con nuestras obligaciones.",
           ],
         },
         {

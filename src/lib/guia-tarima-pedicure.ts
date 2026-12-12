@@ -62,7 +62,7 @@ export const GUIA_TARIMA_PEDICURE = {
           "Una tarima de madera bien armada se siente firme: no se mueve cuando la clienta sube o baja, y aguanta el trabajo de todos los días. En pedicure hay agua, cremas y productos, así que el acabado tiene que estar bien sellado y el tapizado del asiento debe limpiarse fácil.",
         ],
         [
-          "Escoge un color que combine con tu salón. Los tonos claros se ven limpios y amplios; los oscuros disimulan mejor las manchas. En Magilus fabricamos cada tarima en nuestros talleres de Cali y Bogotá, y el color lo eliges con la asesora al cotizar.",
+          "Escoge un color que combine con tu salón. Los tonos claros se ven limpios y amplios; los oscuros disimulan mejor las manchas. En Magilus somos fabricantes a nivel nacional y el color lo eliges con la asesora al cotizar.",
         ],
       ],
     },

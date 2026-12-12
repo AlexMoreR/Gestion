@@ -10,8 +10,8 @@ export const SALE_PAYMENT_METHODS = ["ANTICIPO_50_50", "PAGO_TOTAL", "CONTRAENTR
 export type SalePaymentMethod = (typeof SALE_PAYMENT_METHODS)[number];
 
 export const PAYMENT_METHOD_LABEL: Readonly<Record<SalePaymentMethod, string>> = {
-  ANTICIPO_50_50: "50 % anticipo + 50 % al terminar (envío gratis en ciudades principales)",
-  PAGO_TOTAL: "Pago total (100 % por adelantado; envío gratis en ciudades principales)",
+  ANTICIPO_50_50: "50 % anticipo + 50 % al terminar (envío gratis)",
+  PAGO_TOTAL: "Pago total (100 % por adelantado; envío gratis)",
   CONTRAENTREGA: "Contraentrega (solo combo de camilla; el envío se cobra)",
 };
 
@@ -125,7 +125,7 @@ export function isCamillaComboProduct(product: ComboCheckProduct): boolean {
 
 // Texto "Forma de pago" de la cotizacion; contraentrega solo con el Combo Camillas (misma regla de contraentregaComboWarning).
 export function quotePaymentTermsText(hasCamillaCombo: boolean): string {
-  const base = "50 % de anticipo para fabricar y 50 % al despachar. Envío gratis a ciudades principales.";
+  const base = "50 % de anticipo para fabricar y 50 % al despachar. Envío gratis.";
   return hasCamillaCombo ? `${base} O contraentrega pagando el envío.` : base;
 }
 

@@ -56,7 +56,7 @@ export const SPA_UNAS_SEO: CategorySeoContent = {
       " de madera o de pared para tener los colores a la vista.",
     ],
     [
-      "Cada mueble se hace en nuestros talleres de Cali y Bogotá, así que te ayudamos a escoger el modelo, el color y el tapizado que combinen con tu salón. Antes de comprar, revisa las medidas en la ficha de cada producto y compáralas con el espacio que tienes; si falta una medida, pídesela a la asesora. El precio de cada modelo está en su ficha.",
+      "Somos fabricantes a nivel nacional, así que te ayudamos a escoger el modelo, el color y el tapizado que combinen con tu salón. Antes de comprar, revisa las medidas en la ficha de cada producto y compáralas con el espacio que tienes; si falta una medida, pídesela a la asesora. El precio de cada modelo está en su ficha.",
     ],
     [
       "Abajo ves algunos modelos de cada línea; entra a cada categoría para ver todos. Escríbenos por WhatsApp, cuéntanos cómo es tu spa de uñas y una asesora te ayuda a elegir.",

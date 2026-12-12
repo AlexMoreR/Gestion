@@ -25,7 +25,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Camilla fija de madera con cajones, hecha por Magilus en Cali y Bogotá para spa, masajes y estética. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     h1: "Camilla fija de madera con cajones para masajes",
     paragraph: [
-      "En Magilus fabricamos esta camilla fija de madera con cajones en nuestros talleres de Cali y Bogotá, pensada para spas, cabinas de masaje, centros de estética y profesionales independientes. Es una camilla de madera firme y estable: como no se pliega, se queda en su lugar sesión tras sesión y le da a tu cabina una imagen sólida y profesional. Como camilla fija para masajes, te deja trabajar con comodidad en masajes relajantes, tratamientos faciales y corporales, depilación o limpieza facial. Y por ser una camilla con cajones, tienes a la mano toallas, aceites, cremas y herramientas sin necesidad de un mueble extra, algo que se agradece en las cabinas pequeñas. Abajo encuentras las fotos y las medidas. Si quieres comparar con otros modelos, mira todas nuestras ",
+      "En Magilus fabricamos esta camilla fija de madera con cajones, pensada para spas, cabinas de masaje, centros de estética y profesionales independientes. Es una camilla de madera firme y estable: como no se pliega, se queda en su lugar sesión tras sesión y le da a tu cabina una imagen sólida y profesional. Como camilla fija para masajes, te deja trabajar con comodidad en masajes relajantes, tratamientos faciales y corporales, depilación o limpieza facial. Y por ser una camilla con cajones, tienes a la mano toallas, aceites, cremas y herramientas sin necesidad de un mueble extra, algo que se agradece en las cabinas pequeñas. Abajo encuentras las fotos y las medidas. Si quieres comparar con otros modelos, mira todas nuestras ",
       { text: "camillas para spa y masaje", href: "/camilla" },
       ". Escríbenos por WhatsApp y te asesoramos para escoger la camilla ideal para tu trabajo.",
     ],
@@ -37,7 +37,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Camilla para spa en madera, hecha por Magilus en Cali y Bogotá para masajes, faciales y estética. Mira fotos y medidas y cotiza por WhatsApp.",
     h1: "Camilla para spa en madera",
     paragraph: [
-      "En Magilus hacemos esta camilla para spa en madera en nuestros talleres de Cali y Bogotá, pensada para spas, cabinas de masaje, centros de estética y profesionales independientes. Es una camilla de madera que le da a tu cabina un aspecto cálido y natural, ideal si buscas un espacio que transmita calma desde que tu clienta entra. Como camilla para masajes, te acompaña en masajes relajantes, tratamientos faciales y corporales, limpieza facial y depilación, para que trabajes con comodidad en cada sesión. Mira las fotos y las medidas en esta página y compárala con las demás ",
+      "En Magilus hacemos esta camilla para spa en madera, pensada para spas, cabinas de masaje, centros de estética y profesionales independientes. Es una camilla de madera que le da a tu cabina un aspecto cálido y natural, ideal si buscas un espacio que transmita calma desde que tu clienta entra. Como camilla para masajes, te acompaña en masajes relajantes, tratamientos faciales y corporales, limpieza facial y depilación, para que trabajes con comodidad en cada sesión. Mira las fotos y las medidas en esta página y compárala con las demás ",
       { text: "camillas para spa y masaje", href: "/camilla" },
       ". Si prefieres ajustar la altura según el tratamiento, mira también la ",
       { text: "camilla hidráulica", href: "/camilla/camilla-hidraulica-cav16" },
@@ -67,7 +67,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
     h1: "Camilla curva lashista",
     imageAlt: "Camilla curva lashista para pestañas CAV14",
     paragraph: [
-      "La camilla curva de Magilus está pensada para lashistas y cabinas de extensiones de pestañas, lifting y diseño de cejas. Su forma curva acompaña el cuerpo de tu clienta, que se queda recostada y relajada durante toda la sesión, mientras tú trabajas cómoda desde la cabecera, cerca de sus ojos y sin forzar la espalda. Es una camilla curva para pestañas de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Como camilla lashista, le da a tu espacio una imagen profesional desde el primer día, tanto si estás montando tu primer puesto como si quieres renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con las demás ",
+      "La camilla curva de Magilus está pensada para lashistas y cabinas de extensiones de pestañas, lifting y diseño de cejas. Su forma curva acompaña el cuerpo de tu clienta, que se queda recostada y relajada durante toda la sesión, mientras tú trabajas cómoda desde la cabecera, cerca de sus ojos y sin forzar la espalda. Es una camilla curva para pestañas de fábrica: somos fabricantes a nivel nacional y te ayudamos a escoger el color que combine con tu estudio. Como camilla lashista, le da a tu espacio una imagen profesional desde el primer día, tanto si estás montando tu primer puesto como si quieres renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con las demás ",
       { text: "camillas para spa y masaje", href: "/camilla" },
       ", o mira todas nuestras ",
       { text: LASH_CAMILLAS_LINK_TEXT, href: LASH_CAMILLAS_PATH },
@@ -84,7 +84,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
     description:
       "Mesa para manicure con doble esmaltero, hecha por Magilus en Cali y Bogotá: tu mesa manicurista. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     paragraph: [
-      "La mesa de manicura con doble esmaltero de Magilus está pensada para salones de uñas, spas y manicuristas que quieren trabajar con todo a la mano. Sus dos esmalteros dejan los esmaltes a la vista y ordenados por color, así tu clienta escoge rápido y tú no pierdes tiempo buscando entre cajas. Es una mesa manicura de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu salón. Si buscas una mesa manicurista o una mesa para manicure que se vea profesional desde el primer día, esta mesa para uñas sirve tanto para montar tu primer puesto como para renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
+      "La mesa de manicura con doble esmaltero de Magilus está pensada para salones de uñas, spas y manicuristas que quieren trabajar con todo a la mano. Sus dos esmalteros dejan los esmaltes a la vista y ordenados por color, así tu clienta escoge rápido y tú no pierdes tiempo buscando entre cajas. Es una mesa manicura de fábrica: somos fabricantes a nivel nacional y te ayudamos a escoger el color que combine con tu salón. Si buscas una mesa manicurista o una mesa para manicure que se vea profesional desde el primer día, esta mesa para uñas sirve tanto para montar tu primer puesto como para renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
       { text: "mesas de manicura", href: "/mesa-manicura" },
       ". Si quieres más espacio para tu colección de colores, combínala con uno de nuestros ",
       { text: "esmalteros", href: "/esmalteros" },
@@ -99,7 +99,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Mesa de manicura sencilla, hecha por Magilus en Cali y Bogotá para manicuristas y salones de uñas. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     h1: "Mesa de manicura sencilla",
     paragraph: [
-      "La mesa de manicura sencilla de Magilus es ideal para empezar o para espacios pequeños: te da un puesto de trabajo cómodo y ordenado sin ocupar mucho lugar en tu salón. Es una mesa para uñas de fábrica, hecha en nuestros talleres de Cali y Bogotá para manicuristas independientes, salones de uñas y spas que quieren atender con buena imagen desde el primer día. Como mesa manicura de diseño sencillo, se acomoda fácil en un local, en una habitación o en un rincón de tu casa, y te ayudamos a escoger el color que combine con tu espacio. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
+      "La mesa de manicura sencilla de Magilus es ideal para empezar o para espacios pequeños: te da un puesto de trabajo cómodo y ordenado sin ocupar mucho lugar en tu salón. Es una mesa para uñas de fábrica, hecha por fabricantes a nivel nacional para manicuristas independientes, salones de uñas y spas que quieren atender con buena imagen desde el primer día. Como mesa manicura de diseño sencillo, se acomoda fácil en un local, en una habitación o en un rincón de tu casa, y te ayudamos a escoger el color que combine con tu espacio. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
       { text: "mesas de manicura", href: "/mesa-manicura" },
       "; si quieres tener tus colores a la vista y bien ordenados, combínala con uno de nuestros ",
       { text: "esmalteros", href: "/esmalteros" },
@@ -113,7 +113,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Mesa de manicura con tres cajones y esmaltera, hecha por Magilus en Cali y Bogotá para salones de uñas. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     h1: "Mesa de manicura con tres cajones y esmaltera",
     paragraph: [
-      "La mesa de manicura con tres cajones y esmaltera de Magilus está pensada para manicuristas, salones de uñas y spas que quieren trabajar con todo a la mano. En sus cajones guardas limas, cutícula, algodón y herramientas, y en la esmaltera dejas tus colores a la vista para que tu clienta escoja rápido. Es una mesa manicura de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu salón. Si buscas una mesa para uñas ordenada y con buena imagen, este modelo sirve tanto para montar tu primer puesto como para renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
+      "La mesa de manicura con tres cajones y esmaltera de Magilus está pensada para manicuristas, salones de uñas y spas que quieren trabajar con todo a la mano. En sus cajones guardas limas, cutícula, algodón y herramientas, y en la esmaltera dejas tus colores a la vista para que tu clienta escoja rápido. Es una mesa manicura de fábrica: somos fabricantes a nivel nacional y te ayudamos a escoger el color que combine con tu salón. Si buscas una mesa para uñas ordenada y con buena imagen, este modelo sirve tanto para montar tu primer puesto como para renovar el que ya tienes. Mira las fotos y las medidas en esta página y compárala con los demás modelos de nuestras ",
       { text: "mesas de manicura", href: "/mesa-manicura" },
       "; si tu colección de colores crece, combínala con uno de nuestros ",
       { text: "esmalteros", href: "/esmalteros" },
@@ -126,7 +126,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Tarima para pedicure de 1 puesto con brazos y puf, hecha por Magilus en Cali y Bogotá. Mira fotos, medidas y precio y cotiza por WhatsApp.",
     h1: "Tarima para pedicure de 1 puesto con puf",
     paragraph: [
-      "La tarima para pedicure de 1 puesto de Magilus está pensada para salones de uñas, spas y pedicuristas que quieren ofrecer un servicio cómodo y con buena imagen. Tu clienta se sienta en un puesto con brazos, bien apoyada y relajada mientras le atienden los pies, y la pedicurista trabaja sentada en el puf, a la altura de los pies, sin forzar la espalda. Es una tarima de pedicure de fábrica: la hacemos en nuestros talleres de Cali y Bogotá y tú escoges el color que combine con tu salón. Mira las fotos y las medidas en esta página y compárala con las demás ",
+      "La tarima para pedicure de 1 puesto de Magilus está pensada para salones de uñas, spas y pedicuristas que quieren ofrecer un servicio cómodo y con buena imagen. Tu clienta se sienta en un puesto con brazos, bien apoyada y relajada mientras le atienden los pies, y la pedicurista trabaja sentada en el puf, a la altura de los pies, sin forzar la espalda. Es una tarima de pedicure de fábrica: somos fabricantes a nivel nacional y tú escoges el color que combine con tu salón. Mira las fotos y las medidas en esta página y compárala con las demás ",
       { text: "tarimas para pedicure", href: "/tarimas-pedicure" },
       "; si necesitas más asientos para tu equipo, revisa también nuestros ",
       { text: "butacos mani y pedy", href: "/butacos-mani-y-pedy" },
@@ -186,7 +186,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Combo camilla con sus piezas del mismo color, hecho por Magilus en Cali y Bogotá para spa, estética y pestañas. Mira fotos y cotiza por WhatsApp.",
     h1: "Combo camilla para spa, estética y pestañas",
     paragraph: [
-      "Con este combo camilla de Magilus montas tu cabina de una sola vez: la camilla y sus piezas auxiliares llegan del mismo color y acabado, para que tu espacio se vea ordenado y profesional desde el primer día. Es un combo de camilla para spas, centros de estética, cabinas de masaje y lashistas que quieren empezar a trabajar sin buscar cada mueble por separado. Lo fabricamos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Mira las fotos y los detalles en esta página y compáralo con los demás ",
+      "Con este combo camilla de Magilus montas tu cabina de una sola vez: la camilla y sus piezas auxiliares llegan del mismo color y acabado, para que tu espacio se vea ordenado y profesional desde el primer día. Es un combo de camilla para spas, centros de estética, cabinas de masaje y lashistas que quieren empezar a trabajar sin buscar cada mueble por separado. Somos fabricantes a nivel nacional y te ayudamos a escoger el color que combine con tu estudio. Mira las fotos y los detalles en esta página y compáralo con los demás ",
       { text: "combos de camillas", href: "/combo-de-camillas" },
       ". Escríbenos por WhatsApp y una asesora te explica qué trae y te ayuda a elegir.",
     ],
@@ -197,7 +197,7 @@ const PRODUCT_SEO_CONTENT: Record<string, ProductSeoContent> = {
       "Combo de camilla curva y silla neumática, hecho por Magilus en Cali y Bogotá para lashistas y cabinas de estética. Mira fotos y cotiza por WhatsApp.",
     h1: "Combo camilla curva y silla neumática",
     paragraph: [
-      "Este combo de Magilus junta una camilla curva y una silla neumática, la pareja que necesita una lashista para trabajar cómoda. En la camilla curva tu clienta se queda recostada y relajada durante toda la sesión de extensiones de pestañas, lifting o diseño de cejas, y con la silla neumática ajustas tu altura para quedar cerca de sus ojos sin forzar la espalda. Los fabricamos en nuestros talleres de Cali y Bogotá y te ayudamos a escoger el color que combine con tu estudio. Mira las fotos en esta página y compáralo con los demás ",
+      "Este combo de Magilus junta una camilla curva y una silla neumática, la pareja que necesita una lashista para trabajar cómoda. En la camilla curva tu clienta se queda recostada y relajada durante toda la sesión de extensiones de pestañas, lifting o diseño de cejas, y con la silla neumática ajustas tu altura para quedar cerca de sus ojos sin forzar la espalda. Somos fabricantes a nivel nacional y te ayudamos a escoger el color que combine con tu estudio. Mira las fotos en esta página y compáralo con los demás ",
       { text: "combos de camillas", href: "/combo-de-camillas" },
       ". Escríbenos por WhatsApp y una asesora te ayuda a elegir.",
     ],
