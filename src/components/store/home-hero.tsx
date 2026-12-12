@@ -22,8 +22,8 @@ type HomeHeroProps = {
 export function HomeHero({ heading, whatsAppHref, heroProduct, categoryCards, featuredProducts }: HomeHeroProps) {
   return (
     <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen">
-      <Card className="relative overflow-hidden rounded-none border-0 bg-white p-0 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.18)]">
-        <div className="mx-auto max-w-6xl px-4 md:px-6">
+      <Card className="relative w-full min-w-0 overflow-hidden rounded-none border-0 bg-white p-0 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.18)]">
+        <div className="mx-auto w-full min-w-0 max-w-6xl px-4 md:px-6">
           <div className="relative py-4 text-slate-900 md:py-8">
             <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1.02fr)_minmax(300px,0.98fr)] md:gap-8">
               <div className="min-w-0 space-y-3 text-center md:space-y-4 md:text-left">
