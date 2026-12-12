@@ -378,10 +378,26 @@ const CATEGORY_SEO_CONTENT: Record<string, CategorySeoPage> = {
           "Algunos modelos sí, como la mesa de manicura con doble esmaltero. En la ficha de cada mesa ves si lo trae.",
       },
       {
-        question: "¿Qué garantía y envío tiene la mesa de uñas?",
-        answer: "1 año de garantía. Envío gratis; para saber si llegamos a tu ciudad consulta la página de cobertura.",
+        question: "¿La mesa de manicura tiene envío gratis y garantía?",
+        answer: "Envío gratis y 1 año de garantía. Para saber si llegamos a tu ciudad consulta la página de cobertura.",
+      },
+      {
+        question: "¿La mesa de manicura viene con o sin vidrio?",
+        answer:
+          "Depende del modelo. En la ficha de cada mesa manicura ves cómo es su superficie; si tienes dudas, pregúntale a la asesora por WhatsApp antes de comprar.",
+      },
+      {
+        question: "¿Cuántos cajones tiene la mesa manicurista?",
+        answer:
+          "Varía según el modelo: la mesa de manicura con tres cajones y esmaltera guarda limas y herramientas, y otros modelos traen menos. En cada ficha ves los cajones que trae.",
+      },
+      {
+        question: "¿De qué material es y cómo se arma la mesa para manicure?",
+        answer:
+          "Fabricamos nuestras mesas de manicura en madera. Los materiales y el armado de cada modelo los confirma la asesora por WhatsApp, y ahí mismo haces el pedido.",
       },
     ],
+    faqJsonLd: true,
   },
   "auxiliares-de-peluqueria": {
     title: "Auxiliar de peluquería y barbería | Envío gratis | Magilus",
