@@ -32,11 +32,12 @@ los campos necesarios, cada uno con su etiqueta corta. Nada de párrafos ni desc
   que explican, textos de ayuda bajo un título, campo o interruptor, y avisos que cuentan cómo funciona algo.
 - **Sí se queda:** título, botones con verbo, interruptores, campos con
   etiqueta corta y los **datos** (nombres, cifras, estados, fechas, el texto del mensaje que se enviará a una clienta).
-- Estado vacío: máximo 3 o 4 palabras («Aún no hay ventas»).
+- Estado vacío: máximo 3 o 4 palabras («Aún no hay datos»).
 - Los errores cortos de validación no son texto explicativo.
 - Si algo necesita explicación, se rediseña la pantalla o se quita; no se explica en pantalla.
 - La regla es para las pantallas de la aplicación (`/admin` y paneles). **No** aplica al contenido público para Google
   de magilus.com (guías, fichas, bloques SEO, preguntas frecuentes).
+- Títulos de 1 a 4 palabras. Botones con verbo: «Guardar», «Registrar abono», «Pasar a venta».
 - Español sencillo, sin siglas internas que la asesora no conoce.
 
 ## 4. Un botón principal, abajo y fácil de tocar
