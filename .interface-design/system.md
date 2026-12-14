@@ -7,7 +7,7 @@ Esta guía guarda decisiones de diseño para mantener la aplicación consistente
 - Usar los componentes existentes tipo shadcn de `src/components/ui` antes de crear controles propios.
 - No inventar diseños nuevos si ya existe un patrón en la aplicación.
 - Mantener las pantallas administrativas compactas, claras y pensadas para trabajo diario.
-- **Cero texto explicativo en pantallas** (regla de Alexander, 13-dic-2026): solo título, botones, interruptores y campos con etiqueta corta. Pantalla con párrafos, descripciones o ayudas = diseño rechazado. Ver `docs/diseno.md` sección 3.
+- Las cinco reglas fijas de diseño (celular a 390 px primero, solo shadcn y colores del tema, cero texto explicativo, un solo botón principal, abrir la pantalla de verdad antes de aprobar) están escritas una sola vez en `docs/diseno.md`; esta guía no las repite.
 - No usar textos de ejemplo visibles cuando un placeholder directo resuelve mejor el campo.
 
 ## Español visible
@@ -15,7 +15,7 @@ Esta guía guarda decisiones de diseño para mantener la aplicación consistente
 - Todo texto visible debe ir en español correcto, con tildes y ñ cuando correspondan.
 - Usar `año`, nunca `anio`.
 - Usar `inválido`, `límite`, `todavía`, `reparación`, `órdenes`, `línea`, `ítem`.
-- Revisar mensajes de error, placeholders, botones, labels y textos de ayuda antes de cerrar un cambio.
+- Revisar mensajes de error, placeholders, botones y labels antes de cerrar un cambio.
 
 ## Formularios
 

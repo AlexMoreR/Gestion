@@ -1,50 +1,48 @@
 # Guía de diseño de Gestión
 
-Regla fija (pedido de Alexander, 9-dic-2026): **toda pantalla nueva o cambiada** de Gestión — el panel
-`/admin` y las páginas públicas de magilus.com — sigue esta guía y se entrega con una **captura a 375 px**.
-Alexander y las asesoras usan Gestión desde el celular.
+Guía de las pantallas de Gestión: el panel `/admin` y las páginas públicas de magilus.com. Alexander y las asesoras
+usan Gestión desde el celular.
 
-**No se agregan librerías nuevas** (nada de otra librería de avisos, otro kit de componentes ni CSS suelto): todo sale de
-`src/components/ui/` (shadcn/ui + Tailwind) y de `react-toastify`, que ya están en el repo.
+## Las cinco reglas fijas
+
+Reglas de Alexander (13-dic-2026). Están escritas **una sola vez**, aquí, con el mismo texto en `docs/diseno.md` de
+Gestión y de AgenteLite. Las leen el constructor, el revisor de diseño y el de experiencia de la fábrica, y los revisores
+del Coordinador. Aplican a **toda pantalla nueva o cambiada**.
+
+1. **Primero el celular.** Se diseña y se revisa a **390 px** de ancho y después en computador (**1280 px**). Sin prefijo
+   = celular; `sm:`, `md:`, `lg:` agrandan. Nada se mueve de lado ni se corta (`truncate` o `break-words` en nombres
+   largos). Botones de al menos 44 px de alto. Una columna en el celular; más columnas desde `md:`.
+2. **Solo lo que ya existe.** Componentes shadcn que ya están en `src/components/ui/` y Tailwind con los colores del
+   tema (`bg-card`, `text-muted-foreground`, `bg-primary`, `text-destructive`…). Sin librerías nuevas, sin CSS suelto, sin
+   estilos en línea y sin colores escritos a mano.
+3. **Cero texto explicativo.** Solo título, botones, interruptores y los campos necesarios con etiqueta corta.
+   - **Pantalla con texto explicativo = diseño RECHAZADO.** Cuenta como explicativo: párrafos, descripciones, subtítulos
+     que explican, textos de ayuda bajo un título, campo o interruptor (de una línea también), y avisos que cuentan cómo
+     funciona algo.
+   - **Sí se queda:** título (1 a 4 palabras), botones con verbo, interruptores, campos con etiqueta corta, los **datos**
+     (nombres, cifras, estados, fechas, el texto del mensaje que se enviará a una clienta) y los errores cortos de validación.
+   - Estado vacío: máximo 3 o 4 palabras («Aún no hay datos»).
+   - Si algo necesita explicación, se rediseña la pantalla o se quita; no se explica en pantalla.
+   - Es una regla de las pantallas de la aplicación. **No** aplica al contenido público para Google de magilus.com (guías,
+     fichas, bloques SEO, preguntas frecuentes).
+   - Español sencillo, sin siglas internas que la asesora no conoce.
+4. **Un solo botón principal por pantalla** (variante `default`). Lo demás es `outline`, `ghost` o va en el menú `⋯`
+   (`dropdown-menu`).
+5. **Abrir la pantalla de verdad antes de aprobar.** Con captura a 390 y a 1280 px y comprobación de que no hay scroll
+   horizontal ni texto cortado. Si la pantalla pide sesión o base de datos: la app local, o una maqueta con **datos
+   inventados** y el **mismo componente real**; nunca datos de clientes reales ni contraseñas reales. La maqueta no se
+   deja en el repo. Si no se puede abrir, no se aprueba.
+
+**Quién revisa.** Dos revisores separados, **diseño** y **experiencia**, contestan APRUEBA o DEVUELVE con motivos.
+Antes de cada revisión leen «Decisiones de Magilus» del cerebro; si no pueden leerlas, no aprueban. Un DEVUELVE vuelve al
+constructor (mismo PR), corrige y se revisa otra vez. Sin los dos APRUEBA no se une; tras tres devoluciones pasa a
+«Necesita humano» con el motivo.
 
 ---
 
-## 1. Primero el celular (375 px)
+## Cómo se hace: botón principal, abajo y fácil de tocar
 
-- Se diseña a **375 px de ancho** y después se agranda con `sm:`, `md:`, `lg:`. Sin prefijo = celular.
-- A 375 px **nada se mueve de lado**: nada de anchos fijos (`w-[600px]`), tablas anchas sueltas ni textos
-  sin cortar (`truncate` o `break-words` en nombres largos).
-- Una sola columna en el celular; las columnas aparecen desde `md:`.
-
-## 2. Componentes de Gestión (shadcn/ui + Tailwind)
-
-Solo se usan los que ya existen en `src/components/ui/`: `button`, `card`, `badge`, `skeleton`, `table`,
-`data-table`, `sheet`, `dialog`, `input`, `select`, `textarea`, `tabs`, `dropdown-menu`, `money-input`,
-`date-picker`, `tooltip`. Colores del tema (`bg-card`, `text-muted-foreground`, `bg-primary`,
-`text-destructive`…), nunca colores escritos a mano si ya hay uno del tema.
-
-## 3. Cero texto explicativo (regla dura)
-
-Regla de Alexander (13-dic-2026): **cero texto explicativo en las pantallas.** Solo título, botones, interruptores y
-los campos necesarios, cada uno con su etiqueta corta. Nada de párrafos ni descripciones.
-
-- **Pantalla con texto explicativo = diseño RECHAZADO.** Cuenta como explicativo: párrafos, descripciones, subtítulos
-  que explican, textos de ayuda bajo un título, campo o interruptor, y avisos que cuentan cómo funciona algo.
-- **Sí se queda:** título, botones con verbo, interruptores, campos con
-  etiqueta corta y los **datos** (nombres, cifras, estados, fechas, el texto del mensaje que se enviará a una clienta).
-- Estado vacío: máximo 3 o 4 palabras («Aún no hay datos»).
-- Los errores cortos de validación no son texto explicativo.
-- Si algo necesita explicación, se rediseña la pantalla o se quita; no se explica en pantalla.
-- La regla es para las pantallas de la aplicación (`/admin` y paneles). **No** aplica al contenido público para Google
-  de magilus.com (guías, fichas, bloques SEO, preguntas frecuentes).
-- Títulos de 1 a 4 palabras. Botones con verbo: «Guardar», «Registrar abono», «Pasar a venta».
-- Español sencillo, sin siglas internas que la asesora no conoce.
-
-## 4. Un botón principal, abajo y fácil de tocar
-
-- **Un solo** botón principal por pantalla (variante `default`). Lo demás es `outline`, `ghost` o va en el
-  menú `⋯` (`dropdown-menu`).
-- En el celular va **fijo abajo**, a todo el ancho y con **al menos 44 px de alto** (`h-11`), al alcance
+- En el celular el botón principal va **fijo abajo**, a todo el ancho y con **al menos 44 px de alto** (`h-11`), al alcance
   del pulgar. En el computador vuelve a su sitio normal.
 
 ```tsx
@@ -66,7 +64,7 @@ export function PantallaConBotonPrincipal({ guardando }: { guardando: boolean })
 }
 ```
 
-## 5. Listas: tarjetas en el celular, tabla en el computador
+## Listas: tarjetas en el celular, tabla en el computador
 
 Mismo dato, dos vistas: `md:hidden` con `Card` para el celular y `hidden md:block` con `Table` (o
 `DataTable`) para el computador. Ejemplo real: `src/components/admin/products-data-table.tsx`.
@@ -139,7 +137,7 @@ export function ListaVentas({ filas }: { filas: Fila[] }) {
 }
 ```
 
-## 6. Estados con `Badge`
+## Estados con `Badge`
 
 Todo estado (pagada, pendiente, anulada…) es un `Badge`, nunca texto suelto de color. Variantes que existen:
 `default`, `secondary`, `destructive`, `outline`.
@@ -166,7 +164,7 @@ export function EstadoBadge({ estado }: { estado: keyof typeof VARIANTE_ESTADO }
 }
 ```
 
-## 7. `Skeleton` mientras carga
+## `Skeleton` mientras carga
 
 Cada página que carga datos tiene su `loading.tsx` al lado del `page.tsx`, con la misma forma de la pantalla
 (nada de pantallas en blanco ni «Cargando…» suelto). Ejemplo real: `src/app/(workspace)/admin/balances/loading.tsx`.
@@ -196,7 +194,7 @@ export default function Loading() {
 }
 ```
 
-## 8. Aviso (Toast) para confirmar
+## Aviso (Toast) para confirmar
 
 Al guardar, borrar o fallar, un aviso corto con `toast` de **`react-toastify`** (el `ToastContainer` ya está en
 `src/components/providers.tsx`; no se agrega otro). Éxito en 2 a 4 palabras; error que diga qué hacer.
@@ -229,7 +227,7 @@ export function BotonGuardar({ guardar }: { guardar: () => Promise<{ ok: boolean
 }
 ```
 
-## 9. Formularios y filtros
+## Formularios y filtros
 
 - Formulario en **una columna** en el celular (`grid gap-4 md:grid-cols-2`), campos a todo el ancho y
   etiqueta arriba de cada campo.
@@ -285,10 +283,10 @@ export function Filtros() {
 
 ## Antes de entregar
 
-- [ ] A **375 px** no hay que mover la pantalla de lado.
-- [ ] El **botón principal** se ve sin buscarlo y mide al menos 44 px de alto.
-- [ ] **Cero texto explicativo**: solo título, botones, interruptores y campos con etiqueta corta (si hay, se rechaza).
+- [ ] A **390 px** no hay que mover la pantalla de lado y nada se corta.
+- [ ] Un **solo botón principal**, visible sin buscarlo y de al menos 44 px de alto.
+- [ ] **Cero texto explicativo** en la pantalla de la aplicación (si hay, se rechaza).
 - [ ] Hay `Skeleton` mientras carga, `Badge` en los estados y `toast` al confirmar.
 - [ ] Listas: tarjetas en el celular, tabla en el computador.
-- [ ] No se agregó ninguna librería nueva.
-- [ ] Va la **captura a 375 px** en el resultado de la tarjeta (no se guarda en el repo).
+- [ ] Ninguna librería nueva, ningún CSS suelto.
+- [ ] La pantalla se abrió de verdad y se midió a **390 y 1280 px** (captura y comprobación automática; sin guardar la maqueta en el repo).
