@@ -30,7 +30,7 @@ los campos necesarios, cada uno con su etiqueta corta. Nada de párrafos ni desc
 
 - **Pantalla con texto explicativo = diseño RECHAZADO.** Cuenta como explicativo: párrafos, descripciones, subtítulos
   que explican, textos de ayuda bajo un título, campo o interruptor, y avisos que cuentan cómo funciona algo.
-- **Sí se queda:** título (1 a 4 palabras), botones con verbo («Guardar», «Registrar abono»), interruptores, campos con
+- **Sí se queda:** título, botones con verbo, interruptores, campos con
   etiqueta corta y los **datos** (nombres, cifras, estados, fechas, el texto del mensaje que se enviará a una clienta).
 - Estado vacío: máximo 3 o 4 palabras («Aún no hay ventas»).
 - Los errores cortos de validación no son texto explicativo.
