@@ -5,6 +5,7 @@ services:
     image: ghcr.io/alexmorer/gestion:latest
     volumes:
       - magilus_uploads:/app/public/uploads
+      - magilus_respaldos_migracion:/respaldos-migracion
     environment:
       NODE_ENV: "production"
       AUTH_URL: "https://magilus.com"
@@ -80,3 +81,4 @@ networks:
 
 volumes:
   magilus_uploads:
+  magilus_respaldos_migracion:

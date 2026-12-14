@@ -106,5 +106,5 @@ describe("servidor MCP de Gestion", () => {
     expect(tool?.description).toContain("SOLO LECTURA");
     expect(tool?.annotations).toMatchObject({ readOnlyHint: true });
     expect(asesorMcpServer.instructions).toContain("ver_inventario");
-  });
+  }, 30_000); // importa todo el servidor MCP: con la suite en paralelo pasa de 5 s
 });

@@ -22,11 +22,12 @@ ENV PORT=3000
 # corren un dia / al mes siguiente en la noche).
 ENV TZ=America/Bogota
 
-RUN apk add --no-cache chromium nss freetype harfbuzz ca-certificates ttf-freefont tzdata
+RUN apk add --no-cache chromium nss freetype harfbuzz ca-certificates ttf-freefont tzdata postgresql-client
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
 COPY package*.json ./
 COPY prisma ./prisma
+COPY scripts/respaldo/migrar-con-respaldo.sh ./scripts/respaldo/migrar-con-respaldo.sh
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
@@ -39,4 +40,7 @@ ENV APP_VERSION=$GIT_SHA
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && npm run start"]
+# respaldo-antes-de-migrar: con migraciones pendientes saca un pg_dump a /respaldos-migracion (volumen) y,
+# si falla, no migra ni arranca (el despliegue falla y se revierte).
+RUN mkdir -p /respaldos-migracion
+CMD ["sh", "-c", "sh scripts/respaldo/migrar-con-respaldo.sh && npm run start"]
