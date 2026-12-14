@@ -23,10 +23,20 @@ Solo se usan los que ya existen en `src/components/ui/`: `button`, `card`, `badg
 `date-picker`, `tooltip`. Colores del tema (`bg-card`, `text-muted-foreground`, `bg-primary`,
 `text-destructive`…), nunca colores escritos a mano si ya hay uno del tema.
 
-## 3. Poco texto
+## 3. Cero texto explicativo (regla dura)
 
-- Títulos de 1 a 4 palabras. Botones con verbo: «Guardar», «Registrar abono», «Pasar a venta».
-- Una ayuda de una línea como máximo (`text-sm text-muted-foreground`). Lo largo va en un `Dialog` o se quita.
+Regla de Alexander (13-dic-2026): **cero texto explicativo en las pantallas.** Solo título, botones, interruptores y
+los campos necesarios, cada uno con su etiqueta corta. Nada de párrafos ni descripciones.
+
+- **Pantalla con texto explicativo = diseño RECHAZADO.** Cuenta como explicativo: párrafos, descripciones, subtítulos
+  que explican, textos de ayuda bajo un título, campo o interruptor, y avisos que cuentan cómo funciona algo.
+- **Sí se queda:** título (1 a 4 palabras), botones con verbo («Guardar», «Registrar abono»), interruptores, campos con
+  etiqueta corta y los **datos** (nombres, cifras, estados, fechas, el texto del mensaje que se enviará a una clienta).
+- Estado vacío: máximo 3 o 4 palabras («Aún no hay ventas»).
+- Los errores cortos de validación no son texto explicativo.
+- Si algo necesita explicación, se rediseña la pantalla o se quita; no se explica en pantalla.
+- La regla es para las pantallas de la aplicación (`/admin` y paneles). **No** aplica al contenido público para Google
+  de magilus.com (guías, fichas, bloques SEO, preguntas frecuentes).
 - Español sencillo, sin siglas internas que la asesora no conoce.
 
 ## 4. Un botón principal, abajo y fácil de tocar
@@ -276,7 +286,7 @@ export function Filtros() {
 
 - [ ] A **375 px** no hay que mover la pantalla de lado.
 - [ ] El **botón principal** se ve sin buscarlo y mide al menos 44 px de alto.
-- [ ] Los **textos son cortos** y en español sencillo.
+- [ ] **Cero texto explicativo**: solo título, botones, interruptores y campos con etiqueta corta (si hay, se rechaza).
 - [ ] Hay `Skeleton` mientras carga, `Badge` en los estados y `toast` al confirmar.
 - [ ] Listas: tarjetas en el celular, tabla en el computador.
 - [ ] No se agregó ninguna librería nueva.

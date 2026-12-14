@@ -7,7 +7,7 @@ Esta guía guarda decisiones de diseño para mantener la aplicación consistente
 - Usar los componentes existentes tipo shadcn de `src/components/ui` antes de crear controles propios.
 - No inventar diseños nuevos si ya existe un patrón en la aplicación.
 - Mantener las pantallas administrativas compactas, claras y pensadas para trabajo diario.
-- Evitar textos explicativos visibles que no sean necesarios para completar la tarea.
+- **Cero texto explicativo en pantallas** (regla de Alexander, 13-dic-2026): solo título, botones, interruptores y campos con etiqueta corta. Pantalla con párrafos, descripciones o ayudas = diseño rechazado. Ver `docs/diseno.md` sección 3.
 - No usar textos de ejemplo visibles cuando un placeholder directo resuelve mejor el campo.
 
 ## Español visible
