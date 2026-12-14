@@ -44,6 +44,12 @@ correo a **gestionmagilus@gmail.com** diciendo en qué paso falló.
 | `restaurar-prueba.sh` | Carga el último respaldo en una base desechable y compara cantidades con producción. |
 | `respaldo.env.example` | Ejemplo de las claves (sin valores reales). |
 
+**Respaldo antes de migrar** (`respaldo-antes-de-migrar`): al arrancar, `migrar-con-respaldo.sh` revisa
+`prisma migrate status`; si hay migraciones pendientes saca un `pg_dump` a `/respaldos-migracion`
+(volumen `magilus_respaldos_migracion`, `antes-de-migrar-AAAA-MM-DD-HHMM.dump`, quedan los últimos 14) y
+lo revisa con `pg_restore --list`. Si falla, no migra y el arranque termina con error. Sin pendientes no respalda.
+En el stack real de Portainer hay que agregar ese volumen al servicio.
+
 Orden de seguridad del respaldo: primero confirma que la copia nueva quedó sana en aizen1 **y** en Drive
 (mismo tamaño) y solo después borra las viejas. Si cualquier paso falla, no se borra nada.
 
