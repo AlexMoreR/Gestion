@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ function correr(opts: { status: string; dumpFalla?: boolean }) {
   const bin = path.join(raiz, "bin");
   const dir = path.join(raiz, "respaldos");
   const log = path.join(raiz, "calls.log");
-  spawnSync("mkdir", ["-p", bin]);
+  mkdirSync(bin);
   const falso = (nombre: string, cuerpo: string) => {
     const f = path.join(bin, nombre);
     writeFileSync(f, `#!/bin/sh\necho "${nombre} $*" >> "${log}"\n${cuerpo}\n`);
