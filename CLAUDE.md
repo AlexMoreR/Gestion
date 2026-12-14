@@ -673,7 +673,7 @@ asesoras. Instalación: `scripts/precios-vigentes/README.md`.
   NO se aplica solo al subir: quedó "subido pero no aplicado" y hubo que correrlo a mano con `--aplicar --tarjeta`.
   Solo se usa script de base si el dato NO puede ir en código; en ese caso la tarjeta no se cierra hasta correrlo en
   producción y confirmar la ficha en magilus.com, y su detalle lo dice.
-- **Diseño (regla obligatoria, 9-dic-2026):** Toda pantalla nueva o cambiada sigue docs/diseno.md y se entrega con captura en 375 px.
+- **Diseño (regla obligatoria, 9-dic-2026):** Toda pantalla nueva o cambiada sigue docs/diseno.md y se entrega con captura en 390 px.
   Aplica al panel `/admin` y a las páginas públicas. La captura va en el resultado de la tarjeta (no en el repo).
   Cero texto explicativo (13-dic-2026): solo título, botones, interruptores y campos con etiquetas cortas; sin párrafos ni
   descripciones en las pantallas de la aplicación.
