@@ -675,6 +675,8 @@ asesoras. Instalación: `scripts/precios-vigentes/README.md`.
   producción y confirmar la ficha en magilus.com, y su detalle lo dice.
 - **Diseño (regla obligatoria, 9-dic-2026):** Toda pantalla nueva o cambiada sigue docs/diseno.md y se entrega con captura en 375 px.
   Aplica al panel `/admin` y a las páginas públicas. La captura va en el resultado de la tarjeta (no en el repo).
+  Cero texto explicativo (13-dic-2026): solo título, botones, interruptores y campos con etiquetas cortas; sin párrafos ni
+  descripciones en las pantallas de la aplicación.
 - **Manual de pantallas (regla para el Coordinador y los agentes):** toda tarjeta que cambie una pantalla de
   Gestión (un botón, una pestaña o una ruta) actualiza también `docs/asesor/pantallas.md` con la ruta y el texto
   exacto del botón. Si no, Claude dará indicaciones viejas. Cada carpeta con `page.tsx` bajo
