@@ -322,6 +322,12 @@ entre sus piezas ("Este producto es un combo: agrega sus piezas antes de guardar
 esas filas. `/admin/productos` muestra "Combos sin piezas (N)" y al cotizar sale un aviso que no bloquea
 (`faltanPiezasCombo` en `src/lib/combo.ts`).
 
+**Orden de venta al crear la venta (dic-2026, caso SAL-133).** Toda venta nueva (desde cotización o directa, con
+cualquier forma de pago) crea su orden de venta en la misma transacción (`crearOrdenSiHaceFalta`,
+`src/modules/ventas/application/crear-orden-venta.ts`); si la orden falla, la venta no se crea. Las ventas con
+Combo Camillas siguen por el camino de abajo. Las ventas viejas sin orden se listan y arreglan con
+`npm run ordenes:faltantes` (`--aplicar --tarjeta T-xxx` escribe; lo raro lo deja para revisión).
+
 **Combo Camillas (orden sola con Laura).** Al registrar una venta que trae el Combo Camillas (CMB005 o
 CAV-16), Gestión crea sola la orden de venta y confirma el combo con la proveedora Laura a su costo del
 catálogo (600.000 por combo, una sola vez por combo), con su cargo en la cuenta de Laura. **No le manda
