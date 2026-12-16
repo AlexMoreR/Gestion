@@ -32,7 +32,8 @@ function correr(opts: { status: string; dumpFalla?: boolean }) {
 
 const haySh = spawnSync("sh", ["-c", "true"]).status === 0;
 
-describe.skipIf(!haySh)("migrar-con-respaldo.sh", () => {
+// shortcut: 30 s por prueba; lanzar bash tarda más de 5 s en Windows con la suite completa corriendo.
+describe.skipIf(!haySh)("migrar-con-respaldo.sh", { timeout: 30_000 }, () => {
   it("con migraciones pendientes respalda y luego migra", () => {
     const { r, llamadas, archivos } = correr({ status: "Following migration have not yet been applied" });
     expect(r.status).toBe(0);
