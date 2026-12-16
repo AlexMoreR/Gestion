@@ -12,7 +12,6 @@ import { exigirTarjeta, firmar } from "./firma.mjs";
 
 async function main() {
   const tarjeta = exigirTarjeta();
-  if (!process.env.DATABASE_URL) throw new Error("Falta DATABASE_URL (en el entorno o en .env).");
   console.log(`${tarjeta ? `APLICANDO (${tarjeta})` : "SIMULACION (no se escribe nada)"}\n`);
 
   const ventas = await prisma.sale.findMany({
