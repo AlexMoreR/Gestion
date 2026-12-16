@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { FACTORY_POINTS } from "@/lib/factory-points";
+import { GUIA_CAMILLA_PESTANAS_PATH } from "@/lib/guia-camilla-pestanas";
 import { GUIA_CAMILLA_SPA_PATH } from "@/lib/guia-camilla-spa";
 import { GUIA_SALON_UNAS_PATH } from "@/lib/guia-salon-unas";
 import { GUIA_SILLA_HIDRAULICA_PATH } from "@/lib/guia-silla-hidraulica";
@@ -128,6 +129,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Guías SEO: texto fijo en código, sin lastmod (como las sedes).
     {
       url: getSiteUrl(GUIA_CAMILLA_SPA_PATH),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: getSiteUrl(GUIA_CAMILLA_PESTANAS_PATH),
       changeFrequency: "monthly",
       priority: 0.6,
     },
