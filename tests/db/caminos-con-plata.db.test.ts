@@ -22,7 +22,6 @@ process.env.RECIBO_CAJA_AVISO = "off";
 const { prisma } = await import("@/lib/prisma");
 const quotes = await import("@/app/actions/quote-actions");
 const sales = await import("@/app/actions/sales-actions");
-const orders = await import("@/app/actions/orders-actions");
 const items = await import("@/app/actions/order-item-actions");
 const ledger = await import("@/app/actions/supplier-ledger-actions");
 const inventory = await import("@/app/actions/inventory-actions");
@@ -154,7 +153,6 @@ describe("caminos con plata (base real)", () => {
   });
 
   it("3. orden", async () => {
-    sinError(await llamar(orders.adminCreateOrderFromSaleAction, { saleId: ctx.saleId }));
     const order = await prisma.order.findFirstOrThrow({ where: { saleId: ctx.saleId }, include: { items: true } });
     expect(order.code).toMatch(/^ORD-/);
     ctx.orderId = order.id;
@@ -473,7 +471,6 @@ describe("deshacer sin perder rastro (base real)", () => {
     );
     const sale = await prisma.sale.findUniqueOrThrow({ where: { quoteId: quote.id } });
     d.saleId = sale.id;
-    sinError(await llamar(orders.adminCreateOrderFromSaleAction, { saleId: sale.id }));
     const order = await prisma.order.findFirstOrThrow({ where: { saleId: sale.id }, include: { items: true } });
     d.orderId = order.id;
     d.orderItemId = order.items[0].id;

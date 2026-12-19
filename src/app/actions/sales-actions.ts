@@ -34,6 +34,7 @@ import { validarDescuentoVenta } from "@/modules/ventas/domain/sale-discount";
 import { CONSUMIDOR_FINAL_EMAIL } from "@/modules/ventas/domain/sale-origin";
 import { saleItemsErrorMessage } from "@/modules/ventas/domain/sale-items-check";
 import { autoCreateComboOrder } from "@/modules/ventas/application/auto-create-combo-order";
+import { crearOrdenSiHaceFalta } from "@/modules/ventas/application/crear-orden-venta";
 import { dispararRecibo, enviarReciboCaja } from "@/modules/ventas/application/enviar-recibo-caja";
 import { prismaReciboCajaPuertos } from "@/modules/ventas/infrastructure/prisma-recibo-caja";
 import {
@@ -230,6 +231,19 @@ async function comboOrderOkSuffix(saleId: string | null, actorId: string): Promi
     console.error("Combo Camillas: no se pudo crear la orden sola:", error);
     return "";
   }
+}
+
+// Bitácora de la orden que nace con la venta (la venta ya se anotó aparte).
+async function logOrdenDeVenta(orderCode: string | null, saleId: string | null): Promise<void> {
+  if (!orderCode || !saleId) return;
+  const order = await prisma.order.findUnique({ where: { saleId }, select: { id: true } });
+  await logActivity({
+    action: "CREATE",
+    entityType: "ORDER",
+    entityId: order?.id ?? null,
+    entityCode: orderCode,
+    summary: `Creó la orden ${orderCode} junto con la venta`,
+  });
 }
 
 /** Partes de cada línea (de la base) contra lo elegido en sus notas. conPartes = hay que pedir la aprobación. */
@@ -485,6 +499,7 @@ export async function adminCreateSaleFromQuoteAction(formData: FormData): Promis
   let createdSaleCode: string | null = null;
   let createdSaleId: string | null = null;
   let createdPaymentIds: string[] = [];
+  let createdOrderCode: string | null = null;
   try {
     await prisma.$transaction(async (tx) => {
       const saleCode = await getNextSaleCode(tx);
@@ -536,6 +551,7 @@ export async function adminCreateSaleFromQuoteAction(formData: FormData): Promis
         select: { id: true, salePayments: { select: { id: true, sortOrder: true } } },
       });
       createdSaleId = createdSale.id;
+      createdOrderCode = await crearOrdenSiHaceFalta(tx, createdSale.id, createdById);
       createdPaymentIds = [...createdSale.salePayments].sort((a, b) => a.sortOrder - b.sortOrder).map((p) => p.id);
 
       if (motivoCheck.motivo && earliestRawDate) {
@@ -590,6 +606,7 @@ export async function adminCreateSaleFromQuoteAction(formData: FormData): Promis
       ? `Creó la venta ${createdSaleCode} desde la cotización ${quote.code}`
       : `Creó una venta desde la cotización ${quote.code}`,
   });
+  await logOrdenDeVenta(createdOrderCode, createdSaleId);
 
   if (coloresAprobados) {
     await logActivity({
@@ -1481,6 +1498,7 @@ export async function adminCreateDirectSaleAction(formData: FormData): Promise<v
 
   let createdSaleCode: string | null = null;
   let createdSaleId: string | null = null;
+  let createdOrderCode: string | null = null;
   try {
     await prisma.$transaction(async (tx) => {
       let client: { id: string };
@@ -1626,6 +1644,7 @@ export async function adminCreateDirectSaleAction(formData: FormData): Promise<v
         select: { id: true, salePayments: { select: { id: true, amount: true } } },
       });
       createdSaleId = createdSale.id;
+      createdOrderCode = await crearOrdenSiHaceFalta(tx, createdSale.id, createdById);
 
       if (motivoCheck.motivo && saleDateRaw) {
         // La venta y su abono inicial (que toma la misma fecha) quedan como retroactivos.
@@ -1665,6 +1684,7 @@ export async function adminCreateDirectSaleAction(formData: FormData): Promise<v
       ? `Creó la venta directa ${createdSaleCode} por $${Number(total).toLocaleString("es-CO")}`
       : `Creó una venta directa por $${Number(total).toLocaleString("es-CO")}`,
   });
+  await logOrdenDeVenta(createdOrderCode, createdSaleId);
 
   const comboOk = await comboOrderOkSuffix(createdSaleId, createdById);
 

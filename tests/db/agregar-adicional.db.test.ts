@@ -124,7 +124,6 @@ beforeAll(async () => {
   );
   const sale = await prisma.sale.findUniqueOrThrow({ where: { quoteId: quote.id } });
   ctx.saleId = sale.id;
-  sinError(await llamar(orders.adminCreateOrderFromSaleAction, { saleId: sale.id }));
   const order = await prisma.order.findFirstOrThrow({ where: { saleId: sale.id }, include: { items: true } });
   ctx.orderId = order.id;
   ctx.itemId = order.items[0].id;

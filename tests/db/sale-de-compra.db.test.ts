@@ -21,7 +21,6 @@ process.env.RECIBO_CAJA_AVISO = "off";
 const { prisma } = await import("@/lib/prisma");
 const quotes = await import("@/app/actions/quote-actions");
 const sales = await import("@/app/actions/sales-actions");
-const orders = await import("@/app/actions/orders-actions");
 const items = await import("@/app/actions/order-item-actions");
 const { createPrismaBalancesRepository } = await import("@/modules/balances/infrastructure/prisma-balances-repository");
 
@@ -129,7 +128,6 @@ beforeAll(async () => {
   );
   const sale = await prisma.sale.findUniqueOrThrow({ where: { quoteId: quote.id } });
   ctx.saleId = sale.id;
-  sinError(await llamar(orders.adminCreateOrderFromSaleAction, { saleId: sale.id }));
   const order = await prisma.order.findFirstOrThrow({ where: { saleId: sale.id }, include: { items: true } });
   ctx.orderId = order.id;
   ctx.itemId = order.items[0].id;

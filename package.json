@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.ts",
     "origen:rellenar": "vite-node scripts/rellenar-origen-ventas.ts --",
+    "ordenes:faltantes": "vite-node --config scripts/vite-node.config.mjs scripts/ordenes-faltantes.ts --",
     "combo:rellenar": "vite-node --config scripts/vite-node.config.mjs scripts/combo-camillas-rellenar.mjs --",
     "dudas:importar": "vite-node scripts/importar-dudas.ts --",
     "fichas:importar": "vite-node scripts/importar-fichas.ts --",
