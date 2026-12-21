@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Shield, ShoppingCart, Star, Truck } from "lucide-react";
 import { categoryFaqJsonLd, fillCategorySeoPrice, getCategorySeoContent, hasFixedSeoMeta } from "@/lib/category-seo-content";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "@/lib/lash-camillas-page";
-import { HOME_CATEGORY_LINKS, pickHomeHeroProduct } from "@/lib/home-category-links";
+import { HOME_CATEGORY_LINKS, HOME_COMBO_CODES } from "@/lib/home-category-links";
 import { CatalogPagination } from "@/components/store/catalog-pagination";
 import { CategoriesCarousel } from "@/components/store/categories-carousel";
 import { GuaranteeBadge } from "@/components/store/guarantee-badge";
@@ -18,7 +18,7 @@ import { formatMoney } from "@/lib/currency";
 import { FACTORY_POINTS, factoryPointPostalAddress } from "@/lib/factory-points";
 import { imageVariantUrl } from "@/lib/image-variants";
 import { prisma } from "@/lib/prisma";
-import { CASH_ON_DELIVERY_CODES, hasHydraulicSystem } from "@/lib/product-landing";
+import { hasHydraulicSystem } from "@/lib/product-landing";
 import { buildProductPath } from "@/lib/product-slugs";
 import {
   buildBreadcrumbList,
@@ -212,9 +212,10 @@ async function leerCatalogo(categorySlug: string, query: string, showFullCatalog
           }
         : {}),
       ...(category ? { categoryId: category.id } : {}),
+      // En el inicio solo los «Combos más pedidos» (se ordenan como en HOME_COMBO_CODES).
+      ...(showCatalogGrid ? {} : { code: { in: [...HOME_COMBO_CODES] } }),
     },
     orderBy: { createdAt: "desc" },
-    ...(showCatalogGrid ? {} : { take: 5 }),
     // Sin `images`: la cuadricula solo usa la miniatura (thumbnailUrl).
     include: {
       category: true,
@@ -222,18 +223,7 @@ async function leerCatalogo(categorySlug: string, query: string, showFullCatalog
     },
   });
 
-  // Solo en el inicio: el Combo Camillas para la foto de arriba (puede no estar entre los 5 más nuevos).
-  const heroComboProduct = showCatalogGrid
-    ? null
-    : await prisma.product.findFirst({
-        where: {
-          hiddenFromStore: false,
-          OR: CASH_ON_DELIVERY_CODES.map((code) => ({ code: { equals: code, mode: "insensitive" as const } })),
-        },
-        select: { id: true, name: true, slug: true, code: true, thumbnailUrl: true, category: { select: { slug: true } } },
-      });
-
-  return { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult, heroComboProduct };
+  return { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult };
 }
 
 const leerCatalogoEnCache = enCacheDeTienda(
@@ -384,7 +374,7 @@ export async function StorefrontCatalog({
   const normalizedQuery = query.trim();
   const normalizedCategorySlug = categorySlug?.trim() ?? "";
   const [
-    { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult, heroComboProduct },
+    { category, categoryNavItems, totalProducts, totalCategories, showCatalogGrid, productsResult },
     systemCurrency,
     brandName,
     whatsAppPhoneDisplay,
@@ -408,7 +398,9 @@ export async function StorefrontCatalog({
   const products =
     category && !normalizedQuery
       ? [...productsResult].sort((left, right) => compareProductsByNaturalCode(left, right))
-      : productsResult;
+      : showCatalogGrid
+        ? productsResult
+        : HOME_COMBO_CODES.flatMap((code) => productsResult.filter((product) => product.code === code));
 
   // Una sola "hora actual" para toda la pagina (ofertas vigentes).
   const now = new Date();
@@ -423,20 +415,6 @@ export async function StorefrontCatalog({
     minPriceLabel: categoryStorePrices.length > 0 ? toCategoryPriceLabel(Math.min(...categoryStorePrices)) : null,
     maxPriceLabel: categoryStorePrices.length > 0 ? toCategoryPriceLabel(Math.max(...categoryStorePrices)) : null,
   }) : "";
-  const featuredProducts = products.slice(0, 5).map((product) => ({
-    id: product.id,
-    href: buildProductPath(product),
-    name: product.name,
-    thumbnailUrl: getPublicAssetUrl(product.thumbnailUrl),
-    priceLabel: formatCatalogPrice(String(getCurrentStorePrice(product, now)), systemCurrency),
-  }));
-
-  // Foto de arriba del inicio: portada del Combo Camillas o del primer destacado con foto (sin foto, el destacado).
-  const heroProduct = pickHomeHeroProduct([...(heroComboProduct ? [heroComboProduct] : []), ...products]);
-  const homeHeroProduct = heroProduct
-    ? { href: buildProductPath(heroProduct), name: heroProduct.name, imageUrl: getPublicAssetUrl(heroProduct.thumbnailUrl ?? "") }
-    : null;
-
   // Paginado del catálogo: solo se renderiza y procesa la página visible.
   const totalPages = Math.max(1, Math.ceil(products.length / PRODUCTS_PER_PAGE));
   const currentPage = Math.min(Math.max(1, page), totalPages);
@@ -484,16 +462,14 @@ export async function StorefrontCatalog({
   // Los mensajes de WhatsApp dicen que vienen de magilus.com (y de que categoria o ficha).
   const storefrontWhatsAppHref = await buildStorefrontQuoteWhatsAppHref(brandName, category?.name);
   const productWhatsAppHrefById = new Map(
-    showCatalogGrid
-      ? await Promise.all(
-          pagedProducts.map(async (product) => [
-            product.id,
-            await buildSystemWhatsAppHref(
-              buildWhatsAppBuyMessage(brandName, product.name, product.code),
-            ),
-          ] as const),
-        )
-      : [],
+    await Promise.all(
+      pagedProducts.map(async (product) => [
+        product.id,
+        await buildSystemWhatsAppHref(
+          buildWhatsAppBuyMessage(brandName, product.name, product.code),
+        ),
+      ] as const),
+    ),
   );
 
   // Construye el enlace de cada página conservando la categoría y la búsqueda actual.
@@ -576,6 +552,110 @@ export async function StorefrontCatalog({
     </div>
   );
 
+  // Tarjeta de producto de la tienda: la usan el catálogo y los «Combos más pedidos» del inicio.
+  const productCard = (product: (typeof pagedProducts)[number], index: number) => {
+    const activePromo = getActivePromo(product, now);
+    const retailPrice = getCurrentStorePrice(product, now);
+    const comboSavings = comboSavingsFromProduct(product, now);
+    const productHref = buildProductPath(product);
+    const whatsAppHref = productWhatsAppHrefById.get(product.id) ?? storefrontWhatsAppHref;
+    const hydraulic = hasHydraulicSystem({
+      name: product.name,
+      description: product.description,
+      categoryName: product.category?.name,
+    });
+
+    return (
+      <Card
+        key={product.id}
+        className="flex h-full flex-col overflow-hidden rounded-xl p-0 transition duration-300 hover:translate-y-[-3px] hover:shadow-[0_22px_40px_-30px_rgba(15,23,42,0.55)]"
+      >
+        <Link href={productHref} className="group flex flex-1 flex-col">
+          <div className="relative">
+            <img
+              src={imageVariantUrl(getPublicAssetUrl(product.thumbnailUrl), "thumb")}
+              alt={fixedSeo ? `${product.name} – ${fixedSeo.altSuffix}` : product.name}
+              className="h-40 w-full bg-card object-contain p-2 transition duration-500 group-hover:scale-[1.02] md:h-52"
+              // La primera fila se ve al abrir; el resto carga al bajar.
+              loading={index < 4 ? "eager" : "lazy"}
+              // Las 2 primeras son las que se ven en el celular: que bajen primero (LCP).
+              fetchPriority={index < 2 ? "high" : "auto"}
+              decoding="async"
+            />
+            <span className="absolute left-2 top-2 rounded-full border border-white/20 bg-slate-900/85 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+              {product.code?.trim() || "SKU"}
+            </span>
+            <div className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
+              <GuaranteeBadge hydraulic={hydraulic} className="h-11 w-11 text-slate-900 md:h-12 md:w-12" />
+              {hydraulic ? (
+                <span
+                  aria-hidden="true"
+                  className="whitespace-nowrap rounded-full bg-slate-900/85 px-2 py-0.5 text-[10px] font-semibold text-white"
+                >
+                  +5 años hidráulico
+                </span>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="flex flex-1 flex-col space-y-1.5 px-3 pb-1 pt-2.5">
+            <p className="line-clamp-1 text-xs font-medium text-muted-foreground">
+              {product.category?.name ?? "Sin categoría"}
+            </p>
+            <h3 className="min-h-[2rem] text-[13px] font-semibold leading-4 normal-case tracking-normal text-foreground">
+              {product.name}
+            </h3>
+            <div className="flex items-start justify-between gap-2 pt-0">
+              <div className="space-y-0.5">
+                <p className="text-xl font-bold tracking-tight text-foreground">
+                  {formatCatalogPrice(String(retailPrice), systemCurrency)}
+                </p>
+                {activePromo ? (
+                  <p
+                    className="flex flex-wrap items-center gap-1 text-[12px] font-medium text-muted-foreground"
+                    title={promoInfoText(activePromo, (value) => formatCatalogPrice(String(value), systemCurrency))}
+                  >
+                    <span className="line-through">
+                      {formatCatalogPrice(String(activePromo.normalPrice), systemCurrency)}
+                    </span>
+                    <span className="rounded bg-red-100 px-1 text-[10px] font-semibold text-red-600">
+                      {formatCatalogPrice(String(activePromo.off), systemCurrency)} OFF
+                    </span>
+                  </p>
+                ) : null}
+                {comboSavings != null ? (
+                  <p className="text-[11px] font-semibold leading-4 text-red-600">
+                    Ahorras {formatCatalogPrice(String(comboSavings), systemCurrency)} frente a comprar por
+                    separado
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </Link>
+
+        <div className="grid grid-cols-1 gap-1.5 px-3 pb-3 pt-0.5">
+          <Link
+            href={whatsAppHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 text-center text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 active:translate-y-0 active:scale-[0.98]"
+          >
+            Comprar por
+            <WhatsAppIcon className="h-4 w-4 fill-current" />
+          </Link>
+          <Link
+            href={productHref}
+            className="cta-float cta-float-delay inline-flex h-9 items-center justify-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] active:translate-y-0 active:scale-[0.98]"
+          >
+            Comprar
+            <ShoppingCart className="h-4 w-4" />
+          </Link>
+        </div>
+      </Card>
+    );
+  };
+
   return (
     <section className="app-page space-y-4">
       <script
@@ -584,14 +664,7 @@ export async function StorefrontCatalog({
       />
 
       {!normalizedQuery && !showFullCatalog && !category ? (
-        <HomeHero
-          heading={pageHeading}
-          whatsAppHref={storefrontWhatsAppHref}
-          heroProduct={homeHeroProduct}
-          categoryCards={homeCategoryCards}
-          featuredProducts={featuredProducts}
-          part="intro"
-        />
+        <HomeHero heading={pageHeading} whatsAppHref={storefrontWhatsAppHref} categoryCards={homeCategoryCards} part="intro" />
       ) : null}
 
       {!normalizedQuery && !showFullCatalog && category ? (
@@ -661,17 +734,36 @@ export async function StorefrontCatalog({
 
       {/* En el inicio las categorias van arriba; en una busqueda o una
           categoria van debajo de los productos. */}
-      {!category && !normalizedQuery ? categoriesSection(showFullCatalog ? 4 : 0) : null}
+      {showFullCatalog && !normalizedQuery ? categoriesSection(4) : null}
 
-      {!normalizedQuery && !showFullCatalog && !category ? (
-        <HomeHero
-          heading={pageHeading}
-          whatsAppHref={storefrontWhatsAppHref}
-          heroProduct={homeHeroProduct}
-          categoryCards={homeCategoryCards}
-          featuredProducts={featuredProducts}
-          part="negocios"
-        />
+      {!showCatalogGrid ? (
+        <>
+          {products.length > 0 ? (
+            <div className="space-y-3">
+              <div className="space-y-1 text-center">
+                <h2 className="text-sm font-normal tracking-tight text-foreground md:text-lg">
+                  🔥 Combos más <strong className="font-semibold">pedidos</strong>
+                </h2>
+                <p className="text-[13px] text-muted-foreground">Precio de fábrica. Te mandamos más fotos y videos por WhatsApp.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{products.map(productCard)}</div>
+            </div>
+          ) : null}
+          <HomeHero heading={pageHeading} whatsAppHref={storefrontWhatsAppHref} categoryCards={homeCategoryCards} part="negocios" />
+          {categoriesSection()}
+          <div className="relative left-1/2 right-1/2 -mx-[50vw] -mb-8 flex w-screen md:-mb-10 items-center justify-between gap-3 bg-[var(--primary)] px-4 py-4 text-sm text-white md:justify-center md:gap-6 md:text-base">
+            <span>¿Dudas? Te asesoramos gratis</span>
+            <Link
+              href={storefrontWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800"
+            >
+              <WhatsAppIcon className="h-4 w-4 fill-current" />
+              WhatsApp
+            </Link>
+          </div>
+        </>
       ) : null}
 
       {!showCatalogGrid ? null : products.length === 0 ? (
@@ -718,108 +810,7 @@ export async function StorefrontCatalog({
           ) : null}
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
-            {pagedProducts.map((product, index) => {
-              const activePromo = getActivePromo(product, now);
-              const retailPrice = getCurrentStorePrice(product, now);
-              const comboSavings = comboSavingsFromProduct(product, now);
-              const productHref = buildProductPath(product);
-              const whatsAppHref = productWhatsAppHrefById.get(product.id) ?? storefrontWhatsAppHref;
-              const hydraulic = hasHydraulicSystem({
-                name: product.name,
-                description: product.description,
-                categoryName: product.category?.name,
-              });
-
-              return (
-                <Card
-                  key={product.id}
-                  className="flex h-full flex-col overflow-hidden rounded-xl p-0 transition duration-300 hover:translate-y-[-3px] hover:shadow-[0_22px_40px_-30px_rgba(15,23,42,0.55)]"
-                >
-                  <Link href={productHref} className="group flex flex-1 flex-col">
-                    <div className="relative">
-                      <img
-                        src={imageVariantUrl(getPublicAssetUrl(product.thumbnailUrl), "thumb")}
-                        alt={fixedSeo ? `${product.name} – ${fixedSeo.altSuffix}` : product.name}
-                        className="h-40 w-full bg-card object-contain p-2 transition duration-500 group-hover:scale-[1.02] md:h-52"
-                        // La primera fila se ve al abrir; el resto carga al bajar.
-                        loading={index < 4 ? "eager" : "lazy"}
-                        // Las 2 primeras son las que se ven en el celular: que bajen primero (LCP).
-                        fetchPriority={index < 2 ? "high" : "auto"}
-                        decoding="async"
-                      />
-                      <span className="absolute left-2 top-2 rounded-full border border-white/20 bg-slate-900/85 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
-                        {product.code?.trim() || "SKU"}
-                      </span>
-                      <div className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
-                        <GuaranteeBadge hydraulic={hydraulic} className="h-11 w-11 text-slate-900 md:h-12 md:w-12" />
-                        {hydraulic ? (
-                          <span
-                            aria-hidden="true"
-                            className="whitespace-nowrap rounded-full bg-slate-900/85 px-2 py-0.5 text-[10px] font-semibold text-white"
-                          >
-                            +5 años hidráulico
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-1 flex-col space-y-1.5 px-3 pb-1 pt-2.5">
-                      <p className="line-clamp-1 text-xs font-medium text-muted-foreground">
-                        {product.category?.name ?? "Sin categoría"}
-                      </p>
-                      <h3 className="min-h-[2rem] text-[13px] font-semibold leading-4 normal-case tracking-normal text-foreground">
-                        {product.name}
-                      </h3>
-                      <div className="flex items-start justify-between gap-2 pt-0">
-                        <div className="space-y-0.5">
-                          <p className="text-xl font-bold tracking-tight text-foreground">
-                            {formatCatalogPrice(String(retailPrice), systemCurrency)}
-                          </p>
-                          {activePromo ? (
-                            <p
-                              className="flex flex-wrap items-center gap-1 text-[12px] font-medium text-muted-foreground"
-                              title={promoInfoText(activePromo, (value) => formatCatalogPrice(String(value), systemCurrency))}
-                            >
-                              <span className="line-through">
-                                {formatCatalogPrice(String(activePromo.normalPrice), systemCurrency)}
-                              </span>
-                              <span className="rounded bg-red-100 px-1 text-[10px] font-semibold text-red-600">
-                                {formatCatalogPrice(String(activePromo.off), systemCurrency)} OFF
-                              </span>
-                            </p>
-                          ) : null}
-                          {comboSavings != null ? (
-                            <p className="text-[11px] font-semibold leading-4 text-red-600">
-                              Ahorras {formatCatalogPrice(String(comboSavings), systemCurrency)} frente a comprar por
-                              separado
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-
-                  <div className="grid grid-cols-1 gap-1.5 px-3 pb-3 pt-0.5">
-                    <Link
-                      href={whatsAppHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 text-center text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 active:translate-y-0 active:scale-[0.98]"
-                    >
-                      Comprar por
-                      <WhatsAppIcon className="h-4 w-4 fill-current" />
-                    </Link>
-                    <Link
-                      href={productHref}
-                      className="cta-float cta-float-delay inline-flex h-9 items-center justify-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] active:translate-y-0 active:scale-[0.98]"
-                    >
-                      Comprar
-                      <ShoppingCart className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </Card>
-              );
-            })}
+            {pagedProducts.map(productCard)}
           </div>
           <CatalogPagination
             currentPage={currentPage}

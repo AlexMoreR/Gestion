@@ -36,9 +36,9 @@ export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, ph
   return (
     <footer className="bg-[var(--primary)] text-white">
       <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-12">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-5">
           {/* Marca */}
-          <div className="space-y-4">
+          <div className="col-span-2 space-y-4 lg:col-span-1">
             <Image
               src={getPublicAssetUrl(logoPath)}
               alt={brandName}
@@ -81,6 +81,22 @@ export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, ph
             </ul>
           </nav>
 
+          {/* Legal */}
+          <nav className="space-y-3">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-white/90">Legal</h3>
+            <ul className="space-y-2">
+              {LEGAL_LINKS.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/legal/${item.slug}`}
+                    className="relative text-sm text-white/75 transition after:absolute after:inset-x-0 after:-inset-y-1 hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           {/* Contacto */}
           <div className="space-y-3">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-white/90">Atención al cliente</h3>
@@ -106,20 +122,15 @@ export function SiteFooter({ brandName, logoPath, whatsAppHref, phoneDisplay, ph
             </ul>
           </div>
 
-          {/* Legal */}
+          {/* Cuenta */}
           <nav className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-white/90">Legal</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-white/90">Mi cuenta</h3>
             <ul className="space-y-2">
-              {LEGAL_LINKS.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    href={`/legal/${item.slug}`}
-                    className="relative text-sm text-white/75 transition after:absolute after:inset-x-0 after:-inset-y-1 hover:text-white"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link href="/login" className="relative text-sm text-white/75 transition after:absolute after:inset-x-0 after:-inset-y-1 hover:text-white">
+                  Iniciar sesión
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

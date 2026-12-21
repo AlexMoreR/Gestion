@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
-import { FeaturedProductsCarousel } from "@/components/store/featured-products-carousel";
+import { HomeHeroCarousel } from "@/components/store/home-hero-carousel";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,57 +11,52 @@ import { cn } from "@/lib/utils";
 type HomeHeroProps = {
   heading: string;
   whatsAppHref: string;
-  heroProduct: { href: string; name: string; imageUrl: string } | null;
   categoryCards: { question: string; href: string; text: string; cover: string | null }[];
-  featuredProducts: React.ComponentProps<typeof FeaturedProductsCarousel>["products"];
-  // "intro": titulo + WhatsApp (arriba). "negocios": destacados + tarjetas por tipo de negocio (debajo de la grilla de categorias).
+  // "intro": carrusel de salones con titulo + WhatsApp encima. "negocios": tarjetas por tipo de negocio.
   part: "intro" | "negocios";
 };
 
-// Inicio en dos partes (orden de Alexander, 12-dic-2026): "intro" (H1, subtítulo, WhatsApp) va arriba; luego la
-// barra morada y la grilla "Busca tu categoría"; después "negocios" (destacados + "¿Qué tipo de negocio tienes?").
+// Inicio (orden de Alexander, 20-dic-2026): "intro" (carrusel de salones con H1, subtítulo y WhatsApp encima), barra
+// morada, combos más pedidos, "negocios" ("¿Qué tipo de negocio tienes?") y al final "Busca tu categoría".
 // Los enlaces de las tarjetas son los mismos de antes (SEO).
-export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProducts, part }: HomeHeroProps) {
+export function HomeHero({ heading, whatsAppHref, categoryCards, part }: HomeHeroProps) {
+  if (part === "intro") {
+    return (
+      // -mt: pegado a la barra de arriba (el main tiene pt-3 / md:pt-4).
+      <div className="relative left-1/2 right-1/2 -mx-[50vw] -mt-3 w-screen md:-mt-4">
+        <HomeHeroCarousel>
+          <div className="mx-auto max-w-3xl space-y-3 px-4 pb-6 text-center text-white md:space-y-4 md:pb-10">
+            <h1 className="text-[1.7rem] font-bold leading-[1.15] tracking-tight [text-wrap:balance] drop-shadow-md md:text-[3rem] md:leading-[1.02]">
+              {heading}
+            </h1>
+            <p className="text-sm leading-[1.45] text-white/90 md:text-base">{HOME_HERO_SUBTITLE}</p>
+            <Link
+              href={whatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "h-12 w-full max-w-sm gap-2 rounded-full bg-green-700 px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(21,128,61,0.9)] hover:bg-green-800 sm:w-auto",
+              )}
+            >
+              <WhatsAppIcon className="h-5 w-5 shrink-0 fill-current" />
+              Cotiza por WhatsApp
+            </Link>
+            <p className="text-[11.5px] text-amber-300 md:text-sm">
+              <strong>5%</strong> de descuento extra si armas tu salón <strong>completo</strong>
+            </p>
+          </div>
+        </HomeHeroCarousel>
+      </div>
+    );
+  }
+
   return (
     <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen">
       <Card className="relative w-full min-w-0 overflow-hidden rounded-none border-0 bg-white p-0 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.18)]">
         <div className="mx-auto w-full min-w-0 max-w-6xl px-4 md:px-6">
           <div className="relative py-4 text-slate-900 md:py-8">
-            {part === "intro" ? (
-            <div className="grid grid-cols-1 gap-4">
-              <div className="min-w-0 space-y-3 text-center md:space-y-4">
-                <h1 className="mx-auto w-full max-w-none text-[1.6rem] font-semibold leading-[1.05] tracking-tight md:max-w-3xl md:text-[3rem] md:leading-[0.94]">
-                  {heading}
-                </h1>
-                <p className="mx-auto w-full max-w-none text-sm leading-[1.45] text-slate-600 md:max-w-xl md:text-base md:leading-6">
-                  {HOME_HERO_SUBTITLE}
-                </p>
-                <div className="flex flex-col items-center gap-1 pt-1 sm:flex-row sm:justify-center md:gap-3">
-                  <Link
-                    href={whatsAppHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      buttonVariants({ size: "lg" }),
-                      "h-12 w-full max-w-sm gap-2 rounded-full bg-green-700 px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(21,128,61,0.9)] hover:bg-green-800 sm:w-auto",
-                    )}
-                  >
-                    <WhatsAppIcon className="h-5 w-5 shrink-0 fill-current" />
-                    Cotiza por WhatsApp
-                  </Link>
-                </div>
-                <p className="text-xs font-medium text-[var(--primary-strong)] md:text-sm">
-                  5% de descuento extra si armas tu salón completo
-                </p>
-              </div>
-            </div>
-            ) : (
-            <>
-            <div className="mx-auto max-w-3xl">
-              <FeaturedProductsCarousel products={featuredProducts} />
-            </div>
-
-            <nav aria-label="Muebles por tipo de negocio" className="mt-6 md:mt-10">
+            <nav aria-label="Muebles por tipo de negocio">
               <h2 className="mb-3 text-center text-lg font-semibold text-slate-900 md:text-xl">¿Qué tipo de negocio tienes?</h2>
               <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
                 {categoryCards.map((card) => (
@@ -109,8 +104,6 @@ export function HomeHero({ heading, whatsAppHref, categoryCards, featuredProduct
                 </li>
               </ul>
             </nav>
-            </>
-            )}
           </div>
         </div>
       </Card>

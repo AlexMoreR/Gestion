@@ -1,5 +1,4 @@
 import { BARBERIA_LINK_TEXT, BARBERIA_PATH } from "./barberia-page";
-import { isCamillasCombo } from "./product-landing";
 import { LASH_CAMILLAS_LINK_TEXT, LASH_CAMILLAS_PATH } from "./lash-camillas-page";
 import { PELUQUERIA_LINK_TEXT, PELUQUERIA_PATH } from "./peluqueria-page";
 import { SALON_BELLEZA_LINK_TEXT, SALON_BELLEZA_PATH } from "./salon-belleza-page";
@@ -11,16 +10,8 @@ import { SPA_UNAS_LINK_TEXT, SPA_UNAS_PATH } from "./spa-unas-page";
 export const HOME_HERO_SUBTITLE =
   "Fabricantes a nivel nacional · Envío a toda Colombia · 1 año de garantía y 5 años en el sistema hidráulico";
 
-/**
- * Foto de arriba del inicio (decisión del dueño, 11-dic-2026: solo fotos de marketing, sin clientas ni
- * nombres de negocios): la portada del Combo Camillas si tiene foto; si no, la del primer producto con foto.
- */
-export function pickHomeHeroProduct<T extends { code?: string | null; thumbnailUrl?: string | null }>(
-  products: readonly T[],
-): T | null {
-  const conFoto = products.filter((product) => Boolean(product.thumbnailUrl?.trim()));
-  return conFoto.find((product) => isCamillasCombo(product)) ?? conFoto[0] ?? null;
-}
+// «Combos más pedidos» del inicio, en este orden (elegidos por Alexander, 20-dic-2026). Un código oculto o borrado no sale.
+export const HOME_COMBO_CODES = ["CMB026", "PSV002", "CMB023", "CMB025"] as const;
 
 /**
  * Tarjetas «¿Tienes…?» del inicio. `href` y `text` son los mismos enlaces internos que tenía el inicio

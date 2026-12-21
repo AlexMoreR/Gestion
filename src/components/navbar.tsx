@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Fragment, useEffect, useState } from "react";
 import type { Role } from "@prisma/client";
-import { LayoutDashboard, LogOut, Menu, Settings, UserCircle2 } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Settings, ShoppingBag, UserCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +26,7 @@ const roleLinks = {
 
 type InitialUser = {
   name?: string | null;
+  image?: string | null;
   email?: string | null;
   role?: Role;
 };
@@ -117,7 +118,11 @@ export function Navbar({
           ))}
         </div>
       </div>
-      <div className="mx-auto flex h-14 w-full items-center justify-between gap-2 px-3 md:h-16 md:px-7">
+      {/* Lupa a la izquierda, logo al centro y cuenta a la derecha (orden de Alexander, 20-dic-2026). */}
+      <div className="mx-auto grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 md:h-16 md:px-7">
+        <div className="flex items-center gap-1.5 md:gap-2">
+          <NavbarSearch />
+        </div>
         <div className="flex min-w-0 items-center gap-2.5">
           <Link href="/" className="inline-flex items-center rounded-md" aria-label="Inicio">
             <Image
@@ -145,8 +150,7 @@ export function Navbar({
           </nav>
         </div>
 
-        <div className="flex items-center gap-1.5 md:gap-2">
-          <NavbarSearch />
+        <div className="flex items-center justify-end gap-1.5 md:gap-2">
           {user && navLinks.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -169,14 +173,13 @@ export function Navbar({
           {status === "loading" ? (
             <div className="hidden h-8 w-24 animate-pulse rounded-md bg-muted sm:block" />
           ) : !user ? (
-            // Un solo enlace (antes era un <button> con un <a> adentro, sin nombre en el celular).
+            // Sin sesión: la bolsa lleva al catálogo (la tienda no tiene carrito). «Iniciar sesión» está en el pie.
             <Link
-              href="/login"
-              aria-label="Cuenta: iniciar sesión"
-              className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[var(--line)] bg-background/90 p-0 text-[0.8rem] font-medium text-[var(--primary-strong)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition after:absolute after:-inset-1 hover:bg-muted md:h-10 md:w-auto md:gap-2 md:px-3"
+              href="/catalogo"
+              aria-label="Ver catálogo"
+              className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition after:absolute after:-inset-1 hover:bg-white/25 md:h-10 md:w-10"
             >
-              <UserCircle2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <span className="hidden md:inline">Cuenta</span>
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             </Link>
           ) : (
             <DropdownMenu>
@@ -185,9 +188,14 @@ export function Navbar({
                   variant="ghost"
                   size="icon"
                   aria-label="Abrir menú de la cuenta"
-                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-background/90 p-0 text-sm font-semibold text-[var(--primary)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition after:absolute after:-inset-1 hover:bg-muted md:h-10 md:w-10"
+                  className="relative inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[var(--line)] bg-background/90 p-0 text-sm font-semibold text-[var(--primary)] shadow-[0_8px_18px_-14px_rgba(15,23,42,0.45)] transition after:absolute after:-inset-1 hover:bg-muted md:h-10 md:w-10"
                 >
-                  {initials}
+                  {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={getPublicAssetUrl(user.image)} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    initials
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
