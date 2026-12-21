@@ -876,7 +876,8 @@ export async function StorefrontCatalog({
         </div>
       )}
 
-      {!normalizedQuery && !category ? (
+      {/* Solo en /catalogo: el inicio termina en la franja «¿Dudas?» y lo de aquí ya va en la barra morada. */}
+      {showFullCatalog && !normalizedQuery ? (
         <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen bg-muted py-6">
           <div className="mx-auto max-w-6xl px-4 md:px-6">
             <div className="grid grid-cols-3 gap-4 text-center md:grid-cols-3">
