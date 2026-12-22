@@ -31,13 +31,6 @@ export default async function AdminTransportePage() {
 
   return (
     <section className="w-full space-y-5">
-      <div>
-        <p className="text-sm text-muted-foreground">
-          Define el tipo de envio de cada ciudad y corregimiento. Los clientes ven el envio gratis en{" "}
-          <span className="font-medium text-foreground">magilus.com/cobertura</span> y las asesoras consultan el tipo
-          desde el CRM.
-        </p>
-      </div>
 
       <TransporteWorkspace metrics={metrics} departments={departments} pending={pending} />
     </section>
