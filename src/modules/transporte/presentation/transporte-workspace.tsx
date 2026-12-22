@@ -326,14 +326,6 @@ export function TransporteWorkspace({
         />
       ) : (
         <>
-      <p className="text-xs text-muted-foreground">
-        Tipos: <strong>Gratis</strong> (sin costo), <strong>Adicional</strong> (se suma el envio adicional del
-        producto o su categoria), <strong>Se cotiza</strong> y <strong>No llegamos</strong>. &quot;Automatico&quot; usa
-        lo de antes: el de la ciudad si es un corregimiento, o envio gratis si esta marcado.{" "}
-        <strong>Contraentrega $</strong>: envio del combo de camillas pagando al recibir; vacio = se cotiza (un
-        corregimiento vacio usa el de su ciudad). No aplica en &quot;No llegamos&quot;.
-      </p>
-
       {pendingPlaces.length > 0 ? (
         <div className="rounded-xl border border-amber-300 bg-amber-50/40">
           <p className="flex items-center gap-2 border-b border-amber-200 px-4 py-3 text-sm font-semibold text-foreground">
