@@ -443,7 +443,7 @@ export function TransporteWorkspace({
         </div>
       ) : (
         <div className="space-y-2">
-          {departments.map((dept) => {
+          {departments.filter((dept) => dept.code !== "88").map((dept) => { // San Andrés (88) oculto solo en esta lista; sigue en /cobertura y el CRM
             const open = expandedDept.has(dept.id);
             const cities = citiesByDept[dept.id];
             return (
