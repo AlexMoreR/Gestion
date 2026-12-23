@@ -4,6 +4,7 @@
 
 import type { CategorySeoSegment } from "./category-seo-content";
 import type { GuiaSection } from "./guia-camilla-spa";
+import { GUIA_ESMALTERO_PATH } from "./guia-esmaltero";
 import type { ProductFaqItem } from "./product-landing";
 
 export const GUIA_SALON_UNAS_PATH = "/guias/como-montar-un-salon-de-unas";
@@ -37,7 +38,9 @@ export const GUIA_SALON_UNAS = {
         [
           "Junto a la mesa va el ",
           { text: "esmaltero", href: "/esmalteros" },
-          ": mantiene los esmaltes ordenados por color, a la vista de la clienta, y le da al salón una imagen limpia. Si vas a hacer pedicure, necesitas una ",
+          ": mantiene los esmaltes ordenados por color, a la vista de la clienta, y le da al salón una imagen limpia. Lee cómo ",
+          { text: "elegir un esmaltero", href: GUIA_ESMALTERO_PATH },
+          ". Si vas a hacer pedicure, necesitas una ",
           { text: "tarima para pedicure", href: "/tarimas-pedicure" },
           ", que sube a la clienta para que sus pies queden frente a tus manos, y un ",
           { text: "butaco para mani y pedi", href: "/butacos-mani-y-pedy" },
