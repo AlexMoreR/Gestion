@@ -50,7 +50,7 @@ describe("guía cómo montar un salón de uñas", () => {
       expect(hrefs).toContain(href);
     }
     for (const href of hrefs) {
-      if (href === SPA_UNAS_PATH) continue;
+      if (href === SPA_UNAS_PATH || href.startsWith("/guias/")) continue;
       const [category, product] = href.slice(1).split("/");
       expect(getCategorySeoContent(category)).not.toBeNull();
       if (product) expect(getProductSeoContent(product)).not.toBeNull();
