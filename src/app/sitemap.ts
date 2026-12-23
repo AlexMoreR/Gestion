@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { FACTORY_POINTS } from "@/lib/factory-points";
 import { GUIA_CAMILLA_PESTANAS_PATH } from "@/lib/guia-camilla-pestanas";
 import { GUIA_CAMILLA_SPA_PATH } from "@/lib/guia-camilla-spa";
+import { GUIA_ESMALTERO_PATH } from "@/lib/guia-esmaltero";
 import { GUIA_SALON_UNAS_PATH } from "@/lib/guia-salon-unas";
 import { GUIA_SILLA_HIDRAULICA_PATH } from "@/lib/guia-silla-hidraulica";
 import { GUIA_TARIMA_PEDICURE_PATH } from "@/lib/guia-tarima-pedicure";
@@ -144,6 +145,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: getSiteUrl(GUIA_SALON_UNAS_PATH),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: getSiteUrl(GUIA_ESMALTERO_PATH),
       changeFrequency: "monthly",
       priority: 0.6,
     },
